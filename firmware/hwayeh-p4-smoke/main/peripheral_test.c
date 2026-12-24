@@ -55,8 +55,8 @@ typedef struct {
 } axis_t;
 
 static axis_t axes[] = {
-    {.channel = ADC_CHANNEL_4, .min = INT_MAX},
     {.channel = ADC_CHANNEL_5, .min = INT_MAX},
+    {.channel = ADC_CHANNEL_4, .min = INT_MAX},
 };
 
 static adc_oneshot_unit_handle_t joystick;
@@ -121,16 +121,16 @@ static esp_err_t init_asr(void)
 #endif
     esp_err_t err = uart_param_config(ASR_UART, &config);
     if (err == ESP_OK) {
-        err = uart_set_pin(ASR_UART, tx_pin, GPIO_NUM_46, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
+        err = uart_set_pin(ASR_UART, tx_pin, GPIO_NUM_48, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
     }
     if (err == ESP_OK) {
-        err = gpio_pullup_en(GPIO_NUM_46);
+        err = gpio_pullup_en(GPIO_NUM_48);
     }
     if (err == ESP_OK) {
         err = uart_driver_install(ASR_UART, 2048, 0, 0, NULL, 0);
     }
     if (err == ESP_OK) {
-        ESP_LOGI(TAG, "ASR_READY: RX=GPIO46 (PA2), TX=%d, baud=%d 8N1",
+        ESP_LOGI(TAG, "ASR_READY: RX=GPIO48 (PA2), TX=%d, baud=%d 8N1",
                  tx_pin, CONFIG_DOCK_ASR_UART_BAUD);
     }
     return err;

@@ -77,6 +77,7 @@ function mirrorFrame(states) {
   const ctx=displayContext;
   ctx.drawImage(canvas,0,0);
   const areas=touchHitMap();
+  panelInput.mark(ctx,areas);
   const waiting=slots.filter((item,i)=>item.id&&states[i]==='waiting')
     .sort((a,b)=>(a.since||0)-(b.since||0));
   const selected=slots.findIndex(item=>item.id&&rosterKey(item)===selectedResident);
@@ -129,6 +130,7 @@ async function captureDisplay(now,states) {
   const started=performance.now();
   try {
     const areas=mirrorFrame(states);
+    const shownFrame=panelInput.snapshot(areas);
     const scene=apartment+'/'+(apartment==='solo'?soloLayout:'')+'/'+skyControl.value;
     const hint=qualityHints.get(scene);
     let quality=hint&&hint.until>started?hint.quality:.62;
@@ -167,11 +169,11 @@ async function captureDisplay(now,states) {
     displayMetrics.frames.push({sourceFrame,sequence,bytes:blob.size,reduced,quality,scene,started,accepted,
       encodeMs:encoded-started,uploadMs:accepted-encoded});
     if(displayMetrics.frames.length>8192)displayMetrics.frames.splice(0,1024);
-    displayFrameAreas.set(sequence,areas);
+    displayFrameAreas.set(sequence,shownFrame);
     while(displayFrameAreas.size>72)displayFrameAreas.delete(displayFrameAreas.keys().next().value);
     for(const tap of touches) {
       const shown=displayFrameAreas.get(tap.sequence);
-      if(shown){displayMetrics.taps++;touchRoom(tap.x,tap.y,shown);}
+      if(shown&&panelInput.receive(tap,shown))displayMetrics.taps++;
       else displayMetrics.missedTaps++;
     }
     const status=replayServer?'回放帧已上传 · 未连接实屏':'画面已上传 · 未确认实屏显示';

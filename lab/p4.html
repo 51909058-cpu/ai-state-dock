@@ -1,0 +1,43 @@
+<style>
+body>:not(#p4){display:none!important}
+body{background:#13231f;color:#fbf1dc}
+#p4{max-width:1060px;margin:3vh auto;padding:0 20px;font:15px/1.5 "Microsoft YaHei",sans-serif}
+#p4 .headline,#p4 .deck,#p4 .bar,#p4 .keys{display:flex;align-items:center;gap:12px}
+#p4 .headline,#p4 .bar{justify-content:space-between;flex-wrap:wrap}
+#p4 .headline{margin-bottom:16px}#p4 h1{margin:0;font:600 25px/1.45 "Microsoft YaHei",sans-serif}
+#p4 small{font:12px/1.5 Consolas,monospace;letter-spacing:.15em;color:#aec8ac}
+#p4 .display{position:relative;background:#050b09;overflow:hidden;aspect-ratio:5/3;border-radius:18px;box-shadow:0 0 0 5px #475247,0 16px 30px #050a083b}
+#p4 canvas{width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+#p4 .bar{margin:19px 0 12px;color:#c5d5c8}
+#p4 .deck{padding:15px;background:#20342d;border:1px solid #435448;border-radius:18px}
+#p4 .directions{display:grid;grid-template-columns:repeat(3,49px);gap:5px}
+#p4 button{min-height:40px;background:#30463c;color:#fff4db;border:1px solid #506656;border-radius:11px;padding:7px;cursor:pointer;touch-action:none;user-select:none}
+#p4 button:hover,#p4 button:active{background:#456352;border-color:#ffd791}
+#p4 .keys{flex:1}#p4 .keys button{flex:1;min-height:76px;font-size:16px}
+#p4 b{display:block;font:600 12px Consolas;color:#edc78c;margin-bottom:6px}
+#p4 .wake{background:#f7cb83;color:#312513;padding:9px 15px;border:0}#p4 .wake:hover{background:#ffe2ae}
+#p4 label,#p4 p{font-size:13px;color:#c5d5c8}#p4 .wake:active{background:#edc78c}
+#p4 select{width:auto}#p4 output{color:#ffdf9c}
+@media(max-width:680px){#p4 .deck{flex-direction:column}#p4 .keys{width:100%;gap:5px}#p4 .keys button{font-size:13px;padding:4px}#p4 .headline{gap:7px}#p4{margin-top:10px;padding:0 12px}#p4 .directions{grid-template-columns:repeat(3,65px)}}
+</style>
+<section id="p4">
+ <div class="headline">
+   <div><small>QIGUANG　/　P4　·　离线模拟</small><h1>栖光工作室</h1></div>
+   <label>房间　<select id="cast"><option value="4">四人间</option><option value="2">双人间</option><option value="1">DeepSeek 单人间</option></select></label>
+   <button class="wake" data-command="wake">模拟唤醒　♪</button>
+ </div>
+ <div id="glass" class="display"></div>
+ <div class="bar"><output id="focus-name">正在布置房间…</output><span id="volume"></span></div>
+ <div class="deck">
+  <div class="directions">
+   <span></span><button data-command="up">＋</button><span></span>
+   <button data-command="prev">◀</button><button data-command="knock">SW</button><button data-command="next">▶</button>
+   <span></span><button data-command="down">－</button>
+  </div>
+  <div class="keys">
+   <button data-command="pat"><b>K1</b>摸摸头</button><button data-command="praise"><b>K2</b>夸夸</button>
+   <button data-command="feed"><b>K3</b>投喂</button><button data-command="mute"><b>K4</b>静音 / 打烊</button>
+  </div>
+ </div>
+ <p>点住客再点家具。方向键左右选人，上下调音，空格敲门，数字 1–4 对应四键。长按 4 两秒打烊，再点画面或模拟唤醒。此页只模拟设备，不使用麦克风、账号或串口。</p>
+</section>

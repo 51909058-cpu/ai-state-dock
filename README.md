@@ -44,6 +44,12 @@ python -B build.py --studio
 - **Windows 启动器**　需要 x64 Windows、.NET Framework 编译器和 WebView2。运行 `desktop/build.ps1` 会按需下载 WebView2 SDK，再运行 `python output/companion-studio/room/build_live.py` 编译实时陪伴。仓库不附带运行库或已编译程序。
 - **扩展屏**　`firmware/hwayeh-p4-smoke/` 包含 ESP-IDF 5.5.3 工程和可选串口桥。按板卡版本选择配置，使用本地环境变量 `IDF_PATH`、`IDF_TOOLS_PATH` 指定工具路径。网络、配对和服务地址留给使用者在本地配置。无需为软件体验执行烧录、开机自启或防火墙脚本。
 
+## P4 实体屏互动
+
+运行 `python -B build.py --panel`，打开生成的 `output/companion-studio/P4-互动预演.html`，即可用鼠标和键盘预演，不需要实体屏或串口。
+
+使用工作室固件时，触屏选人后可直接点家具。左右推摇杆按画面里的位置切换住客，按下敲门。四键依次为摸头、夸奖、投喂、静音，长按第四键两秒打烊。音量和提示音经 UART1 交给 ASRPRO。请先按 [接线与天问配置表](firmware/hwayeh-p4-smoke/STUDIO-CONTROLS.md) 配置两端固件。
+
 ## 开发与验证
 
 工作室源码在 `output/companion-studio/room/`。角色画稿与房间在 `assets/`，座位与交互点在 `anchors.json`，台词为 `voices.json`，彩蛋在 `living-eggs.js`、`living-plus.js` 及 `part-b-data.json`。试映室控件在 `lab/`，仅构建测试副本时注入。

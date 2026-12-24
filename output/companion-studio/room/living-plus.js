@@ -64,13 +64,17 @@ const livingPlus=(()=>{
    if(!canPat(s)||skin!==outfitKey(s.id)){cancelHold();return}
    if(t-at<600){clearTimeout(hold.timer);hold.timer=setTimeout(stroke,600-(t-at));return}
    hold.used=true;
+   pat(s,t);
+ }
+ function pat(s,t=performance.now()){
+   if(!livingEnabled||!canPat(s))return false;
    const id=deskPersona(s),k='pat/'+key(s);
    const n=t-(s.lastPat??-Infinity)<20000&&s.patId===id?s.patCount+1:1;
    s.lastPat=t;s.patId=id;s.patCount=n;
    const variant=id==='grok'?n%3===0:id==='glm'&&n>1;
    cooldown.set(k,t+4000);
    tapSession=null;reply=null;
-   now=t;show(s,'pat',pats[id][Number(variant)],2900,variant);
+   now=t;show(s,'pat',pats[id][Number(variant)],2900,variant);return true;
  }
  function down(e){
    suppress=null;
@@ -383,5 +387,5 @@ const livingPlus=(()=>{
    if(cue?.neighbor===s&&now-cue.at>=1200&&!blocked())return '……别传染我啊！';
    return cue?.s===s&&!blocked()&&!s.after&&(!sharedActivityCue(s)||cue.kind==='pat')?cue.text:null;
  }
- return {mount,frame,still,headroom,actor,paint,windowArt,spoken,tap,line:lineFor,speaking:()=>!!cue,get current(){return cue},get season(){return {snow,confetti,streak}}};
+ return {mount,frame,still,pat,headroom,actor,paint,windowArt,spoken,tap,line:lineFor,speaking:()=>!!cue,get current(){return cue},get season(){return {snow,confetti,streak}}};
 })();

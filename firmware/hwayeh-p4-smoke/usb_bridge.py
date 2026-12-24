@@ -21,6 +21,7 @@ OFFLINE = b'{"online":false}\n'
 DISPLAY_BAUD = 921600
 DISPLAY_HEADER = struct.Struct(">4sIII")
 DISPLAY_MAX_PACKET = DISPLAY_HEADER.size + 64 * 1024
+ACTION_LINE = re.compile(rb"ACT (\d{1,10}) (prev|next|knock|pat|praise|feed)")
 TOUCH_LINE = re.compile(rb"TAP (\d{1,10}) (\d{1,3}) (\d{1,3})")
 
 
@@ -104,10 +105,16 @@ def receive_touches(port, pending, base):
     pending += port.read(min(port.in_waiting, 4096))
     lines = pending.split(b"\n")
     for line in lines[:-1]:
-        match = TOUCH_LINE.fullmatch(line.rstrip(b"\r"))
-        if match:
-            sequence, x, y = map(int, match.groups())
-            body = json.dumps({"sequence": sequence, "x": x, "y": y}).encode("ascii")
+        line = line.rstrip(b"\r")
+        match = TOUCH_LINE.fullmatch(line)
+        action = ACTION_LINE.fullmatch(line)
+        if match or action:
+            if action:
+                event = {"sequence": int(action[1]), "action": action[2].decode("ascii")}
+            else:
+                sequence, x, y = map(int, match.groups())
+                event = {"sequence": sequence, "x": x, "y": y}
+            body = json.dumps(event).encode("ascii")
             request = Request(base + "/touch", data=body, headers={"Content-Type": "application/json"})
             try:
                 with urlopen(request, timeout=1):

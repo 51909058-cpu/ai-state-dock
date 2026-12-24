@@ -53,7 +53,7 @@ sources.append("const LIVING_DATA = " + json.dumps(eggs, ensure_ascii=False).rep
 sources.extend((ROOT / name).read_text(encoding="utf-8-sig") for name in (
     "navigation.js", "stations.js", "cast.js", "character-standard.js", "resident-motion.js", "room.js", "furniture.js", "movement.js", "sprites.js", "dragon.js",
     "room-decor.js", "window-motion.js", "window-reels.js", "studio-layouts.js", "personal-homes.js", "atelier.js", "quad-study.js", "common-rooms.js", "commons-life.js", "common-actions.js", "home-light.js", "room-signatures.js", "resident-style-lock.js", "apartments.js", "shared-activities.js", "presence.js",
-    "preview-actions.js", "display.js", "bay-driver.js", "bay-seat.js", "stool-motion.js", "bay-chair.js", "stable-motion.js", "personal-details.js", "tea.js", "front-pose.js", "companions.js", "profile-seat.js", "life.js", "quota-sofa.js", "interactions.js", "destinations.js", "reactions.js", "dialogue.js", "moments.js", "living-eggs.js", "living-plus.js", "studio.js",
+    "preview-actions.js", "panel-input.js", "display.js", "bay-driver.js", "bay-seat.js", "stool-motion.js", "bay-chair.js", "stable-motion.js", "personal-details.js", "tea.js", "front-pose.js", "companions.js", "profile-seat.js", "life.js", "quota-sofa.js", "interactions.js", "destinations.js", "reactions.js", "dialogue.js", "moments.js", "living-eggs.js", "living-plus.js", "studio.js",
 ))
 template = (ROOT / "studio.html").read_text(encoding="utf-8-sig")
 if "--room-only" not in sys.argv:

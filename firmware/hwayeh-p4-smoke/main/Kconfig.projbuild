@@ -6,7 +6,7 @@ menu "AI State Dock hardware smoke test"
 
     config DOCK_ASR_UART_BAUD
         int "ASRPRO UART1 baud"
-        depends on DOCK_PERIPHERAL_TEST
+        depends on DOCK_PERIPHERAL_TEST || DOCK_STUDIO_DISPLAY
         range 1200 1000000
         default 115200
 
@@ -22,6 +22,16 @@ menu "AI State Dock hardware smoke test"
     config DOCK_STUDIO_DISPLAY
         bool "Mirror the Windows workroom with touchscreen input"
         depends on DOCK_STATUS_FIRMWARE && !DOCK_PERIPHERAL_TEST
+        default n
+
+    config DOCK_STICK_REVERSE_X
+        bool "Reverse horizontal joystick axis"
+        depends on DOCK_STUDIO_DISPLAY
+        default n
+
+    config DOCK_STICK_REVERSE_Y
+        bool "Reverse vertical joystick axis"
+        depends on DOCK_STUDIO_DISPLAY
         default n
 
     config DOCK_STUDIO_DISPLAY_KEY

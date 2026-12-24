@@ -1,4 +1,4 @@
-"""Keep only the current room frame and accept taps on recently shown frames."""
+"""Keep only the current room frame and accept taps and hardware actions on recently shown frames."""
 
 from collections import deque
 from dataclasses import dataclass
@@ -11,6 +11,7 @@ import zlib
 
 MAX_JPEG = 64 * 1024
 FRAME_TTL = 7
+ACTIONS = frozenset(("prev", "next", "knock", "pat", "praise", "feed"))
 FRAME_HEADER = struct.Struct(">4sIII")
 
 
@@ -67,12 +68,20 @@ class StudioDisplay:
 
     def tap(self, payload):
         now = time.monotonic()
-        if (self.current() is None or not isinstance(payload, dict)
-                or payload.keys() != {"sequence", "x", "y"}
-                or any(type(value) is not int for value in payload.values())):
+        if self.current() is None or not isinstance(payload, dict):
             return False
-        if not (0 <= payload["x"] < 800 and 0 <= payload["y"] < 480
-                and any(seq == payload["sequence"] and now - sent < FRAME_TTL for seq, sent in self.recent)):
+        seq = payload.get("sequence")
+        if type(seq) is not int or not any(
+                n == seq and now - sent < FRAME_TTL for n, sent in self.recent):
             return False
-        self.touches.append(payload)
+        if payload.keys() == {"sequence", "action"}:
+            if type(payload["action"]) is not str or payload["action"] not in ACTIONS:
+                return False
+        elif payload.keys() == {"sequence", "x", "y"}:
+            x, y = payload["x"], payload["y"]
+            if type(x) is not int or type(y) is not int or not (0 <= x < 800 and 0 <= y < 480):
+                return False
+        else:
+            return False
+        self.touches.append(payload.copy())
         return True

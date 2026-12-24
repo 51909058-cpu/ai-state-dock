@@ -45,7 +45,9 @@ DEFAULT_STATE_TTL = 60.0
 CLIENT_QUEUE = 128
 BOARD_SOURCE_LIMIT = 3
 UI_PAGE = Path(__file__).with_name("ui.html")
-STUDIO_PAGE = UI_PAGE.parent / "output" / "room-25d" / "AI-2.5D-工作间.html"
+STUDIO_PAGE = UI_PAGE.parent / "output" / "companion-studio" / "room" / "AI-2.5D-工作间.html"
+if not STUDIO_PAGE.is_file():
+    STUDIO_PAGE = UI_PAGE.parent / "output" / "room-25d" / "AI-2.5D-工作间.html"
 MASCOT_DIR = Path(__file__).with_name("mascots")
 MASCOT_NAMES = frozenset(("deepseek", "dsh", "gpt", "claude", "gemini", "grok", "kimi", "qwen", "zhipu"))
 MASCOT_FILES = {

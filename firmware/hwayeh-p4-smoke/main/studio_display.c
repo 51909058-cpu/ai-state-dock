@@ -20,6 +20,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "smoke_test.h"
+#include "studio_controls.h"
 #include "soc/uart_pins.h"
 
 #define FRAME_WIDTH 800
@@ -43,9 +44,11 @@ typedef struct {
     size_t decoded_capacity;
     uint32_t sequence;
     int64_t shown_at;
-    i2c_master_dev_handle_t touch;
-    bool pressed;
+
 } display_t;
+
+static i2c_master_dev_handle_t touch, lamp;
+static bool pressed;
 
 static uint32_t read_be(const uint8_t *bytes)
 {
@@ -55,6 +58,7 @@ static uint32_t read_be(const uint8_t *bytes)
 
 static bool present(display_t *display)
 {
+    controls_overlay(display->landscape);
     uint16_t *out = display->buffers[display->back];
     for (int y = 0; y < FRAME_HEIGHT; ++y) {
         const uint16_t *row = display->landscape + y * FRAME_WIDTH;
@@ -87,6 +91,7 @@ static void waiting_screen(display_t *display)
     }
     present(display);
     display->sequence = 0;
+    controls_frame(0);
     display->shown_at = 0;
 }
 
@@ -108,6 +113,7 @@ static bool decode_frame(display_t *display, const uint8_t *header, size_t lengt
         || size != FRAME_BYTES || !present(display)) return false;
     if (!display->sequence) ESP_LOGI(TAG, "STUDIO_FRAME_OK: 800x480");
     display->sequence = read_be(header + 4);
+    controls_frame(display->sequence);
     display->shown_at = esp_timer_get_time();
     return true;
 }
@@ -127,6 +133,10 @@ static i2c_master_dev_handle_t open_touch(void)
     };
     i2c_master_bus_handle_t bus;
     if (i2c_new_master_bus(&pins, &bus) != ESP_OK) return NULL;
+    const i2c_device_config_t control = {
+        .dev_addr_length = I2C_ADDR_BIT_LEN_7, .device_address = 0x45, .scl_speed_hz = 100000,
+    };
+    if (i2c_master_bus_add_device(bus, &control, &lamp) != ESP_OK) lamp = NULL;
     const uint8_t addresses[] = {0x5d, 0x14};
     for (size_t i = 0; i < sizeof(addresses); ++i) {
         if (i2c_master_probe(bus, addresses[i], 40) != ESP_OK) continue;
@@ -143,26 +153,26 @@ static i2c_master_dev_handle_t open_touch(void)
         }
         i2c_master_bus_rm_device(device);
     }
-    i2c_del_master_bus(bus);
+    if (!lamp) i2c_del_master_bus(bus);
     ESP_LOGW(TAG, "STUDIO_TOUCH_UNAVAILABLE: GT911 did not respond");
     return NULL;
 }
 
-static bool tap(display_t *display, unsigned *x, unsigned *y)
+static bool tap(unsigned *x, unsigned *y)
 {
     uint8_t status;
-    if (!display->touch || read_touch_reg(display->touch, 0x814e, &status, 1) != ESP_OK
+    if (!touch || read_touch_reg(touch, 0x814e, &status, 1) != ESP_OK
         || !(status & 0x80)) return false;
     unsigned count = status & 0x0f;
     uint8_t point[8];
     bool valid = count && count <= 5
-        && read_touch_reg(display->touch, 0x814f, point, sizeof(point)) == ESP_OK;
+        && read_touch_reg(touch, 0x814f, point, sizeof(point)) == ESP_OK;
     const uint8_t clear[] = {0x81, 0x4e, 0};
-    i2c_master_transmit(display->touch, clear, sizeof(clear), 30);
-    const bool was_pressed = display->pressed;
-    if (!count) display->pressed = false;
-    if (valid) display->pressed = true;
-    if (!valid || was_pressed || !display->sequence) return false;
+    i2c_master_transmit(touch, clear, sizeof(clear), 30);
+    const bool was_pressed = pressed;
+    if (!count) pressed = false;
+    if (valid) pressed = true;
+    if (!valid || was_pressed) return false;
     unsigned px = point[1] | (point[2] << 8), py = point[3] | (point[4] << 8);
     if (px >= DOCK_LCD_WIDTH || py >= DOCK_LCD_HEIGHT) return false;
     *x = py;
@@ -220,7 +230,7 @@ static void usb_display(display_t *display)
     }
     ESP_LOGI(TAG, "STUDIO_USB_READY: UART0 %d", USB_BAUD);
     uart_packet_t packet = {0};
-    int64_t last_byte = 0, last_touch = 0;
+    int64_t last_byte = 0;
     for (;;) {
         uint8_t buffer[1024];
         int count = uart_read_bytes(UART_NUM_0, buffer, sizeof(buffer), pdMS_TO_TICKS(15));
@@ -228,14 +238,13 @@ static void usb_display(display_t *display)
         if (last_byte && now - last_byte > 250000) packet = (uart_packet_t){0};
         if (count > 0) last_byte = now;
         check_link(display);
-        if (now - last_touch >= 30000) {
-            last_touch = now;
-            unsigned x, y;
-            if (tap(display, &x, &y)) {
-                char reply[65];
-                int size = snprintf(reply, sizeof(reply), "\nTAP %" PRIu32 " %u %u\n", display->sequence, x, y);
-                uart_write_bytes(UART_NUM_0, reply, size);
-            }
+        studio_event_t event;
+        while (controls_next(&event)) {
+            char reply[65];
+            int size = event.action
+                ? snprintf(reply, sizeof(reply), "\nACT %" PRIu32 " %s\n", event.sequence, event.action)
+                : snprintf(reply, sizeof(reply), "\nTAP %" PRIu32 " %u %u\n", event.sequence, event.x, event.y);
+            uart_write_bytes(UART_NUM_0, reply, size);
         }
         for (int i = 0; i < count; ++i) consume_uart(display, &packet, buffer[i]);
     }
@@ -252,13 +261,14 @@ static bool read_http_bytes(esp_http_client_handle_t client, uint8_t *output, si
     return true;
 }
 
-static void send_wifi_tap(display_t *display, esp_http_client_handle_t client)
+static void send_wifi_tap(esp_http_client_handle_t client)
 {
-    unsigned x, y;
-    if (!tap(display, &x, &y)) return;
+    studio_event_t event;
+    if (!controls_next(&event)) return;
     char json[78];
-    int size = snprintf(json, sizeof(json), "{\"sequence\":%" PRIu32 ",\"x\":%u,\"y\":%u}",
-                        display->sequence, x, y);
+    int size = event.action
+        ? snprintf(json, sizeof(json), "{\"sequence\":%" PRIu32 ",\"action\":\"%s\"}", event.sequence, event.action)
+        : snprintf(json, sizeof(json), "{\"sequence\":%" PRIu32 ",\"x\":%u,\"y\":%u}", event.sequence, event.x, event.y);
     esp_http_client_set_post_field(client, json, size);
     esp_http_client_perform(client);
 }
@@ -294,7 +304,7 @@ static void wifi_display(display_t *display)
     esp_http_client_set_header(post, "Content-Type", "application/json");
     for (;;) {
         check_link(display);
-        send_wifi_tap(display, post);
+        send_wifi_tap(post);
         char after[12];
         snprintf(after, sizeof(after), "%" PRIu32, display->sequence);
         esp_http_client_set_header(get, "X-Dock-After", after);
@@ -306,7 +316,7 @@ static void wifi_display(display_t *display)
                 && read_http_bytes(get, display->jpeg, size - HEADER_LENGTH);
             esp_http_client_close(get);
             if (complete) {
-                send_wifi_tap(display, post);
+                send_wifi_tap(post);
                 decode_frame(display, header, size - HEADER_LENGTH);
             }
         }
@@ -330,7 +340,8 @@ void studio_display_run(esp_lcd_panel_handle_t panel)
         ESP_LOGE(TAG, "STUDIO_MEMORY_FAIL: JPEG buffers");
     } else {
         waiting_screen(&display);
-        display.touch = open_touch();
+        touch = open_touch();
+        controls_start(lamp, tap);
         if (CONFIG_DOCK_WIFI_SSID[0]) wifi_display(&display);
         else usb_display(&display);
     }
