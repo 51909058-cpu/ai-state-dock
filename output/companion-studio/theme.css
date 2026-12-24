@@ -1,0 +1,39 @@
+
+:root{--panel:#242e2a;--border:#43534a;--accent:#eec28a;--muted:#b3c0b4;--ink:#fff6e8}
+body{background:radial-gradient(ellipse at 34% 4%,#33463e,#18221f 62%,#111917);min-height:100vh}
+main{width:min(1380px,100%);padding:24px clamp(14px,3.2vw,50px)}
+header{margin-bottom:20px;gap:12px;align-items:center;flex-direction:row;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}.brand svg{color:#f4cc92;width:39px;height:39px}
+h1{font-size:22px;font-weight:650;letter-spacing:.07em}
+.brand small{display:block;letter-spacing:.2em;font-size:10px;color:#c3cbb8;margin-top:3px}
+.nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.nav a,.nav button{font-size:13px;padding:7px 13px;text-decoration:none;border-radius:20px}
+#feed-link{background:#f0ca95;color:#342d24;border-color:#f0ca95}
+#life-mode{display:flex;gap:7px;align-items:center;color:#d5ddd2;font-size:13px;margin-right:7px}
+#life-mode:before{content:"";display:block;width:7px;height:7px;background:#9fd4ac;box-shadow:0 0 0 4px #93c39c15;border-radius:50%}
+#life-mode[data-status=lost]:before{background:#ec976f}
+.stage{border:1px solid #8d7656;box-shadow:0 16px 40px #0a100f66;border-radius:17px}
+.controls{background:linear-gradient(#29362f,#222b27);border-color:#44534a;padding:18px;border-radius:17px}
+button,select,.back{background:#303d36;border-color:#506056}
+button:hover:not(:disabled),.back:hover{border-color:#ebc995;background-color:#455345}
+button[aria-pressed=true]{background:#f2ce95;color:#2b2924}
+button[aria-pressed=true]:hover{background:#f5dab0}
+.slot{grid-template-columns:14px minmax(0,1fr) 91px;gap:6px;border-color:#415045}
+.slot select{font-size:12px;text-overflow:ellipsis}
+.scene-select{grid-template-columns:60px 1fr;font-size:13px}
+.room-line{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 12px}
+#life-title{font-size:18px;letter-spacing:.06em;font-weight:600}
+#life-detail{color:var(--muted);font-size:13px}
+#life-bar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#life-bar button{padding:7px 14px;font-size:13px;border-radius:18px}
+#life-bar [data-life=stop]{color:var(--accent);background:transparent}
+.presence{margin:20px 0 0;border-top:1px solid #ffffff18;padding:15px 0}
+#room-name,body.cinema .presence,body.cinema aside,body.cinema footer,body.cinema .room-line,body.cinema #life-bar,body.cinema .brand,body.cinema .nav>*:not(#cinema){display:none}
+.cinema main{padding:0;width:100%}.cinema .layout{display:block}
+.cinema .room-view{position:static;display:grid;place-items:center;min-height:100vh}
+.cinema .stage{position:relative;top:auto;width:min(100vw,166.66vh);border:none;border-radius:0}
+.cinema header{position:fixed;right:12px;top:10px;z-index:4;opacity:.08;transition:.2s}
+.cinema header:hover,.cinema header:focus-within{opacity:1}
+@media(min-width:781px){.layout{grid-template-columns:minmax(0,1fr) 290px;gap:22px}}
+@media(max-width:780px){.brand svg{width:32px}main{padding-top:16px}header{margin-bottom:14px}.room-line{margin-top:12px}.presence{margin-top:12px}.nav{gap:6px}.nav a,.nav button{padding:6px 10px}#life-bar button{padding:6px 10px}}
+

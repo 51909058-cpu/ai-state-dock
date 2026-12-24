@@ -1,0 +1,10 @@
+labReset(){
+ cue=crane=confetti=previous=null;away=0;shiftAt=0;cancelHold();
+ counts.clear();fridays.clear();cooldown.clear();visitDay=null;lastMinute='';
+},
+labPat(s,n){cooldown.delete('pat/'+key(s));s.patId=deskPersona(s);s.lastPat=now;s.patCount=n-1},
+labBack(ms){away=ms},
+labRoll(s){scroll(s)},
+labFinal(s){counts.set(key(s),3)},
+labRice(s){s.mealAt=now-10600;s.mealEnd=now},
+labNight(){cooldown.delete('yawn')},

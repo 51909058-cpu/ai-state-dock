@@ -1,0 +1,7 @@
+const {chromium}=require('playwright-core'),fs=require('fs'),{pathToFileURL}=require('url');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true});try{
+const p=await b.newPage({offline:true,viewport:{width:1360,height:900}});p.on('pageerror',e=>{console.error(e);process.exitCode=1});await p.addInitScript(()=>window.requestAnimationFrame=()=>0);
+await p.goto(pathToFileURL(process.argv[2]).href);await p.waitForFunction(()=>document.querySelector('#stage').dataset.ready==='true',null,{polling:100,timeout:15000});
+const save=(f,s)=>fs.writeFileSync('../evidence/'+f,Buffer.from(s.split(',')[1],'base64'));
+save('atelier/frontsheet.png',await p.evaluate(()=>{const c=styleMakeCanvas(800,510),d=c.getContext('2d');d.fillStyle='#66595c';d.fillRect(0,0,800,510);for(const [i,who]of [...Object.keys(CAST),'deepseek-amber','deepseek-dsh','gemini-starlight'].entries()){const [id,key]=who.split('-');loadOutfits(key?{[id]:key}:{});applyRoster([id],true);d.drawImage(portraitMaster(slots[0]).art,i%5*160,Math.floor(i/5)*170,160,160);d.fillStyle='#fff';d.fillText(who,i%5*160+20,Math.floor(i/5)*170+158)}return c.toDataURL()})); console.log(await p.evaluate(()=>{applyRoster(['gpt'],true);let site=roomPlan().anchors.seats.desk0;slots[0].position.y=sy(site.floor[1]);let r=chairProfile(slots[0],site);return [site,r.scale,r.f,r.palmX,r.height]}))
+}finally{await b.close()}})()

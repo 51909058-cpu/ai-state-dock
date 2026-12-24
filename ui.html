@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:,">
+  <title>AI 状态台</title>
+  <style>
+    :root {
+      color: #1a2742;
+      background: #eef2f9;
+      font-family: Inter, "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+      line-height: 1.5;
+      --surface: #fff;
+      --muted: #54647e;
+      --line: #dbe3f0;
+      --accent: #3554c8;
+      --focus: #3e61e4;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 6% 0%, #e5edff 0, transparent 45%) #eef2f9;
+    }
+    h1, h2, p { margin: 0; }
+    button, input, select, textarea { font: inherit; }
+    :is(button, input, select, textarea, a):focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .page { max-width: 1320px; margin: 0 auto; padding: 28px 28px 48px; }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 28px 30px;
+      border: 1px solid #203063;
+      border-radius: 22px;
+      color: #fff;
+      background: radial-gradient(ellipse at 100% 0%, #384fb7 0, transparent 65%),
+                  linear-gradient(116deg, #121d3d, #243978);
+      box-shadow: 0 14px 28px #22336326;
+    }
+    .brand { min-width: 0; display: flex; align-items: center; gap: 14px; }
+    .top-tools { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+    .studio-link { padding: 6px 12px; border: 1px solid #b2c2ff50; border-radius: 999px;
+      background: #bac7ff16; color: #f5f7ff; font-size: .82rem; text-decoration: none; }
+    .studio-link:hover { background: #bac7ff35; }
+    .brand-mark {
+      display: grid;
+      align-items: center;
+      flex: 0 0 43px;
+      height: 43px;
+      border: 1px solid #8aa1ef80;
+      border-radius: 13px;
+      background: #99abff26;
+    }
+    .brand-mark::before {
+      content: "";
+      display: block;
+      width: 5px;
+      height: 19px;
+      margin: auto;
+      border-radius: 3px;
+      background: #e2eaff;
+      box-shadow: -8px 4px 0 -1px #a5baff, 8px -3px 0 -1px #a5baff;
+    }
+    h1 { font-size: clamp(1.55rem, 4vw, 2.2rem); line-height: 1.2; font-weight: 730; }
+    h2 { font-size: 1.1rem; line-height: 1.35; font-weight: 720; }
+    .connection {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border: 1px solid #b2c2ff50;
+      border-radius: 999px;
+      background: #bac7ff16;
+      color: #f5f7ff;
+      font-size: .82rem;
+    }
+    .connection::before, .badge::before, .board-count::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      flex: 0 0 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .connection::before { color: #ffcf75; }
+    .connection[data-mode="live"]::before { color: #81eac6; }
+    .connection[data-mode="offline"]::before { color: #ffb596; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(286px, 344px); gap: 22px; margin-top: 22px; }
+    .stack { min-width: 0; display: grid; gap: 18px; align-content: start; }
+    .panel {
+      min-width: 0;
+      align-self: start;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: 0 5px 19px #293a6810;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      flex-wrap: wrap;
+      padding: 19px 20px;
+    }
+    .panel-metrics { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; }
+    .count { color: var(--muted); font-size: .82rem; }
+    .board-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: #eef2ff;
+      color: #2945a4;
+      font-weight: 680;
+    }
+
+    .state-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 226px), 1fr));
+      gap: 12px;
+      margin: 0;
+      padding: 0 20px 20px;
+      list-style: none;
+    }
+    .state-list:empty { display: none; }
+    .state-row {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 132px;
+      padding: 13px 14px 11px;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #f8faff;
+    }
+    .state-row[data-on-board="true"] { border-color: #c7d2f4; background: #f4f7ff; }
+    .card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 9px; }
+    .source { min-width: 0; font-size: 1rem; overflow-wrap: anywhere; }
+    .message { color: #364663; font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .mascot-stage {
+      display: grid;
+      place-items: center;
+      height: 126px;
+      border: 1px solid #e2e8f4;
+      border-radius: 10px;
+      background: radial-gradient(ellipse at center, #fff 6%, #eaf2ff 78%);
+      overflow: hidden;
+    }
+    .mascot-stage[hidden] { display: none; }
+    .mascot-stage[data-model="gpt"] { background: radial-gradient(ellipse at center, #fff 6%, #f0eafb 78%); }
+    .mascot-stage[data-model="claude"] { background: radial-gradient(ellipse at center, #fff 6%, #ffefdf 78%); }
+    .mascot-stage img { display: block; width: 108px; height: 117px; object-fit: contain; filter: drop-shadow(0 2px 1px #3a496321); }
+    .mascot-stage[data-model="claude"][data-action="idle"] img { transform: scaleY(1.42); }
+    .mascot-stage[data-disconnected="true"] img { opacity: .65; }
+    .mascot-setting { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .76rem; }
+    .mascot-choice { flex: 1; min-width: 0; padding: 4px 7px; border: 1px solid #ccd8eb; border-radius: 6px; background: #fff; color: #364663; }
+    .mascot-credit { padding: 0 20px 14px; color: var(--muted); font-size: .74rem; }
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px 10px;
+      margin-top: auto;
+      padding-top: 7px;
+      border-top: 1px solid #dbe3f0;
+    }
+    .meta { display: flex; gap: 2px 8px; flex-wrap: wrap; color: var(--muted); font-size: .75rem; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      gap: 5px;
+      padding: 3px 7px;
+      border-radius: 7px;
+      font-size: .78rem;
+      font-weight: 680;
+    }
+    .badge[data-state="idle"] { color: #485875; background: #e9edf6; }
+    .badge[data-state="busy"] { color: #254cb0; background: #e4edff; }
+    .badge[data-state="waiting"] { color: #754906; background: #ffedce; }
+    .badge[data-state="done"] { color: #166646; background: #ddf4e8; }
+    .badge[data-state="error"] { color: #9a293a; background: #fce8ec; }
+    .badge[data-state="unknown"] { color: #674595; background: #eee8fa; }
+    .badge[data-state="expired"] { color: #7c5327; background: #fff0d8; }
+    .empty { padding: 0 20px 20px; color: var(--muted); }
+    .board-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: auto;
+      color: #405171;
+      font-size: .76rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .board-option input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+    .board-option:has(input:disabled) { cursor: default; opacity: .62; }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f6f8fe;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .toggle:hover:not(:disabled) { border-color: #a9b8e5; background: #eef2fc; }
+    .toggle-track { width: 30px; height: 17px; position: relative; border-radius: 999px; background: #61728e; }
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .toggle[aria-checked="true"] { color: var(--accent); }
+    .toggle[aria-checked="true"] .toggle-track { background: var(--accent); }
+    .toggle[aria-checked="true"] .toggle-track::after { transform: translateX(13px); }
+
+    .form { display: grid; gap: 13px; padding: 0 20px 20px; }
+    .field { display: grid; gap: 5px; min-width: 0; }
+    .field label { font-size: .86rem; font-weight: 650; }
+    .input-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; }
+    .control {
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid #b9c6db;
+      border-radius: 8px;
+      background: #fbfcff;
+      color: inherit;
+    }
+    .control::placeholder { color: #5f6e88; }
+    textarea.control { resize: vertical; }
+    .submit {
+      min-height: 42px;
+      padding: 8px 16px;
+      border: 1px solid #2944b2;
+      border-radius: 8px;
+      background: #3654ca;
+      color: #fff;
+      font-weight: 690;
+      cursor: pointer;
+    }
+    .submit:hover:not(:disabled) { background: #2945b1; }
+    .submit:disabled, .toggle:disabled { cursor: default; opacity: .65; }
+    .lifetime { color: var(--muted); font-size: .8rem; }
+    .usage-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap:12px; padding:0 20px 20px; }
+    .usage-card { border:1px solid var(--line); border-radius:12px; padding:14px; background:#f8faff; }
+    .usage-card h3 { margin:0 0 9px; font-size:.98rem; }
+    .usage-card p { margin:6px 0; }
+    .quota { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 8px; align-items:center; margin:10px 0; }
+    .quota progress { grid-column:1 / -1; width:100%; height:7px; appearance:none; overflow:hidden; border:0; border-radius:8px; background:#e2e9f8; }
+    .quota progress::-webkit-progress-bar { background:#e2e9f8; }
+    .quota progress::-webkit-progress-value { background:#3554c8; border-radius:8px; }
+    .quota progress::-moz-progress-bar { background:#3554c8; border-radius:8px; }
+    .quota small { grid-column:1 / -1; color:var(--muted); }
+    .balance-amount { font-size:1.32rem; font-weight:700; }
+    .usage-key { display:grid; gap:6px; margin-top:10px; }
+    .usage-key label { font-size:.84rem; font-weight:650; }
+    .usage-actions { display:flex; flex-wrap:wrap; gap:6px; }
+    .feedback { color: #136447; font-size: .85rem; overflow-wrap: anywhere; }
+    .feedback[data-error="true"] { color: #9a293a; }
+    .feedback:empty, .board-count:empty { display: none; }
+    .panel-feedback { padding: 0 20px 14px; }
+    .file-note { margin-top: 16px; }
+    .file-note a { color: var(--accent); }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 780px) {
+      .page { padding: 15px 14px 32px; }
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 15px; margin-top: 15px; }
+      .stack { gap: 15px; }
+      .top { padding: 17px; border-radius: 16px; }
+      .panel-head { padding: 16px; }
+      .state-list, .form, .usage-grid { padding-left: 16px; padding-right: 16px; }
+    }
+    @media (max-width: 390px) {
+      .top { align-items: flex-start; flex-direction: column; gap: 11px; }
+      .brand-mark { flex-basis: 34px; height: 34px; border-radius: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><h1>AI 状态台</h1></div>
+      <div class="top-tools">
+        <a class="studio-link" href="/studio">2.5D 工作间</a>
+        <p class="connection" id="connection" role="status">正在连接</p>
+      </div>
+    </header>
+    <p class="file-note" id="file-note" hidden>请从运行中的服务打开页面。<a href="http://127.0.0.1:8765/">打开本机状态台</a></p>
+
+    <div class="layout">
+      <div class="stack">
+        <section class="panel" aria-labelledby="overview-heading">
+          <header class="panel-head">
+            <h2 id="overview-heading">实时状态</h2>
+            <div class="panel-metrics">
+              <p class="count" id="count">0 个来源</p>
+              <p class="count board-count" id="board-count" aria-live="polite"></p>
+            </div>
+          </header>
+          <p class="feedback panel-feedback" id="board-feedback" role="status" data-error="true"></p>
+          <p class="feedback panel-feedback" id="mascot-feedback" role="status" data-error="true"></p>
+          <p class="empty" id="empty">等待状态数据</p>
+          <ul class="state-list" id="states" role="list"></ul>
+          <p class="mascot-credit">桌宠美术与角色设定 · <a href="/mascots/NOTICE.md" download="桌宠素材署名.md">署名与许可</a></p>
+        </section>
+
+        <section class="panel" id="account-usage" aria-labelledby="usage-heading" hidden>
+          <header class="panel-head"><h2 id="usage-heading">额度与余额</h2><p class="count">本机可见</p></header>
+          <p id="local-ai-clients" class="lifetime" style="margin:0 20px 12px"></p>
+          <div class="usage-grid">
+            <article class="usage-card">
+              <h3>Codex 订阅额度</h3>
+              <div id="codex-usage"><p class="lifetime">正在读取额度</p></div>
+            </article>
+            <article class="usage-card">
+              <h3>DeepSeek API 余额</h3>
+              <div id="deepseek-usage" role="status"><p class="lifetime">正在读取余额</p></div>
+              <form class="usage-key" id="deepseek-key-form" autocomplete="off">
+                <label for="deepseek-key">DeepSeek API 密钥</label>
+                <input class="control" id="deepseek-key" type="password" autocomplete="new-password" maxlength="256" required>
+                <div class="usage-actions">
+                  <button class="toggle" type="submit">连接并读取余额</button>
+                  <button class="toggle" type="button" id="deepseek-clear" hidden>断开</button>
+                </div>
+                <p class="lifetime">Windows 会加密保存授权，重启后自动继续查询。</p>
+                <p class="feedback" id="usage-feedback" data-error="true" role="status"></p>
+              </form>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="demo-heading">
+          <header class="panel-head">
+            <h2 id="demo-heading">模拟演示</h2>
+            <button class="toggle" id="demo-toggle" type="button" role="switch" aria-labelledby="demo-heading"
+                    aria-checked="false" aria-controls="demo-states" disabled>
+              <span class="toggle-track" aria-hidden="true"></span>
+              <span id="demo-indicator" aria-hidden="true">已关闭</span>
+            </button>
+          </header>
+          <p class="feedback panel-feedback" id="demo-feedback" role="status" data-error="true"></p>
+          <ul class="state-list" id="demo-states" role="list" hidden></ul>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="send-heading">
+        <header class="panel-head">
+          <h2 id="send-heading">手动上报</h2>
+        </header>
+        <form class="form" id="send-form" novalidate>
+          <div class="field">
+            <label for="source">AI 名称</label>
+            <input class="control" id="source" name="source" list="source-options" placeholder="例如 codex" required autocomplete="off">
+            <datalist id="source-options"></datalist>
+          </div>
+          <div class="input-row">
+            <div class="field">
+              <label for="state">状态</label>
+              <select class="control" id="state" name="state">
+                <option value="idle">空闲</option>
+                <option value="busy">忙碌</option>
+                <option value="waiting">等待确认</option>
+                <option value="done">已完成</option>
+                <option value="error">出错</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="priority">优先级</label>
+              <input class="control" id="priority" name="priority" type="number" step="1" value="0">
+            </div>
+          </div>
+          <div class="field">
+            <label for="text">状态说明（选填）</label>
+            <textarea class="control" id="text" name="text" rows="3" placeholder="例如 等待确认下一步"></textarea>
+          </div>
+          <button class="submit" id="send" type="submit">发送状态</button>
+          <p class="lifetime" id="state-lifetime" hidden></p>
+          <p class="feedback" id="feedback" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <template id="state-row">
+    <li class="state-row">
+      <div class="card-heading">
+        <strong class="source"></strong>
+        <span class="badge"></span>
+      </div>
+      <div class="mascot-stage" hidden aria-hidden="true"><img alt="" decoding="async" width="108" height="117"></div>
+      <p class="message"></p>
+      <label class="mascot-setting">形象<select class="mascot-choice"><option value="">本体（自动）</option></select></label>
+      <div class="card-footer">
+        <p class="meta"><span class="priority"></span><span>更新于 <time></time></span></p>
+        <label class="board-option"><input class="board-choice" type="checkbox">发到板子</label>
+      </div>
+    </li>
+  </template>
+
+  <script>
+    const HEARTBEAT_TIMEOUT = 15000;
+    const states = new Map();
+    const form = document.querySelector("#send-form");
+    const submit = document.querySelector("#send");
+    const feedback = document.querySelector("#feedback");
+    const stateLifetime = document.querySelector("#state-lifetime");
+    const connection = document.querySelector("#connection");
+    const list = document.querySelector("#states");
+    const count = document.querySelector("#count");
+    const empty = document.querySelector("#empty");
+    const boardCount = document.querySelector("#board-count");
+    const boardFeedback = document.querySelector("#board-feedback");
+    const mascotFeedback = document.querySelector("#mascot-feedback");
+    const demoToggle = document.querySelector("#demo-toggle");
+    const demoIndicator = document.querySelector("#demo-indicator");
+    const demoFeedback = document.querySelector("#demo-feedback");
+    const demoList = document.querySelector("#demo-states");
+    const sources = document.querySelector("#source-options");
+    const rowTemplate = document.querySelector("#state-row");
+    const names = new Intl.Collator("zh-CN", { numeric: true });
+    const dateFormat = new Intl.DateTimeFormat("zh-CN", {
+      month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+    });
+    const labels = new Map(Array.from(form.elements.state.options, option => [option.value, option.textContent]));
+    labels.set("unknown", "未知");
+    labels.set("expired", "状态过期");
+    const sourceLabels = new Map([["codex", "Codex"], ["demo", "演示状态"]]);
+    const mascotModels = new Map([
+      ["deepseek", "DeepSeek · 鲸鱼娘"], ["dsh", "DeepSeek Harness · 黑发鲸鱼娘"], ["gpt", "GPT · 白龙娘"], ["claude", "Claude · 橙发学者"],
+      ["gemini", "Gemini · 星星猫"], ["grok", "Grok · 哥特少女"], ["kimi", "Kimi · 月影少女"],
+      ["qwen", "千问 · 蓝衣学者"], ["zhipu", "智谱 · 珊瑚色少女"]
+    ]);
+    const mascotAliases = new Map([
+      ["codex", "gpt"], ["chatgpt", "gpt"], ["deepseekharness", "dsh"],
+      ["claudecode", "claude"], ["geminicli", "gemini"], ["qwencode", "qwen"],
+      ["通义千问", "qwen"], ["千问", "qwen"], ["glm", "zhipu"], ["chatglm", "zhipu"], ["智谱", "zhipu"]
+    ]);
+    const mascotActions = new Map([["waiting", "waiting"], ["error", "failed"]]);
+    let mascotChoices = new Map();
+    const savingMascots = new Set();
+    let demoNames = new Set(["demo"]);
+    let demoEnabled = false;
+    let demoSaving = false;
+    let demoRequest = 0;
+    let demoRetry;
+    let demoStates = [];
+    let selectedForBoard = new Set();
+    let boardLimit = 3;
+    let boardReady = false;
+    let boardSaving = false;
+    let dashboardLive = false;
+
+    function updateMascot(row, source, state) {
+      const select = row.querySelector(".mascot-choice");
+      const chosen = mascotChoices.get(source);
+      const key = source.toLowerCase().replace(/[\s_-]+/g, "");
+      const body = mascotAliases.get(key) ?? key;
+      const model = chosen ?? body;
+      select.options[0].textContent = mascotModels.has(body) ? "本体（自动）" : "本体（暂无素材）";
+      if (!savingMascots.has(source)) select.value = chosen ?? "";
+      select.disabled = !boardReady || savingMascots.has(source);
+
+      const stage = row.querySelector(".mascot-stage");
+      const image = stage.querySelector("img");
+      stage.hidden = !mascotModels.has(model);
+      if (stage.hidden) {
+        image.removeAttribute("src");
+        return;
+      }
+      stage.dataset.model = model;
+      const action = mascotActions.get(state) ?? "idle";
+      stage.dataset.action = action;
+      stage.dataset.disconnected = String(state === "unknown" || state === "expired");
+      const asset = `/mascots/${model}-${action}.webp`;
+      if (image.getAttribute("src") !== asset) image.src = asset;
+    }
+
+    async function saveMascotChoice(source, model) {
+      if (!boardReady || savingMascots.has(source)) return;
+      savingMascots.add(source);
+      mascotFeedback.textContent = "";
+      refreshBoardChoices();
+      try {
+        const response = await fetch("/mascots/choices", {
+          method: "POST",
+          headers: { "Content-Type": "application/json; charset=utf-8" },
+          body: JSON.stringify({ source, model: model || null }),
+          signal: AbortSignal.timeout(5000)
+        });
+        if (!response.ok) throw new Error("Mascot save failed");
+      } catch {
+        mascotFeedback.textContent = "形象设置未确认保存，请重试。";
+      } finally {
+        savingMascots.delete(source);
+        refreshBoardChoices();
+      }
+    }
+
+    function updateRow(row, state) {
+      const name = sourceLabels.get(state.source) ?? state.source;
+      const visible = dashboardLive ? state : { state: "unknown", text: "连接中断，等待恢复", ts: null };
+      row.querySelector(".source").textContent = name;
+      const badge = row.querySelector(".badge");
+      badge.dataset.state = visible.state;
+      badge.textContent = labels.get(visible.state);
+      updateMascot(row, state.source, visible.state);
+      const choice = row.querySelector(".board-choice");
+      choice.setAttribute("aria-label", `${name} 发到板子`);
+      choice.checked = selectedForBoard.has(state.source);
+      choice.disabled = !boardReady || boardSaving || (!choice.checked && selectedForBoard.size >= boardLimit);
+      row.dataset.onBoard = String(choice.checked);
+      const message = row.querySelector(".message");
+      message.hidden = !visible.text;
+      message.textContent = visible.text;
+      const meta = row.querySelector(".meta");
+      meta.hidden = visible.ts === null;
+      const time = row.querySelector("time");
+      if (!meta.hidden) {
+        row.querySelector(".priority").textContent = `优先级 ${visible.priority}`;
+        const date = new Date(visible.ts);
+        if (Number.isNaN(date.getTime())) {
+          time.removeAttribute("datetime");
+          time.textContent = "时间超出显示范围";
+        } else {
+          time.dateTime = date.toISOString();
+          time.textContent = dateFormat.format(date);
+        }
+      }
+    }
+
+    function renderRows(target, rows) {
+      const existing = new Map(Array.from(target.children, row => [row.dataset.source, row]));
+      rows.forEach((state, index) => {
+        let row = existing.get(state.source);
+        if (!row) {
+          row = rowTemplate.content.firstElementChild.cloneNode(true);
+          row.dataset.source = state.source;
+          const mascot = row.querySelector(".mascot-choice");
+          mascot.setAttribute("aria-label", `${sourceLabels.get(state.source) ?? state.source} 的形象`);
+          for (const [model, label] of mascotModels) mascot.add(new Option(label, model));
+          mascot.addEventListener("change", () => saveMascotChoice(state.source, mascot.value));
+          row.querySelector(".board-choice").addEventListener("change", event => {
+            saveBoardChoice(state.source, event.target.checked);
+          });
+        }
+        existing.delete(state.source);
+        updateRow(row, state);
+        if (target.children[index] !== row) target.insertBefore(row, target.children[index] ?? null);
+      });
+      for (const row of existing.values()) row.remove();
+    }
+
+    function renderStates(updateSources) {
+      const rows = [...states.values()];
+      for (const source of selectedForBoard) {
+        if (!states.has(source) && !demoNames.has(source)) {
+          rows.push({ source, state: "unknown", text: "等待上报", ts: null });
+        }
+      }
+      rows.sort((a, b) => names.compare(a.source, b.source));
+      renderRows(list, rows);
+      empty.hidden = rows.length > 0;
+      count.textContent = `${states.size} 个来源`;
+      if (updateSources) {
+        sources.replaceChildren(...rows.map(({ source }) => {
+          const option = document.createElement("option");
+          option.value = source;
+          return option;
+        }));
+      }
+    }
+
+    function refreshBoardChoices() {
+      const label = `板子已选 ${selectedForBoard.size} / ${boardLimit}`;
+      if (boardCount.textContent !== label) boardCount.textContent = label;
+      renderStates(false);
+      renderRows(demoList, demoStates);
+    }
+
+    async function saveBoardChoice(source, selected) {
+      if (!boardReady || boardSaving) return;
+      boardSaving = true;
+      boardFeedback.textContent = "";
+      refreshBoardChoices();
+      try {
+        const response = await fetch("/board", {
+          method: "POST",
+          headers: { "Content-Type": "application/json; charset=utf-8" },
+          body: JSON.stringify({ source, selected }),
+          signal: AbortSignal.timeout(5000)
+        });
+        if (response.status === 409) {
+          boardFeedback.textContent = `最多选择 ${boardLimit} 个来源，请先取消一个。`;
+        } else if (!response.ok) {
+          boardFeedback.textContent = "保存板子来源失败，请重试。";
+        }
+      } catch {
+        boardFeedback.textContent = "无法确认保存结果，请查看当前勾选状态。";
+      } finally {
+        boardSaving = false;
+        refreshBoardChoices();
+      }
+    }
+
+    function renderDemo(status) {
+      demoNames = new Set(status.sources);
+      let listChanged = false;
+      for (const name of demoNames) {
+        if (states.delete(name)) listChanged = true;
+      }
+      if (listChanged) renderStates(true);
+      demoEnabled = status.enabled;
+      demoToggle.setAttribute("aria-checked", String(demoEnabled));
+      demoToggle.disabled = !dashboardLive || demoSaving || demoNames.size === 0;
+      demoIndicator.textContent = demoEnabled ? "已开启" : "已关闭";
+      demoList.hidden = !demoEnabled;
+      demoStates = status.states;
+      renderRows(demoList, demoStates);
+    }
+
+    async function requestDemo(enabled) {
+      const options = { signal: AbortSignal.timeout(5000) };
+      if (typeof enabled === "boolean") {
+        options.method = "POST";
+        options.headers = { "Content-Type": "application/json; charset=utf-8" };
+        options.body = JSON.stringify({ enabled });
+      }
+      const response = await fetch("/demo", options);
+      if (!response.ok) throw new Error("Demo request failed");
+      return response.json();
+    }
+
+    async function refreshDemo() {
+      if (!dashboardLive || demoSaving) return;
+      clearTimeout(demoRetry);
+      const request = ++demoRequest;
+      try {
+        const status = await requestDemo();
+        if (request === demoRequest) {
+          if (demoFeedback.dataset.readError === "true") {
+            demoFeedback.textContent = "";
+            delete demoFeedback.dataset.readError;
+          }
+          renderDemo(status);
+        }
+      } catch {
+        if (request === demoRequest) {
+          demoToggle.disabled = true;
+          demoFeedback.textContent = "暂时无法读取模拟演示状态。";
+          demoFeedback.dataset.readError = "true";
+          demoRetry = setTimeout(refreshDemo, 2000);
+        }
+      }
+    }
+
+    demoToggle.addEventListener("click", async () => {
+      if (demoSaving) return;
+      demoSaving = true;
+      demoRequest += 1;
+      demoToggle.disabled = true;
+      demoFeedback.textContent = "";
+      try {
+        renderDemo(await requestDemo(!demoEnabled));
+      } catch {
+        demoFeedback.textContent = "切换失败，请检查连接后重试。";
+      } finally {
+        demoSaving = false;
+        await refreshDemo();
+      }
+    });
+
+    function showConnection(mode, message) {
+      connection.dataset.mode = mode;
+      connection.textContent = message;
+    }
+
+    function connect() {
+      const scheme = location.protocol === "https:" ? "wss:" : "ws:";
+      const socket = new WebSocket(`${scheme}//${location.host}/ui/ws`);
+      let lastHeard = performance.now();
+      let disconnected = false;
+      const watchdog = setInterval(() => {
+        if (performance.now() - lastHeard >= HEARTBEAT_TIMEOUT) disconnect();
+      }, 1000);
+
+      function disconnect() {
+        if (disconnected) return;
+        disconnected = true;
+        clearInterval(watchdog);
+        if (socket.readyState < WebSocket.CLOSING) socket.close();
+        dashboardLive = false;
+        boardReady = false;
+        showConnection("offline", "已断线，重连中");
+        refreshBoardChoices();
+        demoRequest += 1;
+        clearTimeout(demoRetry);
+        demoToggle.disabled = true;
+        setTimeout(connect, 2000);
+      }
+
+      socket.addEventListener("open", () => {
+        if (disconnected) return;
+        lastHeard = performance.now();
+        dashboardLive = true;
+        states.clear();
+        demoStates = [];
+        renderRows(demoList, demoStates);
+        renderStates(true);
+        showConnection("live", "实时连接已建立");
+        refreshDemo();
+      });
+      socket.addEventListener("message", event => {
+        if (disconnected) return;
+        let state;
+        try { state = JSON.parse(event.data); } catch { return; }
+        lastHeard = performance.now();
+        if (state?.heartbeat) return;
+        if (state?.mascot_choices) {
+          mascotChoices = new Map(Object.entries(state.mascot_choices));
+          if (!state.board) {
+            refreshBoardChoices();
+            return;
+          }
+        }
+        if (state?.board) {
+          selectedForBoard = new Set(state.board.sources);
+          boardLimit = state.board.limit;
+          boardReady = true;
+          refreshBoardChoices();
+          if (Number.isFinite(state.state_ttl)) {
+            stateLifetime.textContent = `手动上报在 ${state.state_ttl} 秒后过期`;
+            stateLifetime.hidden = false;
+          }
+          return;
+        }
+        if (typeof state?.source !== "string" || !labels.has(state.state)) return;
+        if (demoNames.has(state.source)) {
+          refreshDemo();
+          return;
+        }
+        const newSource = !states.has(state.source);
+        states.set(state.source, state);
+        renderStates(newSource);
+      });
+      socket.addEventListener("close", disconnect);
+      socket.addEventListener("error", disconnect);
+    }
+
+    function showResult(message, error = false) {
+      feedback.dataset.error = String(error);
+      feedback.textContent = message;
+    }
+
+    const usagePanel = document.querySelector("#account-usage");
+    const codexUsage = document.querySelector("#codex-usage");
+    const deepseekUsage = document.querySelector("#deepseek-usage");
+    const keyForm = document.querySelector("#deepseek-key-form");
+    const keyField = document.querySelector("#deepseek-key");
+    const clearKey = document.querySelector("#deepseek-clear");
+    const usageFeedback = document.querySelector("#usage-feedback");
+    const localAiClients = document.querySelector("#local-ai-clients");
+    let usageTimer;
+    let usageVersion = 0;
+
+    function usageText(tag, value, className = "") {
+      const element = document.createElement(tag);
+      element.textContent = value;
+      element.className = className;
+      return element;
+    }
+
+    function usageTime(timestamp) {
+      const date = new Date(typeof timestamp === "number" ? timestamp * 1000 : timestamp);
+      return timestamp && Number.isFinite(date.getTime()) ? dateFormat.format(date) : "";
+    }
+
+    function renderUsage(data) {
+      const detected = (data.clients || []).filter(client => client.evidence.length);
+      localAiClients.textContent = detected.length
+        ? `本机发现 ${detected.map(client => client.label).join("、")}`
+        : "暂未发现已知的 AI 客户端";
+      const rows = [];
+      if (data.codex) {
+        for (const metric of data.codex.windows) {
+          const label = metric.minutes % 1440 === 0 ? `${metric.minutes / 1440} 天窗口`
+            : metric.minutes % 60 === 0 ? `${metric.minutes / 60} 小时窗口` : `${metric.minutes} 分钟窗口`;
+          const current = metric.remaining !== null;
+          const row = document.createElement("div");
+          row.className = "quota";
+          row.append(usageText("span", label), usageText("strong", current ? `剩余 ${metric.remaining}%` : "等待更新"));
+          if (current) {
+            const bar = document.createElement("progress");
+            bar.max = 100;
+            bar.value = metric.remaining;
+            bar.setAttribute("aria-label", `${label}剩余额度`);
+            row.append(bar);
+          }
+          const reset = usageTime(metric.resets_at);
+          if (reset) row.append(usageText("small", current ? `重置时间 ${reset}` : `已到重置时间 ${reset}`));
+          rows.push(row);
+        }
+        if (data.codex.credits !== null) rows.push(usageText("p", `Codex 点数 ${data.codex.credits}`, "lifetime"));
+        const observed = usageTime(data.codex.observed_at);
+        if (observed) {
+          const origin = data.codex.source === "app_server" ? "官方接口" : "本地记录";
+          rows.push(usageText("p", `${origin} · 更新于 ${observed}`, "lifetime"));
+        }
+      } else {
+        rows.push(usageText("p", "等待本机 Codex 产生额度记录。", "lifetime"));
+      }
+      codexUsage.replaceChildren(...rows);
+
+      const balance = data.deepseek;
+      const hints = {
+        unconfigured: "连接 DeepSeek API 账户后显示余额。",
+        pending: "正在读取余额…",
+        credential_error: "无法恢复保存的授权，请重新填写 API 密钥。",
+        unauthorized: "API 密钥验证失败，请重新填写。",
+        stale: `暂时无法刷新 · 上次查询于 ${usageTime(balance.observed_at)}`,
+        error: "暂时无法读取余额。"
+      };
+      const amounts = Array.isArray(balance.balances) ? balance.balances.map(item =>
+        usageText("p", `${item.amount} ${item.currency}`, "balance-amount")) : [];
+      if (balance.status === "ready") {
+        amounts.push(usageText("p", `${balance.available ? "账户可用" : "账户余额不足"} · 查询于 ${usageTime(balance.observed_at)}`, "lifetime"));
+      } else {
+        amounts.push(usageText("p", hints[balance.status], "lifetime"));
+      }
+      deepseekUsage.replaceChildren(...amounts);
+      clearKey.hidden = balance.status === "unconfigured";
+    }
+
+    async function refreshUsage(key) {
+      clearTimeout(usageTimer);
+      const version = ++usageVersion;
+      const configure = typeof key === "string";
+      const options = { signal: AbortSignal.timeout(5000) };
+      if (configure) {
+        options.method = "POST";
+        options.headers = { "Content-Type": "application/json; charset=utf-8" };
+        options.body = JSON.stringify({ deepseek_key: key });
+        usageFeedback.textContent = "";
+      }
+      let wait = 2000;
+      try {
+        const response = await fetch("/usage", options);
+        if (!response.ok) throw new Error("Usage request failed");
+        const data = await response.json();
+        if (version !== usageVersion) return;
+        usageFeedback.textContent = "";
+        renderUsage(data);
+      } catch {
+        wait = 5000;
+        if (version === usageVersion) usageFeedback.textContent = "暂时无法连接本机额度服务。";
+      } finally {
+        if (version === usageVersion) usageTimer = setTimeout(refreshUsage, wait);
+      }
+    }
+
+    if (location.protocol === "http:" && ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)) {
+      usagePanel.hidden = false;
+      keyForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const key = keyField.value.trim();
+        keyField.value = "";
+        if (key) refreshUsage(key);
+      });
+      clearKey.addEventListener("click", () => refreshUsage(""));
+      refreshUsage();
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const fields = form.elements;
+      const source = fields.source.value.trim();
+      const text = fields.text.value;
+      const priority = Number(fields.priority.value);
+      if (!source || [...source].length > 64) {
+        showResult("请输入 1 到 64 个字符的 AI 名称。", true);
+        fields.source.focus();
+        return;
+      }
+      if (fields.priority.validity.badInput || !Number.isSafeInteger(priority)) {
+        showResult("请输入有效的整数优先级。", true);
+        fields.priority.focus();
+        return;
+      }
+      if ([...text].length > 512) {
+        showResult("状态说明最多可填写 512 个字符。", true);
+        fields.text.focus();
+        return;
+      }
+
+      submit.disabled = true;
+      submit.textContent = "发送中…";
+      showResult("");
+      const request = new AbortController();
+      const timeout = setTimeout(() => request.abort(), 6000);
+      try {
+        const response = await fetch("/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json; charset=utf-8" },
+          body: JSON.stringify({ source, state: fields.state.value, text, priority }),
+          signal: request.signal
+        });
+        if (response.ok) {
+          showResult(`已发送 ${source} 的状态。`);
+        } else if (response.status === 409) {
+          showResult("请用「模拟演示」开关管理演示状态。", true);
+        } else if (response.status === 400) {
+          showResult("格式有误。请检查 AI 名称和填写内容。", true);
+        } else {
+          showResult(`发送失败，服务返回状态码 ${response.status}。`, true);
+        }
+      } catch {
+        const message = request.signal.aborted ? "未收到发送确认，请在实时状态中查看是否已更新。" : "无法发送，请检查本机服务是否正在运行。";
+        showResult(message, true);
+      } finally {
+        clearTimeout(timeout);
+        submit.disabled = false;
+        submit.textContent = "发送状态";
+      }
+    });
+
+    if (location.protocol === "file:") {
+      showConnection("offline", "等待连接服务");
+      document.querySelector("#file-note").hidden = false;
+      submit.disabled = true;
+    } else {
+      connect();
+    }
+  </script>
+</body>
+</html>

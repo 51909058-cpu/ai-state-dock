@@ -1,0 +1,3 @@
+# Optional status service and USB bridge. Offline pages use only Python's standard library.
+websockets>=14,<18
+pyserial>=3.5,<4

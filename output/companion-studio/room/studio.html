@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>栖光 · AI 陪伴工作室</title>
+<style>
+  :root{color-scheme:dark;--panel:#222033;--border:#635071;--ink:#fcf1f7;--muted:#c3afc6;--accent:#edb5d1}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at 60% 0,#45304c,#201c30 55%,#161423);color:var(--ink);font:14px/1.45 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+  main{width:min(1252px,100%);margin:auto;padding:28px max(18px,3vw) 23px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:19px}
+  h1{margin:0;font-size:clamp(23px,4vw,34px);letter-spacing:.04em;line-height:1.18}
+  .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  button,select,.toggle,.back{background:#302840;color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font:inherit;outline-offset:3px}
+  .back{text-decoration:none}
+  button:not(:disabled),select:not(:disabled),.toggle{cursor:pointer}
+  button[aria-pressed=true]{background:#f5c5db;color:#39223b;border-color:#f5c5db}
+  button:disabled,select:disabled{opacity:.48}
+  .toggle{display:flex;align-items:center;gap:7px}.toggle input{margin:0;accent-color:#e4a3ce}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 225px;gap:15px;align-items:start}
+  .stage{background:#242031;border:1px solid #76546f;overflow:hidden;border-radius:14px;box-shadow:0 16px 40px #100c1b6e}
+  canvas{display:block;width:100%;height:auto;aspect-ratio:5/3}
+  .controls{border:1px solid var(--border);border-radius:13px;padding:13px;background:var(--panel)}
+  #mode{color:var(--muted);min-height:1.45em;margin:0 0 9px;font-size:12px}
+  .slot{display:grid;grid-template-columns:27px minmax(0,1fr);column-gap:5px;row-gap:5px;padding:8px 0;border-top:1px solid #4c3b59}
+  .slot strong{grid-row:span 2;font-size:12px;color:#d8afce;padding-top:7px;font-variant-numeric:tabular-nums}
+  .slot select{width:100%;padding:5px 6px;font-size:13px}
+  .tv-controls{border-top:1px solid #4c3b59;padding-top:10px;display:grid;gap:7px}
+  .tv-controls label{display:flex;gap:7px;align-items:center}
+  .tv-controls select{flex:1;min-width:0;padding:5px 6px}
+  #video-note{margin:0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+  footer{margin-top:14px;color:var(--muted);font-size:12px}
+  footer a{color:var(--accent)}
+  :root{--panel:#252b29;--border:#545e54;--ink:#f7f0e4;--muted:#c2bdad;--accent:#e2ba83}
+  body{background:radial-gradient(ellipse at 28% 5%,#363c34,#202522 55%,#181d1e)}
+  button,select,.toggle,.back{background:#323933}
+  button[aria-pressed=true]{background:#e8ce9e;border-color:#e8ce9e;color:#302a21}
+  .layout{grid-template-columns:minmax(0,1fr) 260px}
+  .controls{padding:16px}.stage{border-color:#71604d}
+  .scene-select{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:8px;margin-bottom:8px}
+  .scene-select[hidden],#furniture-setting[hidden]{display:none}
+  #furniture-setting{font-size:13px;margin:5px 0 8px;gap:9px;padding:8px 10px}
+  #furniture-setting input{width:15px;height:15px}
+  .scene-select select{min-width:0}
+  #test-actions{padding:9px 0 4px;border-top:1px solid var(--border)}
+  #test-actions h2{font-size:13px;margin:0 0 7px}
+  #realtime-test-toggle{display:block;width:100%;margin:0 0 6px;padding:6px 3px}
+  .test-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .test-action-grid button{padding:5px 2px;font-size:12px}
+  #test-action-note{margin:6px 0;color:var(--muted);font-size:12px}
+  .panel-heading{display:flex;align-items:center;justify-content:space-between;margin:15px 0 6px}
+  .panel-heading h2,.controls>h2{font-size:15px;margin:0 0 9px}
+  .panel-heading span{font-size:12px;color:var(--muted)}
+  .slot{grid-template-columns:18px minmax(0,1fr) 95px;align-items:center;border-color:#404740}
+  .slot strong{grid-row:auto;padding:0;color:var(--accent)}
+  .resident-skin{grid-column:2/-1;display:flex;align-items:center;gap:8px;font-size:12px;color:#c4cbbf}
+  .resident-skin[hidden]{display:none}
+  .resident-skin select{flex:1;min-width:0}
+  .tools{margin:10px 0}.tools button,.toggle{font-size:12px}
+  @media(min-width:781px){.stage{position:sticky;top:12px}}
+  @media(max-width:780px){.controls #slots{display:block}}
+  #error{color:#ffd8cf;margin:0;padding:13px}
+  #stage{touch-action:manipulation}
+  .room-view{min-width:0}
+  .presence{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px;padding:16px 1px}
+  .presence h2{margin:0 0 8px;font-size:14px}
+  .presence p{margin:5px 0;color:var(--muted);overflow-wrap:anywhere}
+  .presence-list,.presence-events{list-style:none;margin:0;padding:0}
+  .presence-list{display:grid;gap:5px}
+  .presence-list button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px}
+  .presence-detail{border-left:1px solid var(--border);padding-left:16px;min-width:0}
+  .presence-events{font-size:12px;color:var(--muted);margin-top:6px}
+  .presence-detail a{color:var(--accent);display:inline-block;margin:5px 0}
+  .presence-detail a[hidden]{display:none}
+  #gpt-portrait-panel{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:6px 12px;margin:8px 0}
+  #gpt-portrait-panel[hidden]{display:none}
+  #gpt-portrait-button{padding:0;line-height:0;overflow:hidden;background:radial-gradient(ellipse at 45% 36%,#493d5b,#292437 76%)}
+  #resident-portrait{width:min(112px,28vw);height:112px;object-fit:contain}
+  .display-tools{margin-top:12px;border-top:1px solid var(--border);padding-top:10px}
+  .display-tools p{color:var(--muted);font-size:12px;margin:6px 0;overflow-wrap:anywhere}
+  .display-tools code{user-select:all}
+  .tv-controls[hidden],button[hidden]{display:none}
+  #room-name{margin:10px 1px 2px;color:var(--muted);font-size:13px}
+  #resident-response{color:#ffe0ae}
+  @media(min-width:781px){.room-view{position:sticky;top:12px}.room-view .stage{position:relative;top:auto}}
+  @media(max-width:540px){.presence{grid-template-columns:1fr;gap:10px}.presence-detail{border:0;padding:0}}
+  @media(max-width:780px){
+    .layout{grid-template-columns:1fr}
+    #slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}
+    header{align-items:flex-start;flex-direction:column}
+  }
+  @media(max-width:350px){#slots{grid-template-columns:1fr}}
+  #bay-entry{width:100%;margin:8px 0}
+  #bay-controls p{font-size:12px;color:var(--muted);margin:5px 0 10px}
+  #bay-controls .tools{display:flex;flex-wrap:wrap;gap:5px}
+  #bay-controls button{flex:1;white-space:nowrap}
+  .bay-station .slot:not(:first-child),.bay-station .resident-skin{display:none}
+
+:root{--panel:#242e2a;--border:#43534a;--accent:#eec28a;--muted:#b3c0b4;--ink:#fff6e8}
+body{background:radial-gradient(ellipse at 34% 4%,#33463e,#18221f 62%,#111917);min-height:100vh}
+main{width:min(1380px,100%);padding:24px clamp(14px,3.2vw,50px)}
+header{margin-bottom:20px;gap:12px;align-items:center;flex-direction:row;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}.brand svg{color:#f4cc92;width:39px;height:39px}
+h1{font-size:22px;font-weight:650;letter-spacing:.07em}
+.brand small{display:block;letter-spacing:.2em;font-size:10px;color:#c3cbb8;margin-top:3px}
+.nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.nav a,.nav button{font-size:13px;padding:7px 13px;text-decoration:none;border-radius:20px}
+#feed-link{background:#f0ca95;color:#342d24;border-color:#f0ca95}
+#life-mode{display:flex;gap:7px;align-items:center;color:#d5ddd2;font-size:13px;margin-right:7px}
+#life-mode:before{content:"";display:block;width:7px;height:7px;background:#9fd4ac;box-shadow:0 0 0 4px #93c39c15;border-radius:50%}
+#life-mode[data-status=lost]:before{background:#ec976f}
+.stage{border:1px solid #8d7656;box-shadow:0 16px 40px #0a100f66;border-radius:17px}
+.controls{background:linear-gradient(#29362f,#222b27);border-color:#44534a;padding:18px;border-radius:17px}
+button,select,.back{background:#303d36;border-color:#506056}
+button:hover:not(:disabled),.back:hover{border-color:#ebc995;background-color:#455345}
+button[aria-pressed=true]{background:#f2ce95;color:#2b2924}
+button[aria-pressed=true]:hover{background:#f5dab0}
+.slot{grid-template-columns:14px minmax(0,1fr) 91px;gap:6px;border-color:#415045}
+.slot select{font-size:12px;text-overflow:ellipsis}
+.scene-select{grid-template-columns:60px 1fr;font-size:13px}
+.room-line{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 12px}
+#life-title{font-size:18px;letter-spacing:.06em;font-weight:600}
+#quota-note{font-size:12px;color:#f3cd98}
+#quota-trial[aria-pressed=true]{background:#4b435c;color:#f8e3ff}
+#life-detail{color:var(--muted);font-size:13px}
+#life-bar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#life-bar button{padding:7px 14px;font-size:13px;border-radius:18px}
+#life-bar [data-life=stop]{color:var(--accent);background:transparent}
+.presence{margin:20px 0 0;border-top:1px solid #ffffff18;padding:15px 0}
+#room-name,body.cinema .presence,body.cinema aside,body.cinema footer,body.cinema .room-line,body.cinema #life-bar,body.cinema .brand,body.cinema .nav>*:not(#cinema){display:none}
+.cinema main{padding:0;width:100%}.cinema .layout{display:block}
+.cinema .room-view{position:static;display:grid;place-items:center;min-height:100vh}
+.cinema .stage{position:relative;top:auto;width:min(100vw,166.66vh);border:none;border-radius:0}
+.cinema header{position:fixed;right:12px;top:10px;z-index:4;opacity:.08;transition:.2s}
+.cinema header:hover,.cinema header:focus-within{opacity:1}
+@media(min-width:781px){.layout{grid-template-columns:minmax(0,1fr) 290px;gap:22px}}
+@media(max-width:780px){.brand svg{width:32px}main{padding-top:16px}header{margin-bottom:14px}.room-line{margin-top:12px}.presence{margin-top:12px}.nav{gap:6px}.nav a,.nav button{padding:6px 10px}#life-bar button{padding:6px 10px}}
+
+#dialogue-box{color:#f6f1e7;background:linear-gradient(155deg,#304138,#202c27 85%);border:1px solid #657369;box-shadow:0 18px 66px #080e0c88;border-radius:20px;width:min(400px,calc(100% - 26px));padding:20px 22px 14px;max-height:calc(100dvh - 28px);font-size:13px}
+#dialogue-box::backdrop{background:#0b1512ad;backdrop-filter:blur(3px)}
+#dialogue-title{font-size:18px;letter-spacing:.08em;margin:0}
+.speech-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#dialogue-close{border-radius:50%;padding:0;width:29px;height:29px;font-size:20px;line-height:1}
+.voice-pick{display:flex;align-items:center;gap:16px}
+.voice-pick select{flex:1;padding:6px 10px;font-size:13px}
+.speech-select{display:grid;grid-template-columns:39% minmax(0,1fr);gap:11px;margin:14px 0}
+#dialogue-box label{font-size:12px;color:#cbd3c7;min-width:0}
+#dialogue-box select,#dialogue-text{display:block;width:100%;padding:9px 10px;border-radius:9px;border:1px solid #56665c;background-color:#1d2a24;color:#fff6e7;margin-top:5px;line-height:1.6;font-family:inherit;font-size:14px}
+#dialogue-box select:focus,#dialogue-text:focus{outline:2px solid #f4c58a;outline-offset:1px}
+#dialogue-text{resize:vertical;min-height:68px;max-height:160px;line-height:1.65}
+#dialogue-text[aria-invalid=true]{border-color:#f99180}
+.speech-sample{display:flex;align-items:center;gap:14px;min-height:60px;margin:8px 0 16px}
+#dialogue-portrait{width:52px;height:52px;border-radius:50%;background:#1a2521;border:1px solid var(--dialogue-color);flex:none;object-fit:cover}
+#dialogue-preview{position:relative;display:block;background:#222026;border:1px solid var(--dialogue-color);color:var(--dialogue-color);font-weight:600;padding:8px 13px;border-radius:15px;line-height:1.65;overflow-wrap:anywhere;min-width:0}
+#dialogue-preview:before{content:'';position:absolute;top:calc(50% - 4px);left:-5px;width:8px;height:8px;transform:rotate(-45deg);background:#222026;border:solid var(--dialogue-color);border-width:1px 0 0 1px}
+.speech-actions{margin:16px 0 9px}
+.speech-actions button{border-radius:18px;font-size:13px;padding:8px 14px}
+#dialogue-save{color:#32271b;background:#f0ca95;border-color:#f0ca95;font-weight:650;min-width:106px}
+#dialogue-save:hover:enabled{background:#ffe0b0}
+#dialogue-count,#dialogue-status{font-size:12px;color:#bdc9bf}
+#dialogue-status{min-height:18px;text-align:right}
+@media(max-width:420px){#dialogue-box{padding:16px 14px 11px}.speech-actions button{padding:8px 10px}}
+
+
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19 20 4l17 15M7 16v17q0 3 3 3h20q3 0 3-3V16M14 27c0-5 3-10 6-10s6 5 6 10v9H14z"/><path fill="currentColor" stroke="none" d="m32 1 1.6 5L39 8l-5.4 1.7L32 15l-1.7-5.3L25 8l5.3-2z"/></svg><div><h1>栖光工作室</h1><small>AI STATE DOCK</small></div></div>
+    <div class="nav"><span id="life-mode">正在入住</span><button type="button" id="dialogue-open" aria-haspopup="dialog">互动台词</button><button type="button" id="cinema" aria-pressed="false">纯画面</button><a class="back" id="feed-link" hidden></a>
+      <a id="back" class="back" href="/" hidden>返回状态台</a></div>
+  </header>
+  <div class="layout">
+    <div class="room-view">
+      <div class="stage">
+        <canvas id="stage" width="800" height="480" aria-label="800×480 2.5D 工作间，点击住客查看近况，再点一次选择家具，点空地继续原活动"></canvas>
+        <p id="error" hidden role="alert"></p>
+      </div>
+      <p id="room-name" hidden></p>
+      <div class="room-line"><span id="life-title"></span><span id="life-detail" aria-live="polite"></span><span id="quota-note" role="status" hidden></span></div>
+      <div id="life-bar" aria-label="陪伴动作">
+        <button type="button" data-life="signature">专属日常</button>
+        <button type="button" data-life="tea">捧杯喝茶</button>
+        <button type="button" data-life="rest">坐下休息</button>
+        <button type="button" data-life="mail" hidden>交换手信</button>
+        <button type="button" data-life="voyage" hidden>结伴领航</button>
+        <button type="button" data-life="musicCircle" hidden>即兴合奏</button>
+        <button type="button" data-life="stars" hidden>拼星图</button>
+        <button type="button" data-life="board" hidden>邀请打牌</button>
+        <button type="button" id="quota-trial" hidden>试试额度用完</button>
+        <button type="button" data-life="stop" hidden>结束试演</button>
+      </div>
+      <section class="presence" aria-label="住客近况">
+        <div>
+          <h2>等待回应</h2>
+          <p id="waiting-empty" role="status">正在加载住客近况</p>
+          <ul id="waiting-list" class="presence-list"></ul>
+        </div>
+        <div id="resident-detail" class="presence-detail" hidden>
+          <h2 id="resident-name"></h2>
+          <div id="gpt-portrait-panel" hidden>
+            <button id="gpt-portrait-button" type="button" aria-label="和当前住客互动">
+              <img id="resident-portrait" alt="">
+            </button>
+          </div>
+          <p id="resident-state"></p>
+          <p id="resident-seen"></p>
+          <p id="resident-response" role="status" hidden></p>
+          <a id="resident-conversation" hidden>回到 Codex 会话</a>
+          <ul id="resident-events" class="presence-events" aria-label="最近状态变化"></ul>
+        </div>
+      </section>
+    </div>
+    <aside class="controls" aria-label="工位设置">
+      <h2>场景</h2>
+      <button hidden type="button" id="bay-send">投送海湾工位</button>
+      <button hidden type="button" id="bay-entry">体验 DeepSeek 海湾工位</button>
+      <section hidden id="bay-controls">
+        <p id="bay-note">本页模拟 · 不改变常用房间</p>
+        <div class="tools"><button data-bay="coding">写代码</button><button data-bay="waiting">等你确认</button><button data-bay="done">完成</button></div>
+      </section>
+      <label class="scene-select">房型<select id="room-choice" title="切换房型会调整入住人数">
+        <option value="solo">单人间</option><option value="duo">双人间 · 树梢邮局</option><option value="quad" selected>四人间 · 云港飞艇公会</option>
+      </select></label>
+      <label class="scene-select">窗景<select id="sky-choice">
+        <option value="auto">跟随电脑时间</option><option value="morning">晴昼</option><option value="sunset">黄昏</option><option value="night">星夜</option><option value="rain">雨天</option>
+      </select></label>
+      <label class="scene-select" id="pace-setting" hidden>活动时长<select id="pace-choice" title="只改变每次活动持续多久，走路和动作快慢不变" disabled>
+        <option value="low">低速 · 长</option><option value="medium" selected>中速 · 中</option>
+        <option value="high">高速 · 短</option><option value="test">测试</option>
+      </select></label>
+      <label class="toggle" id="furniture-setting" title="点住客进入等待后，亮起的家具可以互动。点空地恢复原活动。">
+        <input type="checkbox" id="furniture-glow">等待时高亮家具
+      </label>
+      <section id="test-actions" aria-labelledby="test-action-title" hidden>
+        <h2 id="test-action-title">测试栏 · 直接试动作</h2>
+        <div class="test-action-grid"></div>
+        <p id="test-action-note" role="status" hidden></p>
+      </section>
+      <div class="panel-heading"><h2>入住 AI</h2><span id="occupancy"></span></div>
+      <div id="slots"></div>
+      <div class="panel-heading"><h2>状态来源</h2></div>
+      <p id="mode" role="status">正在加载角色</p>
+      <div class="tools">
+        <button id="demo" type="button" aria-pressed="false">播放状态演示</button>
+        <button id="live" type="button" aria-pressed="false">连接状态台</button>
+      </div>
+      <div class="display-tools" id="display-tools" hidden>
+        <button id="display-toggle" type="button" aria-pressed="false">投送到实体屏</button>
+        <p id="display-status" role="status">支持 USB 和局域网触摸屏</p>
+        <p id="display-key-row" hidden>Wi‑Fi 配对码 <code id="display-key"></code></p>
+      </div>
+      <div class="tv-controls">
+        <label>电视
+          <select id="tv-mode">
+            <option value="auto">有人看时播放</option>
+            <option value="on">持续播放</option>
+            <option value="game">主机演示</option>
+            <option value="off">关闭</option>
+          </select>
+        </label>
+        <button type="button" id="tv-file-button">更换电视视频</button>
+        <input id="tv-file" type="file" accept="video/*" hidden>
+        <video id="tv-video" muted loop playsinline preload="metadata" hidden></video>
+        <p id="video-note" role="status">内置片源 · 月夜海岸</p>
+      </div>
+    </aside>
+  </div>
+  <footer><details><summary>素材与许可</summary>
+    <p>住客动作由工作间重新绘制，深海舱工位角色改编自上善无形、ZipZipPipe 与 CrossPet（CC BY-NC-SA 4.0）。角色形象和性格参考 ZipZipPipe、CrossPet 与社区设定。<a href="https://github.com/lokicorvus/crosspet/blob/2b390b0eafc29553b075cba66bf3b3646f91d01e/characters/LICENSE.md">角色原作者与 CC BY-NC-SA 4.0 授权</a></p>
+    <p>四种窗景的天空配色参考 ZysinESP Studio v2 的 7b0ae14 版本。</p>
+    <pre style="white-space:pre-wrap"><!-- Upstream license --></pre>
+  </details></footer>
+</main>
+<dialog id="dialogue-box" aria-labelledby="dialogue-title">
+  <form id="dialogue-form">
+    <div class="speech-row">
+      <h2 id="dialogue-title">互动台词</h2>
+      <button type="button" id="dialogue-close" aria-label="关闭台词设置" title="关闭，放弃未保存的改动">×</button>
+    </div>
+    <div class="speech-select">
+      <label>角色<select id="dialogue-actor"></select></label>
+      <label>情境<select id="dialogue-cue"></select></label>
+    </div>
+    <label class="voice-pick">台词<select id="dialogue-variant" aria-label="台词序号"></select></label>
+    <div class="speech-sample">
+      <canvas width="96" height="96" id="dialogue-portrait" aria-hidden="true"></canvas>
+      <span id="dialogue-preview"></span>
+    </div>
+    <label for="dialogue-text" class="speech-row">编辑台词<span id="dialogue-count"></span></label>
+    <textarea id="dialogue-text" rows="2" maxlength="31" spellcheck="false" required></textarea>
+    <div class="speech-row speech-actions">
+      <button type="button" id="dialogue-reset">恢复本条默认</button>
+      <button type="submit" id="dialogue-save">保存修改</button>
+    </div>
+    <div id="dialogue-status" role="status"></div>
+  </form>
+</dialog>
+
+<!-- Studio bundle -->
+</body>
+</html>

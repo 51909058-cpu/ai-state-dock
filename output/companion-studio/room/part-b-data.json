@@ -1,0 +1,190 @@
+{
+  "version": "v3-living-part-b",
+  "priority": [
+    "real_status_waiting_error_quota_expired",
+    "user_click_interaction",
+    "part_a_voice_baseline",
+    "state_transition_afterglow",
+    "co_present_duet",
+    "clickable_room_prop",
+    "time_weather_pool",
+    "ordinary_idle_murmur"
+  ],
+  "timeWeather": {
+    "windows": {
+      "morning": "06:00-10:00",
+      "meal": ["11:30-13:00", "17:30-19:30"],
+      "lateNight": "23:30-05:00",
+      "rain": "sky === 'rain'",
+      "monday": "Mon 07:00-12:00",
+      "friday": "Fri 17:00-23:00"
+    },
+    "cooldownMinutesPerResident": 25,
+    "lines": {
+      "gpt": {
+        "morning": "茶醒了，新一天慢慢铺开。",
+        "meal": "先去垫口饭吧，这摊我盯着。",
+        "lateNight": "都几点啦？草稿明早看也来得及。",
+        "rain": "云窗起雾了，正好续杯热茶。",
+        "friday": "忙完这件就歇，我准你！"
+      },
+      "claude": {
+        "morning": "大钟刚过晨点，今天先理前三项。",
+        "meal": "搁笔。空腹看逻辑最容易漏。",
+        "lateNight": "大钟指到这儿了……还不睡？",
+        "rain": "雨打阁窗挺静，适合改稿。",
+        "monday": "周末结束了。别叹气，列第一条。"
+      },
+      "deepseek": {
+        "morning": "浮起来！早饭吃包子还是白饭？",
+        "meal": "饭点雷达响啦！电饭锅快开了！",
+        "lateNight": "熬夜不加饭的话，鱼鳍要罢工啦！",
+        "rain": "下雨啦！最适合配一碗滚烫汤泡饭！",
+        "friday": "周五！今晚白饭多添半勺！"
+      },
+      "dsh": {
+        "morning": "晨检通过，工具卷齐备。",
+        "meal": "饭点到。挂起十分钟，去吃热的。",
+        "lateNight": "深夜低负载模式。你该合盖了。",
+        "rain": "雨声降噪不错，适合排查长链路。",
+        "monday": "周初排期已开，先做最小闭环。"
+      },
+      "gemini": {
+        "morning": "早呀！天窗的第一束光最适合调色！",
+        "meal": "饿得画笔都在抖啦，快去吃饭！",
+        "lateNight": "星星亮了……我打个小哈欠再看一秒！",
+        "rain": "雨点敲天窗像在打拍子！",
+        "friday": "周五啦！今晚给每朵云涂金色！"
+      },
+      "glm": {
+        "morning": "晨间点检：展柜满，钟准点。",
+        "meal": "午休铃响了，先吃，热量回头再算。",
+        "lateNight": "眼罩降一半……闭目核对，不是睡。",
+        "rain": "潮气重，酥皮点心先密封归柜。",
+        "monday": "这周才刚翻开第一页……叹气。"
+      },
+      "qwen": {
+        "morning": "问茶行开门啦，头一壶迎早客。",
+        "meal": "午市开张，这顿AA还是本东家请？",
+        "lateNight": "都打烊啦，还不睡？账可算不明白。",
+        "rain": "临河落雨丝了，收扇听一会儿。",
+        "friday": "周五晚不谈账，只谈去哪儿玩！"
+      },
+      "kimi": {
+        "morning": "早上……音准还没完全醒呢。",
+        "meal": "听见碗筷声了，先歇一小节。",
+        "lateNight": "终于安静了——夜猫主场，开机。",
+        "rain": "雨滴在玻璃上敲着七八拍。",
+        "friday": "周末的前奏，已经在脑内起鼓了。"
+      },
+      "grok": {
+        "morning": "太阳太大……本小姐勉强露个面。",
+        "meal": "吃饭？别忘了古堡那份甜蛋糕！",
+        "lateNight": "这才叫黄金时段！蝙蝠全精神了。",
+        "rain": "这阴雨天，跟夜蔷薇古堡绝配！",
+        "friday": "周五狂欢！披风都准备好了！"
+      },
+      "doubao": {
+        "morning": "早安！草莓电台今日准点开播。",
+        "meal": "蒸笼揭盖啦！干饭第一，别的靠后。",
+        "lateNight": "这么晚还亮屏？播完这句就去睡啊！",
+        "rain": "外面雨哗啦啦的，刚好多聊两句！",
+        "friday": "叮！周末倒计时，准备下播嗨！"
+      },
+      "minimax": {
+        "morning": "晨光最柔啦，今天第一镜拍啥？",
+        "meal": "开饭喊停机！场务组也得吃饭啊。",
+        "lateNight": "夜景布光太出片……可你也该睡啦。",
+        "rain": "雨景反光绝了！快借我抓拍一张。",
+        "friday": "杀青周五！今晚直接放花絮！"
+      }
+    }
+  },
+  "stateTransitions": {
+    "errorToDoneWindowSec": 180,
+    "errorToDone": {
+      "gpt": "通了！……呼，尾尖刚才都绷直了。",
+      "claude": "总算。把刚才那个红叉擦干净吧。",
+      "deepseek": "过啦过啦！吓得我差点把键盘吞了！",
+      "dsh": "故障清除，链路恢复全绿。",
+      "gemini": "通啦！刚才绝对是光折射干扰了我！",
+      "glm": "复核通过。刚才那页红灯撤档。",
+      "qwen": "总算平账！这波差点亏掉一把折扇。",
+      "kimi": "跑通了。……刚才卡死那段，删掉别提。",
+      "grok": "哼，区区报错——刚才只是热身！",
+      "doubao": "成了！刚才我嗓子都快冒烟啦！",
+      "minimax": "一条过！刚才NG的全剪进花絮！"
+    },
+    "quotaRecoveredGpt": [
+      "……刚才什么都没发生。茶我重新泡。",
+      "咳，白龙只是闭目养神！刚才没人看见吧？",
+      "睡醒了……翻白眼那段，给我保密。"
+    ],
+    "angryCooldownDelaySec": 8,
+    "angryCooldown": {
+      "gpt": "……行吧，刚才语气急了点。",
+      "claude": "算了。下次敲一下我就听见了。",
+      "deepseek": "气消啦！不过下次要拿米糕赔我！",
+      "dsh": "情绪复位。刚才中断已记录。",
+      "gemini": "诶我刚才生气了吗？算了看那道光！",
+      "glm": "记小本本上……明天再划掉一半。",
+      "qwen": "好啦，不记你小账了，茶还是照奉。",
+      "kimi": "……怒气撤回。刚才没吓到你吧？",
+      "grok": "哼，本小姐大人大量，蝙蝠收回来了。",
+      "doubao": "两秒消气完成！咱翻篇继续唠。",
+      "minimax": "行吧，原谅你，但罚你当一回群演！"
+    }
+  },
+  "clickableProps": [
+    {"room": "courtyard", "owner": "gpt", "prop": "风铃", "x": 137, "y": 94, "r": 24, "cooldownSec": 2.5, "lines": ["嗯？起风了吗。", "听着挺安心的。"]},
+    {"room": "attic", "owner": "claude", "prop": "挂钟", "x": 668, "y": 56, "r": 36, "cooldownSec": 2.5, "lines": ["别盯着钟，先干完这行。", "……我也看见时间了。"]},
+    {"room": "bay", "owner": "deepseek", "prop": "电饭锅", "x": 721, "y": 186, "r": 32, "cooldownSec": 2.5, "lines": ["哇！熟了吗熟了吗？", "还差三分钟闷锅！"]},
+    {"room": "bay", "owner": "dsh", "prop": "桌边小黑鲸", "x": 204, "y": 230, "r": 24, "cooldownSec": 2.5, "lines": ["自检：全绿。", "别乱碰摆件，刚校平。"]},
+    {"room": "gemini", "owner": "gemini", "prop": "顶部棱镜", "x": 399, "y": 67, "r": 34, "cooldownSec": 2.5, "lines": ["哇抓住了！！别跑！", "极其好看对不对！"]},
+    {"room": "grok", "owner": "grok", "prop": "壁炉", "x": 424, "y": 219, "r": 42, "cooldownSec": 2.5, "lines": ["添火？本小姐批准了！", "够气派吧，别靠太近。"]},
+    {"room": "minimax", "owner": "minimax", "prop": "老胶片机", "points": [[25, 195], [771, 229]], "r": 26, "cooldownSec": 2.5, "lines": ["咔！抓到你手痒了！", "这张免费，记得笑。"]},
+    {"room": "kimi", "owner": "kimi", "prop": "穹顶星点", "x": 455, "y": 51, "r": 42, "cooldownSec": 2.5, "lines": ["……这串星刚好是个小调。", "被你按响了。"]},
+    {"room": "qwen", "owner": "qwen", "prop": "柜台扇面", "x": 278, "y": 185, "r": 30, "cooldownSec": 2.5, "lines": ["这下不收茶钱。", "再拨算珠可要记账啦。"]},
+    {"room": "glm", "owner": "glm", "prop": "狐狸挂钟", "x": 446, "y": 71, "r": 24, "cooldownSec": 2.5, "lines": ["离点心出炉还有一阵。", "别催钟，表走得准着呢。"]},
+    {"room": "doubao", "owner": "doubao", "prop": "收音机红灯", "x": 685, "y": 182, "r": 26, "cooldownSec": 2.5, "lines": ["喂喂试音正常！", "诶切到你喜欢的频段没？"]}
+  ],
+  "coPresentDuets": {
+    "replyDelayMs": 1400,
+    "displayDurationMs": 3800,
+    "pairCooldownSec": 120,
+    "scripts": [
+      {"a": "kimi", "b": "glm", "lineA": "这句你回太长了。", "lineB": "……你还好意思说我？"},
+      {"a": "glm", "b": "kimi", "lineA": "月月，桃酥我分你一半。", "lineB": "大的那半给我，谢谢。"},
+      {"a": "glm", "b": "kimi", "lineA": "笛子先起。我掐表，别带快！", "lineB": "收到。今天保证不飙高音。"},
+      {"a": "deepseek", "b": "qwen", "lineA": "千问，救个急！报错瞪三遍没懂！", "lineB": "行吧，这回外包按行计费。"},
+      {"a": "deepseek", "b": "qwen", "lineA": "洗碗能外包吗？", "lineB": "能，按颗算钱。"},
+      {"a": "qwen", "b": "deepseek", "lineA": "大肥鱼，别只盛饭，三缺一啦！", "lineB": "来了来了！锅铲一放就上桌！"},
+      {"a": "qwen", "b": "deepseek", "lineA": "今天奶茶我请，全糖去冰？", "lineB": "哇真的！那我先不装稳了！"},
+      {"a": "doubao", "b": "deepseek", "lineA": "大肥鱼可爱捏！", "lineB": "……嗯？叫我？开饭了？"},
+      {"a": "doubao", "b": "qwen", "lineA": "千问，茶备好了，开一局再走呗！", "lineB": "既邀到份上，输了算谁的？"},
+      {"a": "gpt", "b": "claude", "lineA": "小克，又嫌我规矩松了？", "lineB": "没有。……茶放左手边了。"},
+      {"a": "claude", "b": "gpt", "lineA": "回信写了八稿，这句凑合吧。", "lineB": "行，我压纸鹤底下慢慢读。"},
+      {"a": "grok", "b": "glm", "lineA": "GLM，小鱼干放下，我先看上的！", "lineB": "编号07，已归本狐狸档案。"},
+      {"a": "grok", "b": "qwen", "lineA": "要扣就扣本小姐的——猫那份别碰！", "lineB": "行，账记夜蔷薇头上。"},
+      {"a": "grok", "b": "claude", "lineA": "本小姐有个野路子写法，别皱眉！", "lineB": "……先说边界条件，我听着。"},
+      {"a": "minimax", "b": "deepseek", "lineA": "别动，这口白饭太出片了！", "lineB": "喂！不许偷拍我鼓腮帮子！"},
+      {"a": "gemini", "b": "minimax", "lineA": "这朵云极其不对劲……我画歪了！", "lineB": "别删别删，留着当喜剧空镜！"},
+      {"a": "gemini", "b": "claude", "lineA": "Claude，快帮我瞅眼这行提示！", "lineB": "漏了第三行。下次别急跳读。"},
+      {"a": "qwen", "b": "gemini", "lineA": "Gemini，这几颗星像不像只猫？", "lineB": "极其像！尾巴尖还少一颗！"}
+    ]
+  },
+  "outfitAndStatusFixes": {
+    "dshDeskTitle": "并行排查",
+    "dshGlyph": "terminal-three-leds",
+    "claudeDressSwapLine": "……别问为什么穿这身，茶杯先递我。",
+    "claudeDressIdleLine": "礼服归礼服，饭盆归饭盆。",
+    "quotaPlacard": {
+      "keepOfficialBadge": "额度用完",
+      "keepOfficialSideNote": "GPT 额度用完，等恢复",
+      "placardText": "白痴龙·今日歇业",
+      "rooms": ["courtyard", "duo"],
+      "appearDelayMs": 500,
+      "style": {"bg": "#fff3d8", "border": "#c9a45f"}
+    }
+  }
+}

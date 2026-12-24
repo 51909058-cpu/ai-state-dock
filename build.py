@@ -1,0 +1,41 @@
+"""Offline builds. Only lab/ hooks are injected into the separate test copy."""
+from pathlib import Path
+import subprocess,sys,shutil,webbrowser
+
+root=Path(__file__).resolve().parent
+room=root/'output/companion-studio/room'
+lab=root/'lab'
+subprocess.run([sys.executable,'-B','build_preview.py'],cwd=room,check=True)
+studio=room/'AI-2.5D-工作间.html'
+# Keep server.py's historic path without changing the service.
+legacy=root/'output/room-25d'/studio.name
+legacy.parent.mkdir(exist_ok=True)
+shutil.copyfile(studio,legacy)
+html=studio.read_text(encoding='utf-8')
+def inject(a,b):
+    global html
+    if html.count(a)!=1:raise RuntimeError('Missing or ambiguous lab insertion point: '+a)
+    html=html.replace(a,b)
+def read(f):return (lab/f).read_text(encoding='utf-8-sig')
+inject('<title>栖光 · AI 陪伴工作室</title>',"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>栖光 · 彩蛋试映室</title>""")
+inject('</style>',read('lab.css')+'</style>')
+inject('<h1>栖光工作室</h1><small>AI STATE DOCK</small>','<h1>栖光 · 彩蛋试映室</h1><small>QIGUANG　 /　 PLAYROOM</small>')
+inject('<div class="nav">','<div class="nav"><span class="offline">本地模拟 · 不连接账号</span>')
+inject('<aside class="controls" aria-label="工位设置">',read('panel.html')+'<aside class="controls" aria-label="工位设置">')
+inject('<p id="room-name"',read('caption.html')+'<p id="room-name"')
+inject('<script>\nconst ROOM_ANCHORS','<script>\n'+read('sandbox.js')+'\nconst ROOM_ANCHORS')
+inject('const directFeed=location.protocol', 'const directFeed=false&&location.protocol')
+inject("const socketsAvailable=directFeed||location.protocol==='http:' || location.protocol==='https:';",'const socketsAvailable=false;')
+inject('}else{\n      nextSourceFrame=-Infinity;renderAt(now);','}else{\n      nextSourceFrame=-Infinity;renderAt(performance.now());')
+inject("const offlineStudio=location.protocol==='file:'&&!directFeed;",'const offlineStudio=true;')
+inject("const livingEnabled=new URLSearchParams(location.search).get('eggs')!=='0';",'const livingEnabled=true;')
+inject('return {edited,begin,paused,','return {'+read('v3.js')+'edited,begin,paused,')
+inject('return {mount,frame,still,','return {'+read('plus.js')+'mount,frame,still,')
+inject("canvas.dataset.ready='true';","canvas.dataset.ready='true'; mountLab();")
+inject('</script>',read('lab.js')+'\n</script>')
+test=root/'栖光工作室-彩蛋试映室.html'
+test.write_text(html,encoding='utf-8')
+print(test)
+if '--lab' in sys.argv:webbrowser.open(test.as_uri())
+elif '--studio' in sys.argv:webbrowser.open(studio.as_uri())
+

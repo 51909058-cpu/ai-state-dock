@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>栖光工作室 · 座位和交互点</title>
+<style>
+*{box-sizing:border-box}
+body{background:#15221f;color:#fdf4dd;font:15px/1.65 "Microsoft YaHei UI",sans-serif;margin:2.5vw auto;width:94%;max-width:1500px}
+header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}header{margin-bottom:16px}
+h1{font-size:clamp(21px,2vw,32px);margin:0 auto 0 0}a{color:#f4ce93;text-decoration:none}a:hover{text-decoration:underline}
+button,select{cursor:pointer;color:inherit;font:inherit;border:1px solid #506353;border-radius:10px;padding:.42em .9em;background:#253732}
+button:hover,button.sel{color:#1a251d;background:#f9d596;border-color:#f9d596}
+main{display:grid;grid-template-columns:minmax(0,1fr) 278px;gap:20px;margin:16px 0}
+aside{background:#20312d;border-radius:16px;padding:18px}h2{font-size:21px;line-height:1.3;margin:14px 0 0}
+svg{width:100%;display:block;border-radius:16px;cursor:crosshair;background:#0d1514}#panel{position:relative}small,footer,dt{color:#b4c6ba}small{font:13px monospace}
+dl{display:grid;grid-template-columns:6em 1fr;gap:7px;margin:16px 0}dd{margin:0;font-variant-numeric:tabular-nums}
+label{cursor:pointer;margin-left:auto}input{accent-color:#ddac5c}
+footer{margin:10px 2px;justify-content:space-between;font-size:14px}#sites{width:100%;font-size:14px}#info{font-size:14px}
+#grid{display:flex;gap:8px;flex-wrap:wrap}#grid button{font-size:13px}
+#coverTools{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}#coverTools[hidden]{display:none}#coverTools label{margin:0;font-size:14px}#xy{font:14px monospace;color:#e4ddd0}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}label{margin-left:0}body{max-width:720px}}
+</style>
+<header><h1>栖光工作室 · 座位和交互点</h1><a href="gallery.html">座位截图</a><a href="../room/AI-2.5D-工作间.html">进入工作室 ↗</a></header>
+<nav id="rooms"></nav>
+<main><section><div id="panel"><svg viewBox="0 0 1619 971" id="map" aria-label="点击标记查看位置"></svg></div>
+<footer><span><b style="color:#99dafa">●</b> 脚下　<b style="color:#ffc868">◆</b> 坐垫　<b style="color:#91f1bc">✚</b> 交互面　<b style="color:#f0c7fc">▢</b> 屏幕</span><label><input type="checkbox" id="routes"> 显示行走路线</label><span id="xy">1619 × 971</span></footer>
+<div id="grid"></div></section>
+<aside><select id="sites" aria-label="交互点"></select><div id="info"></div><div id="coverTools" hidden><label><input type="checkbox" id="cover"> 标出遮挡区域</label><label><input type="checkbox" id="zoom"> 放大椅背</label></div></aside></main>
+<footer>原点在左上角。显示路线后，浅绿为自由行走区，红色为家具，虚线为指定路线。<a href="../room/anchors.json">查看坐标数据</a></footer>
+<script>
+const model=/*DATA*/null, $=id=>document.getElementById(id);
+const svg=$('map'),st=$('sites');
+const words={desk:'电脑椅',meeting:'讨论椅',card:'牌桌座位',cinema:'观影沙发',sofa:'沙发',pet:'逗猫',music:'唱片机',water:'茶水和用餐',south:'个人日常',tv:'电视',cardTable:'牌桌中央',discussionSurface:'讨论桌面'};
+const look={front:'正面',back:'背面',left:'向左',right:'向右','away-left':'斜向左后','away-right':'斜向右后','desk-right':'向右','desk-left':'向左'};
+const layers={profile:'木杆与横梁在前，杆间留空',stool:'凳面承托',armrest:'近侧扶手在前',backrest:'靠背在角色前方',cushion:'坐垫承托',table:'桌沿遮挡',side:'近侧椅背、扶手与椅脚在前'};
+const act={mail:'交换手信',voyage:'结伴领航',work:'工作',deskWait:'工位等待',pcgame:'电脑游戏',rest:'坐下休息',discuss:'讨论代码',board:'打牌',console:'主机游戏',chat:'聊天',story:'讲故事',musicCircle:'合奏',stars:'拼星图',watch:'看电视',rice:'吃白饭',water:'喝水',tea:'喝茶',signature:'专属动作',pet:'逗猫',music:'听唱片'};
+let key,r,rows,active;
+function room(k){
+ key=k;r=model.rooms[k];
+ rows={...r.seats,...r.stations};
+ for(const [id,pos] of Object.entries(r.targets))rows[id]=id==='tv'?{screen:pos}:{surface:pos};
+ for(const [id,v] of Object.entries(rows))v.label=(v.layer==='stool'?'软凳':words[v.role||id]||id)+(v.role?' '+(Object.keys(rows).filter(i=>rows[i].role===v.role).indexOf(id)+1):'');
+ $('rooms').innerHTML=Object.keys(model.rooms).map(n=>'<button data-room="'+n+'" class="'+(n===k?'sel':'')+'">'+model.rooms[n].name+'</button>').join('');
+ st.replaceChildren(...Object.entries(rows).map(([id,v])=>new Option(v.label+' · '+id,id)));
+ show('desk0')
+}
+function show(k){
+ active=k;st.value=k;
+ const px=(a,b)=>a+' '+b;
+ const parts=rows[k].backrest;
+ $('coverTools').hidden=!parts;
+ const close=parts&&$('zoom').checked;
+ const showCover=parts&&$('cover').checked;
+ const [cx,cy]=rows[k].support||[0,0];
+ const box=close?[Math.max(0,Math.min(1619-444,cx-222)),Math.max(0,Math.min(971-266,cy-179)),444,266]:[0,0,1619,971];
+ svg.setAttribute('viewBox',box.join(' '));
+ let s='<image width="1619" height="971" href="anchors/'+key+'.jpg" preserveAspectRatio="none"/>';
+ const line=(a,b,color,w)=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="9 5"/>';
+ if($('routes').checked&&!close){
+  const ground=id=>rows[id]?.floor||r.waypoints[id];
+  if(r.ground)s+='<polygon points="'+r.ground.map(p=>p.join(',')).join(' ')+'" fill="#7ddbb928" stroke="#83ffcd" stroke-width="2"/>';
+  for(const poly of r.blocks||[])s+='<polygon points="'+poly.map(p=>p.join(',')).join(' ')+'" fill="#ba352526" stroke="#ffa496" stroke-width="2"/>';
+  for(const edge of r.paths.split(' ')){const [a,b]=edge.split('-');s+=line(ground(a),ground(b),'#a2e9ff',3)}
+ }
+ for(const id of [...Object.keys(rows).filter(i=>i!==k),k]){
+  if(close||(id===k&&showCover))continue;
+  const v=rows[id],f=v.floor,c=v.support,h=v.surface,m=v.screen;
+  s+='<g data-site="'+id+'" opacity="'+(id===k?1:.57)+'" stroke="#172424" stroke-width="4" style="cursor:pointer">';
+  if(c&&!v.entry)s+=line(f,c,'#fff2d3',3);
+  if(h&&f)s+=line(c||f,h,'#adffd3',3);
+  if(m)s+='<rect x="'+m[0]+'" y="'+m[1]+'" width="'+m[2]+'" height="'+m[3]+'" rx="5" stroke="#e9b4ff" fill="#d59cff26"/>';
+  if(v.seatEdge)s+='<path transform="translate('+px(...v.seatEdge)+')" d="M-13 0 H0 V13" fill="none" stroke="#f45936" stroke-width="6"/>';
+  if(v.entry){
+   s+=line(f,v.entry,'#f4a979',4)+line(v.entry,c,'#f4a979',4);
+   s+='<circle cx="'+v.entry[0]+'" cy="'+v.entry[1]+'" r="10" fill="#f4a979"/>';
+  }
+  if(f)s+='<circle cx="'+f[0]+'" cy="'+f[1]+'" r="13" fill="#99dafa"/>';
+  if(c)s+='<rect transform="translate('+px(...c)+') rotate(45)" x="-12" y="-12" width="24" height="24" fill="#ffc868"/>';
+  if(h)s+='<path transform="translate('+px(...h)+')" d="M-15 -5 H-5 V-15 H5 V-5 H15 V5 H5 V15 H-5 V5 H-15 Z" fill="#91f1bc"/>';
+  const p=c||f||h||m;
+  if(id===k)s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="24" stroke="#fff" stroke-width="3" fill="none"/>';
+  s+='</g>'
+ }
+ if(showCover)for(const part of rows[k].farArm||[])s+='<polygon class="rear" data-site="'+k+'" points="'+part.map(p=>p.join(',')).join(' ')+'" fill="#ff9a46b0" stroke="#492613" stroke-width="1"/>';
+ if(showCover)for(const part of parts)s+='<polygon class="cover" data-site="'+k+'" points="'+part.map(p=>p.join(',')).join(' ')+'" fill="#40ffdb70" stroke="#103e39" stroke-width="'+(close?.7:1)+'"/>';
+ svg.innerHTML=s;
+ const v=rows[k],loc=a=>a&&a.slice(0,2).join(' , ');
+ const data=[['脚下',loc(v.floor)],['转身点',loc(v.entry)],['移椅偏移',loc(v.slide)],['坐垫',loc(v.support)],['座沿',loc(v.seatEdge)],['交互面',loc(v.surface)],['朝向',look[v.view]],['屏幕左上',loc(v.screen)],['屏幕尺寸',v.screen?.slice(2).join(' × ')],['图层',v.farArm?'橙色左扶手在身后，青色右扶手和椅背在身前，杆间透空':layers[v.layer]],['活动',v.actions?.map(i=>act[i]).join('、')]];
+ $('info').innerHTML='<h2>'+v.label+'</h2><small>'+key+' / '+k+'</small><dl>'+data.filter(a=>a[1]).map(([n,z])=>'<dt>'+n+'</dt><dd>'+z+'</dd>').join('')+'</dl>';
+ $('grid').innerHTML=Object.entries(rows).map(([id,v])=>'<button data-site="'+id+'" class="'+(id===k?'sel':'')+'">'+v.label+'</button>').join('')
+}
+$('rooms').onclick=e=>{if(e.target.dataset.room)room(e.target.dataset.room)};
+svg.onclick=$('grid').onclick=e=>{const k=e.target.closest('[data-site]')?.dataset.site;if(k)show(k)};
+svg.onpointermove=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());$('xy').textContent='x '+Math.round(q.x)+' · y '+Math.round(q.y)};
+st.onchange=()=>show(st.value);for(const id of ['cover','zoom','routes'])$(id).onchange=()=>show(active);room('courtyard')
+</script></html>

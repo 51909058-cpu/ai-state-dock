@@ -1,0 +1,65 @@
+#guide-lightbox{background:#192722;color:#fff5df;border:1px solid #706349;border-radius:19px;box-shadow:0 22px 72px #0007;padding:0;overscroll-behavior:contain}
+body:has(#guide-lightbox[open]){overflow:hidden}
+#guide-lightbox::backdrop{background:#080e0ecc;backdrop-filter:blur(4px)}
+#resident-guide{--cream:#ffe3af;--paper:#f8f1e1;--soft:#b7cabc;--rule:#42534b;color:var(--paper);font:15px/1.75 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;max-width:1230px;margin:auto;padding:0 clamp(15px,3.1vw,46px) 30px;background:radial-gradient(ellipse 75% 440px at 75% 5%,#304438,#192722)}
+#resident-guide button{cursor:pointer;outline-offset:3px;border:1px solid #5f7365;border-radius:20px;background:#2b4038;color:var(--paper);font:inherit;font-size:13px;padding:5px 12px}
+#resident-guide button:hover{border-color:var(--cream);background:#385546}
+#resident-guide button[hidden]{display:none}
+#resident-guide .guide-top,#resident-guide .guide-switch{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px;color:var(--cream);letter-spacing:.08em}
+#resident-guide>.guide-top{position:sticky;top:0;z-index:2;min-height:58px;background:#192722fa;border-bottom:1px solid var(--rule)}
+#resident-guide .guide-lead{padding:26px 0 23px}
+#guide-title{font:600 clamp(24px,4vw,34px)/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.04em;margin:0 0 10px}
+#resident-guide p{margin:0}
+#resident-guide .guide-lead p,#resident-guide .guide-notes{font-size:14px;color:var(--soft)}
+#resident-guide table{table-layout:fixed;border-collapse:collapse;width:100%}
+#resident-guide :is(td,th){text-align:left;border-bottom:1px solid var(--rule);vertical-align:middle;padding:18px 12px}
+#resident-guide thead th{font-size:13px;color:var(--cream);font-weight:500;padding-block:9px;background:#141f1ccc}
+#resident-guide thead th:nth-child(1){width:23%}
+#resident-guide thead th:nth-child(2){width:27%}
+#resident-guide thead th:nth-child(3){width:31%}
+#resident-guide tbody tr:hover{background:#ffffff03}
+#resident-guide .guide-name{display:flex;gap:10px;align-items:center;font-size:18px;line-height:1.35;margin-bottom:10px}
+#resident-guide small{font:13px ui-monospace,monospace;color:#d9b985}
+#resident-guide .guide-photo{display:block;cursor:zoom-in;width:100%;border:1px solid #98826085;border-radius:10px;overflow:hidden;position:relative;padding:0}
+#resident-guide .guide-photo:hover{border-color:var(--cream)}
+#resident-guide .guide-photo img{display:block;width:100%;height:auto}
+#resident-guide .guide-home{color:#f2d4a1;font-size:14px;margin-top:6px;font-weight:500}
+#resident-guide strong{display:block;font-size:17px;color:var(--cream);margin-bottom:7px}
+#resident-guide .guide-look{margin-top:9px;padding-left:12px;border-left:2px solid #95ad87;color:#bddec3;font-size:14px}
+#resident-guide .guide-links{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+#resident-guide a{color:#d4e6d7;text-decoration-color:#6f8a79;text-underline-offset:4px;font-size:13px}
+#resident-guide a:hover{color:var(--cream)}
+#resident-guide .guide-notes{padding:23px 10px 0}
+#resident-guide .guide-notes p{margin:8px 0}
+#resident-guide .guide-notes .guide-links{flex-flow:row wrap;gap:7px 18px;margin:13px 0}
+#guide-lightbox{width:min(860px,96vw);max-width:none;max-height:96dvh;padding:15px}
+#guide-large{display:block;margin:14px auto;max-height:66dvh;width:100%;object-fit:contain;border-radius:8px}
+@media(max-width:910px){
+ #resident-guide table,#resident-guide tbody,#resident-guide td,#resident-guide th{display:block}
+ #resident-guide thead{display:none}
+ #resident-guide tbody tr{display:grid;grid-template-columns:35% 1fr;column-gap:20px;border-top:1px solid var(--rule);padding:22px 0}
+ #resident-guide :is(td,th){padding:0 0 10px;border:0}
+ #resident-guide tbody th{grid-row:1/4}
+ #resident-guide .guide-links{flex-flow:row wrap;gap:6px 16px}
+ #resident-guide .guide-notes{border-top:1px solid var(--rule);padding-inline:0}
+}
+@media(max-width:615px){
+ #resident-guide tbody tr{display:block}
+ #resident-guide>.guide-top{letter-spacing:0}
+ #resident-guide .guide-name{font-size:21px}
+ #resident-guide .guide-photo{border-radius:14px}
+ #resident-guide .guide-home{font-size:15px}
+ #resident-guide button{font-size:12px;padding-inline:10px}
+}
+@media print{
+ #resident-guide{background:white;color:#212c25;--soft:#345;--cream:#452f13;font-size:11pt}
+ #resident-guide tbody tr{break-inside:avoid}
+ #resident-guide>.guide-top{position:static;background:white}
+ #resident-guide thead th{background:white}
+ #resident-guide a,#resident-guide .guide-look,#resident-guide .guide-home{color:#435548}
+}
+
+#resident-guide .guide-shared{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:26px 0}
+#resident-guide .guide-shared h3{color:var(--cream);font-size:17px;margin:14px 0 6px}
+#resident-guide .guide-shared p{line-height:1.7;margin:0}
+@media(max-width:720px){#resident-guide .guide-shared{grid-template-columns:1fr}}

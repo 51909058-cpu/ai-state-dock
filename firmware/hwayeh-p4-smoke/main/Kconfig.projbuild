@@ -1,0 +1,62 @@
+menu "AI State Dock hardware smoke test"
+
+    config DOCK_PERIPHERAL_TEST
+        bool "Run the wired peripheral tests"
+        default n
+
+    config DOCK_ASR_UART_BAUD
+        int "ASRPRO UART1 baud"
+        depends on DOCK_PERIPHERAL_TEST
+        range 1200 1000000
+        default 115200
+
+    config DOCK_ASR_UART_TX
+        bool "Enable ASRPRO TX test on K3 (PA3 must be UART1 RX)"
+        depends on DOCK_PERIPHERAL_TEST
+        default n
+
+    config DOCK_STATUS_FIRMWARE
+        bool "Show three AI status slots instead of color bars"
+        default y
+
+    config DOCK_STUDIO_DISPLAY
+        bool "Mirror the Windows workroom with touchscreen input"
+        depends on DOCK_STATUS_FIRMWARE && !DOCK_PERIPHERAL_TEST
+        default n
+
+    config DOCK_STUDIO_DISPLAY_KEY
+        string "Workroom Wi-Fi display pairing key"
+        depends on DOCK_STUDIO_DISPLAY
+        default ""
+
+    config DOCK_SERVER_URL
+        string "Windows AI State Dock HTTP base URL"
+        default ""
+        depends on DOCK_STATUS_FIRMWARE
+
+    choice DOCK_PANEL
+        prompt "Waveshare DSI display"
+        default DOCK_PANEL_4_3_INCH
+
+        config DOCK_PANEL_4_3_INCH
+            bool "4.3-DSI-TOUCH-A"
+
+        config DOCK_PANEL_4_INCH
+            bool "4-DSI-TOUCH-A"
+    endchoice
+
+    config DOCK_WIFI_SSID
+        string "2.4 GHz Wi-Fi SSID (leave empty for scan only)"
+        default ""
+
+    config DOCK_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+        depends on DOCK_WIFI_SSID != ""
+
+    config DOCK_PC_TEST_URL
+        string "Windows AI State Dock test URL (empty skips HTTP)"
+        default ""
+        depends on DOCK_WIFI_SSID != "" && !DOCK_STATUS_FIRMWARE
+
+endmenu

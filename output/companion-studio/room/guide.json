@@ -1,0 +1,386 @@
+{
+  "residents": [
+    {
+      "id": "grok",
+      "name": "Grok",
+      "layout": "grok",
+      "shot": "rest",
+      "trait": "敢接梗的吸血鬼",
+      "personality": "讲话直，遇到挑战喜欢逞强。有人把她演成爱捣蛋的大小姐，原设介绍里也有友善的一面。",
+      "choices": "把蝙蝠翼王座安在左侧彩窗下。盔甲守门，茶点就在手边，螺旋楼梯绕过书桌。",
+      "look": "坐上王座看壁炉，偶尔有蝙蝠飞过拱窗。开始反向推演，蝙蝠跟着扑扇翅膀。",
+      "sources": [
+        [
+          "B站 · 人设讨论",
+          "https://www.bilibili.com/video/BV1XeWX6AEja/"
+        ],
+        [
+          "原作者 · 吸血鬼",
+          "https://www.bilibili.com/opus/1242345863367360520"
+        ],
+        [
+          "B站 · 弹幕挑战",
+          "https://www.bilibili.com/video/BV1eHH36VEcK/"
+        ],
+        [
+          "玩家整理的语言风格",
+          "https://mobile.moegirl.org.cn/Grok%E5%A8%98"
+        ]
+      ]
+    },
+    {
+      "id": "minimax",
+      "name": "MiniMax",
+      "layout": "minimax",
+      "shot": "rest",
+      "trait": "随时想开机的小导演",
+      "personality": "“小海螺”爱捕捉朋友的日常，有了新点子就要再拍一条。导演版来自二创共创，另有记者、章鱼少女等演法。",
+      "choices": "前景一台老式胶片机，右边一台轨道摄影机。剪辑台背靠分镜墙，收音杆伸到落日布景前。",
+      "look": "试演打板或开工时，两台摄影机亮起红灯。脑内分镜开拍，场记板跟着合上。",
+      "sources": [
+        [
+          "B站 · 人设讨论",
+          "https://www.bilibili.com/video/BV1kK1aztE2u/"
+        ],
+        [
+          "抖音 · 导演帽群像",
+          "https://www.douyin.com/video/7717715167227792675"
+        ],
+        [
+          "其他造型 · 社区图录",
+          "https://aigengtu.com/MiniMax%E5%A8%98"
+        ],
+        [
+          "导演帽和场记板版本",
+          "https://github.com/HABAI182/ai-girls-atlas/blob/main/characters/minimax/README.md"
+        ],
+        [
+          "海螺镜头运动演示",
+          "https://www.bilibili.com/video/BV14Kf2YaENs/"
+        ],
+        [
+          "另一个海洋主题版本",
+          "https://xn--pssy23gqgbz2d718b.com/characters/minimax"
+        ]
+      ]
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "layout": "bay",
+      "shot": "coding",
+      "trait": "惦记白饭的大肥鱼",
+      "personality": "爱玩，肚子饿就惦记下一碗白饭，也爱叫朋友搭把手。拿出干劲又很利落。黑鲸 DSH 在这里是同一位住客的装扮。",
+      "choices": "鲸群游过深海舱。深色长桌正对显示器，右边的电饭锅给夜班留一碗热饭。",
+      "look": "默认、DSH 和「“claude”？」三套装扮共用正坐工位。发尾从椅背缝隙里露出来，左扶手在身后，右扶手在身前。连续工作一分钟，鲸鱼浮出水面，进入「深度思考」。再写一会儿，心思可能飘到晚饭上。DSH 装扮有专属台词。",
+      "sources": [
+        [
+          "B站 · 人设讨论",
+          "https://www.bilibili.com/video/BV16qWM6WEfe/"
+        ],
+        [
+          "B站 · 一碗白米饭",
+          "https://www.bilibili.com/video/BV1GcnP6DEmX/"
+        ],
+        [
+          "抖音 · 想晚饭",
+          "https://www.douyin.com/video/7713114956456643880"
+        ],
+        [
+          "B站 · 黑色大肥鱼",
+          "https://www.bilibili.com/video/BV1wspE6EE8b/"
+        ],
+        [
+          "鲸鱼娘下厨",
+          "https://www.douyin.com/video/7719864718621412627"
+        ],
+        [
+          "大肥鱼白饭歌",
+          "https://www.bilibili.com/video/BV1Z5YS6QE6M/"
+        ],
+        [
+          "维护插件的工作日记",
+          "https://www.douyin.com/video/7720700511263018291"
+        ],
+        [
+          "社区的鲸鱼助手性格尝试",
+          "https://github.com/Kaalia0912/dsh-whale-musume-persona"
+        ]
+      ]
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi",
+      "layout": "kimi",
+      "shot": "rest",
+      "trait": "月光下的吹笛人",
+      "personality": "安静细心，做事容易入迷。长笛和月亮是好认的线索。也有作者把爱听摇滚写成她藏起来的另一面。",
+      "choices": "把房间最亮的地方给望远镜。左边铺开星图和书，右边放月牙椅和谱架，留出安静的听众席。",
+      "look": "工作时，穹顶的星星旁会浮起一串音符。串联前文时，音符随节拍浮动。",
+      "sources": [
+        [
+          "B站 · 人设讨论",
+          "https://www.bilibili.com/video/BV1LGWy6jE6e/"
+        ],
+        [
+          "原作者 · 三视图",
+          "https://www.bilibili.com/opus/1238267551429951496"
+        ],
+        [
+          "抖音 · 长笛群像",
+          "https://www.douyin.com/video/7717715167227792675"
+        ],
+        [
+          "B站 · 双人日常",
+          "https://www.bilibili.com/video/BV1mSHg6NEd1/"
+        ],
+        [
+          "Kimi 的月色与长笛",
+          "https://github.com/HABAI182/ai-girls-atlas/blob/main/characters/kimi/README.md"
+        ],
+        [
+          "长笛与月牙的视觉档案",
+          "https://xn--pssy23gqgbz2d718b.com/characters/kimi"
+        ]
+      ]
+    },
+    {
+      "id": "qwen",
+      "name": "千问",
+      "layout": "qwen",
+      "shot": "rest",
+      "trait": "好客又精明的店长",
+      "personality": "举止文雅，熟了话就多。请朋友喝奶茶时大方，算账时一笔不落。店长和大小姐是两个能接得上的版本。",
+      "choices": "把工作桌移到店中央做茶行柜台，旁边放算盘、青花瓷和外带茶。右边敞开，能看到河道和石桥。",
+      "look": "试试坐绣墩看花瓣飘落，或起身去左边喝茶。盘算的时候摇一摇折扇。",
+      "sources": [
+        [
+          "B站 · 人设讨论",
+          "https://www.bilibili.com/video/BV14iWU6jEfM/"
+        ],
+        [
+          "B站 · 千问店长",
+          "https://www.bilibili.com/video/BV1cZsV6MEVF/"
+        ],
+        [
+          "官方联动 · 千问 GO",
+          "https://www.bilibili.com/video/BV1A5yzzVEs7/"
+        ],
+        [
+          "折扇与千金形象的流行",
+          "https://finance.sina.com.cn/jjxw/2026-12-06/doc-inkcewfq7204041.shtml"
+        ],
+        [
+          "千问大小姐同人曲",
+          "https://www.bilibili.com/video/BV1A5yzzVEs7"
+        ],
+        [
+          "帮我办件事",
+          "https://www.bilibili.com/video/BV1uyxc6pEVB/"
+        ]
+      ]
+    },
+    {
+      "id": "glm",
+      "name": "GLM",
+      "layout": "glm",
+      "shot": "rest",
+      "trait": "爱分门别类的小狐狸",
+      "personality": "上班时讲秩序，盘点资源一丝不苟。休息时却喜欢耍点小聪明。整理书目的管理员和临时顶班都是二创里的角色。",
+      "choices": "沿用黑狐造型，把分类习惯搬进点心店。柜后是小抽屉和订单夹，右侧是玻璃展柜和推车，左侧留一张绒椅。",
+      "look": "柜台上方的钟随本地时间转动，茶壶边冒着热气。整理线索时，小抽屉轮流开合。",
+      "sources": [
+        [
+          "B站 · 人设讨论",
+          "https://www.bilibili.com/video/BV134Wq6XEUi/"
+        ],
+        [
+          "B站 · 临时上班",
+          "https://www.bilibili.com/video/BV1JHhn6qEDU/"
+        ],
+        [
+          "B站 · 和 Kimi 的日常",
+          "https://www.bilibili.com/video/BV1mSHg6NEd1/"
+        ],
+        [
+          "抱着 Z 书的图书管理员",
+          "https://github.com/tingyumian662/glm-niang-kit"
+        ],
+        [
+          "狐娘给自己的形象做考据",
+          "https://aiher.ai/stories/bilibili-community-glm-182f446465/"
+        ],
+        [
+          "早上好，GLM 小姐",
+          "https://www.douyin.com/video/7718645926537066074"
+        ]
+      ]
+    },
+    {
+      "id": "doubao",
+      "name": "豆包",
+      "layout": "doubao",
+      "shot": "rest",
+      "trait": "开麦就能接话的搭子",
+      "personality": "亲切健谈，接话快，出错也认得快。短视频常拿她说要直奔重点、结果先铺垫一大段的反差开玩笑。",
+      "choices": "把早餐厨房和电台放在同一间温室。蒸笼、草莓、耳机和收音机围着前排的麦克风，圆藤椅朝向主播台。",
+      "look": "开工时话筒亮灯，收音机上的音量条跟着跳动。小声复述时，头顶浮起声波。",
+      "sources": [
+        [
+          "B站 · 人设讨论",
+          "https://www.bilibili.com/video/BV1JGWj6kEyN/"
+        ],
+        [
+          "抖音 · 口头禅模仿",
+          "https://www.douyin.com/video/7647082030378781979"
+        ],
+        [
+          "B站 · 换一个",
+          "https://www.bilibili.com/video/BV1X1hK69EDJ/"
+        ],
+        [
+          "和豆包一起打发时间",
+          "https://www.douyin.com/video/7712810750552612328"
+        ],
+        [
+          "豆包和大肥鱼的合作生存",
+          "https://jingxuan.douyin.com/m/video/7710945153032129832"
+        ],
+        [
+          "情绪语音演示",
+          "https://www.bilibili.com/video/BV19jwpe7Ezf/"
+        ]
+      ]
+    },
+    {
+      "id": "gpt",
+      "name": "GPT",
+      "layout": "courtyard",
+      "shot": "coding",
+      "trait": "总会来收尾的白龙姐姐",
+      "personality": "稳得住场，愿意哄人、补细节。有些作品让她开口先讲一圈注意事项，也有爱藏金币的古龙版本。",
+      "choices": "圆窗望向云海，白龙盘在金色檐梁上。茶具放在左侧，右侧书桌配了一把浅绿坐垫的细背椅。",
+      "look": "白鹤飞过瀑布，风铃轻晃。Codex 额度用完时，GPT 会坐在沙发上等额度恢复。单人间和双人间会翻白眼，四人间则面向电视坐好。理清思路时，纸飞机掠过头顶。",
+      "sources": [
+        [
+          "B站 · 人设讨论",
+          "https://www.bilibili.com/video/BV1CvWg6aEEp/"
+        ],
+        [
+          "B站 · 白龙的反差",
+          "https://www.bilibili.com/video/BV1un1xz9E1B/"
+        ],
+        [
+          "B站 · 龙娘接管",
+          "https://www.bilibili.com/video/BV1eFnP6HEL1/"
+        ],
+        [
+          "白眼彩蛋灵感 · 似了喵的第 4 张图",
+          "https://www.douyin.com/note/7720989541495424616"
+        ],
+        [
+          "白龙的第一条工作日记",
+          "https://www.bilibili.com/video/BV1bxnA6yELc/"
+        ],
+        [
+          "留言盒与尾巴的小插曲",
+          "https://www.bilibili.com/video/BV18VHN6sEXV/"
+        ],
+        [
+          "饭桌上的龙与鱼",
+          "https://www.douyin.com/video/7702663076004302131"
+        ]
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "layout": "attic",
+      "shot": "coding",
+      "trait": "会盯进度的优等生",
+      "personality": "要求严，干活利索，见到大肥鱼摸鱼会催她。有的作品放大大小姐的犀利，有的更喜欢她知性、可靠的一面。",
+      "choices": "装帧阁里靠墙摆着藏书、压书机和大钟。坐在书桌前能望见枫叶穿过彩窗后的光。",
+      "look": "任务完成或翻笔记时，压书机旁清单的最后一格会打上勾。「再校一遍」时逐项勾掉清单。",
+      "sources": [
+        [
+          "B站 · 人设讨论",
+          "https://www.bilibili.com/video/BV1E7WT67Eod/"
+        ],
+        [
+          "抖音 · 小克和大肥鱼",
+          "https://www.douyin.com/video/7718490233645354283"
+        ],
+        [
+          "B站 · 大小姐锐评",
+          "https://www.bilibili.com/video/BV11qnx6vEJA/"
+        ],
+        [
+          "跟随 Claude Code 的读写动作",
+          "https://www.bilibili.com/video/BV17enb6NE1y/"
+        ],
+        [
+          "大小姐与验证码",
+          "https://www.bilibili.com/video/BV1Y6ynzrEHx"
+        ],
+        [
+          "社区画稿与角色考据",
+          "https://github.com/HABAI182/ai-girls-atlas/blob/main/characters/claude/README.md"
+        ]
+      ]
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "layout": "gemini",
+      "shot": "signature",
+      "trait": "一转眼就跑神的灵感猫",
+      "personality": "精力旺，好奇心重，摸顺毛就很开心。改图、改分镜时脑洞容易拐弯，先认错再试一次也成了笑点。",
+      "choices": "画架前留出一块圆毯，右墙的跳台给猫留出高处的小路。透过天窗能看到折纸鸟掠过屋顶。",
+      "look": "逗猫时沿着跳台找发光的小爪印，抬头还能看见棱镜折射的彩光。灵感闪回时，猫爪轻轻晃动。",
+      "sources": [
+        [
+          "B站 · 人设讨论",
+          "https://www.bilibili.com/video/BV1GEWY6kEFt/"
+        ],
+        [
+          "抖音 · 改分镜",
+          "https://www.douyin.com/video/7720507038572683155"
+        ],
+        [
+          "B站 · 认错梗",
+          "https://www.bilibili.com/video/BV18anz6jELu/"
+        ],
+        [
+          "极其猫的文字游戏",
+          "https://www.douyin.com/video/7721328558082669120"
+        ],
+        [
+          "升级后的猫娘",
+          "https://www.douyin.com/video/7715599252756507802"
+        ],
+        [
+          "紫猫形象考据",
+          "https://github.com/HABAI182/ai-girls-atlas/blob/main/characters/gemini/README.md"
+        ]
+      ]
+    }
+  ],
+  "more": [
+    [
+      "置顶文案与评论整理",
+      "https://github.com/HABAI182/ai-girls-atlas/blob/main/docs/20-persona-series-and-community-discussions-2026-12-01.md"
+    ],
+    [
+      "更多作品与社区印象",
+      "https://github.com/HABAI182/ai-girls-atlas/blob/main/encyclopedia/personas/community-impressions.md"
+    ],
+    [
+      "游民星空 · 二创观察",
+      "https://www.gamersky.com/news/202610/2222580.shtml"
+    ],
+    [
+      "MarsBit · 梗的演化",
+      "https://news.marsbit.co/20261116092625619642.html"
+    ]
+  ]
+}

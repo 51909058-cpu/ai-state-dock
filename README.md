@@ -1,0 +1,62 @@
+# 栖光工作室 · AI State Dock
+
+一个会陪你工作的 2.5D 桌宠工作间。住客会在工位写代码，忙完了给自己倒杯茶，也可能端起一碗白饭。可以让他们独住，或在双人间、四人间一起看电视、玩游戏、打牌。
+
+![在独立试映室里摸摸 Gemini 的头](docs/playroom.jpg)
+
+## 先试一下
+
+下载并解压整个仓库，安装 Python 3.11 或更新版本，确认终端可以运行 `python`。Windows 下双击 **打开彩蛋试映室.cmd** 或 **打开工作室.cmd**。也可以在仓库根目录执行以下任一命令。
+
+```sh
+python -B build.py --lab
+python -B build.py --studio
+```
+
+第一条打开独立试映室，第二条打开日常工作室。只生成文件可运行 `python -B build.py`。macOS 和 Linux 可以将 `python` 换成 `python3`。离线构建只需 Python 标准库，体验时不需要 API Key、账号、外接屏或服务端。
+
+| 生成文件 | 用途 |
+| --- | --- |
+| `栖光工作室-彩蛋试映室.html` | 32 个彩蛋场景，单独的模拟时钟和内存设置 |
+| `output/companion-studio/room/AI-2.5D-工作间.html` | 正常节奏的单文件工作室 |
+| `output/companion-studio/住客性格与房间图鉴.html` | 房间、住客和公开参考来源 |
+| `output/room-25d/AI-2.5D-工作间.html` | 供本地状态服务读取的同版页面 |
+
+前两个 HTML 均可单独复制，用 Edge 或 Chrome 打开。修改源码后重新构建即可。构建会更新以上文件。
+
+## 怎么玩
+
+- **摸头**　在空闲住客头部按住 0.6 秒，移动不超过 10 像素。Grok 连摸三次有不同的反应。
+- **指派**　点一次查看近况，再点一下选择家具。点空地或按 Esc 取消。正在打牌的住客会先抗议一次。
+- **工作**　真实任务优先。工作气泡来自本地剧本，不读取模型隐藏思考。右上角可以编辑情境台词。
+- **试映室**　按「互动」「日常」「同住」「时令」挑选，按「重播」重复体验。试试点一下 DeepSeek 嘴边的米粒，在家具场景里点击金圈，或在「双人小剧场」里切换 18 组剧本。试映室会跳过部分等待时间，用预设场景复现彩蛋，不接入实际账号或实体屏。
+
+![Kimi 和 GLM 的双人小剧场](docs/duet.jpg)
+
+## 可选的本地连接
+
+只体验桌宠无须执行这一节。下列组件与离线试映室分开运行。
+
+- **状态服务**　安装 `python -m pip install -r requirements.txt` 后运行 `python server.py --host 127.0.0.1 --port 8765`。浏览器打开 `http://127.0.0.1:8765/` 查看状态台，`/studio` 进入工作室。只使用本机时保持回环地址。启用前请查阅 [数据说明](PRIVACY.md)。
+- **状态来源**　见 `state_sources/`、`integrations/`、`mcp_bridge.py`。DSH 插件需要已有的 DeepSeek Harness 配置。安装脚本会修改所选配置，请先阅读脚本。
+- **Windows 启动器**　需要 x64 Windows、.NET Framework 编译器和 WebView2。运行 `desktop/build.ps1` 会按需下载 WebView2 SDK，再运行 `python output/companion-studio/room/build_live.py` 编译实时陪伴。仓库不附带运行库或已编译程序。
+- **扩展屏**　`firmware/hwayeh-p4-smoke/` 包含 ESP-IDF 5.5.3 工程和可选串口桥。按板卡版本选择配置，使用本地环境变量 `IDF_PATH`、`IDF_TOOLS_PATH` 指定工具路径。网络、配对和服务地址留给使用者在本地配置。无需为软件体验执行烧录、开机自启或防火墙脚本。
+
+## 开发与验证
+
+工作室源码在 `output/companion-studio/room/`。角色画稿与房间在 `assets/`，座位与交互点在 `anchors.json`，台词为 `voices.json`，彩蛋在 `living-eggs.js`、`living-plus.js` 及 `part-b-data.json`。试映室控件在 `lab/`，仅构建测试副本时注入。
+
+安装 Node.js 后，在 PowerShell 中运行以下命令，按实际情况指定本机浏览器。
+
+```powershell
+python -B build.py
+npm install
+$env:CHROMIUM = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+npm test
+```
+
+更多回归脚本位于 `output/companion-studio/tests/`。从 `room/` 运行时，先创建同级目录 `../evidence/atelier` 与 `../evidence/layout`，例如运行 `node ../tests/living-plus.cjs ./AI-2.5D-工作间.html`。历史录制、对比和便携版制作脚本依赖另行生成的验证报告、媒体或二进制文件，不属于离线页面构建步骤。
+
+## 许可
+
+原创代码采用 [MIT](LICENSE)。**角色美术、设定、第三方素材和组件各自适用原许可，不能据代码许可推定整个成品可商用。** 详见 [素材与第三方声明](THIRD_PARTY.md)。本项目为非官方同人作品，与所提及的品牌无隶属或背书关系。
