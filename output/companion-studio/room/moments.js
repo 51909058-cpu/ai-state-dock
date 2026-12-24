@@ -8,6 +8,7 @@ const deskThoughts={
 const deskPersona=s=>outfitKey(s.id)==='dsh'?'dsh':s.id;
 let nextAside=0;
 function stepMoments(now,states){
+ if(!livingEnabled)return;
  const candidates=[];
  for(const [i,s] of slots.entries()){
    const a=s.position,state=states[i],id=s.id&&deskPersona(s);

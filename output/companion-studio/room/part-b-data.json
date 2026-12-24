@@ -181,7 +181,7 @@
     "quotaPlacard": {
       "keepOfficialBadge": "额度用完",
       "keepOfficialSideNote": "GPT 额度用完，等恢复",
-      "placardText": "白痴龙·今日歇业",
+      "placardText": "阿吧龙·今日歇业",
       "rooms": ["courtyard", "duo"],
       "appearDelayMs": 500,
       "style": {"bg": "#fff3d8", "border": "#c9a45f"}

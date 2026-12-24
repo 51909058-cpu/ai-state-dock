@@ -111,7 +111,10 @@ class CodexAppServer:
             if response.get("id") != 1 or "result" not in response:
                 raise ValueError("Codex initialize failed")
             await request("initialized")
-            if self.endpoint and self.thread:
+            # Both stdio and WebSocket support thread/read. A late initial
+            # response must never overwrite a more recent push notification.
+            initial_pending = bool(self.thread)
+            if initial_pending:
                 await request("thread/read", 2, {"threadId": self.thread, "includeTurns": False})
 
             loop = asyncio.get_running_loop()
@@ -142,8 +145,11 @@ class CodexAppServer:
                         self.receive_limits(result)
                     if self.usage_snapshot and time.time() - self.usage_snapshot["observed_at"] > 2 * READ_INTERVAL:
                         self.usage_snapshot = None
-                if event.get("id") == 2 and isinstance(result, dict):
-                    self.receive_state(result.get("thread", {}).get("status"))
+                if initial_pending and event.get("id") == 2:
+                    initial_pending = False
+                    thread = result.get("thread") if isinstance(result, dict) else None
+                    if isinstance(thread, dict) and thread.get("id", self.thread) == self.thread:
+                        self.receive_state(thread.get("status"))
                 method, params = event.get("method"), event.get("params")
                 if not isinstance(params, dict):
                     continue
@@ -151,6 +157,7 @@ class CodexAppServer:
                     self.receive_limits(params)
                 if (method == "thread/status/changed" and self.thread
                         and params.get("threadId") == self.thread):
+                    initial_pending = False
                     self.receive_state(params.get("status"))
 
     async def run(self) -> None:

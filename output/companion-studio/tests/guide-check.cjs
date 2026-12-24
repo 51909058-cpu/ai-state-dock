@@ -47,6 +47,9 @@ for(const id of await p.evaluate(()=>Object.keys(CAST))){
 }
 await p.goto(pathToFileURL(require('path').resolve('../住客性格与房间图鉴.html')).href);
 await inspect();
+const credit=await p.locator('.guide-notes').textContent();
+for(const author of ['上善无形','ZipZipPipe','CrossPet','CC BY-NC-SA 4.0','ZysinESP','Apache License'])
+ assert(credit.includes(author),author);
 assert.equal(new Set(report.switched.map(x=>x.room)).size,10);
 assert.deepEqual(report.network,[]);
 fs.writeFileSync('../evidence/guide-check.json',JSON.stringify(report,null,2));

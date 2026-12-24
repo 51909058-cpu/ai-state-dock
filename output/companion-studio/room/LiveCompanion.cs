@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Net.Http;
 using System.Text;
@@ -129,14 +130,29 @@ sealed class LiveCompanion : Form
     {
         return value is int || value is long ? (long?)Convert.ToInt64(value) : null;
     }
-    string Project(string payload)
+    // The official feed sends Unix time. Local token_count records use
+    // ISO 8601 with an explicit zone. Keep millisecond ordering like Date.parse.
+    static long? Observation(object value)
     {
+        string iso = value as string;
+        if (iso == null) return Whole(value);
+        DateTimeOffset parsed;
+        string[] formats = { "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'",
+                             "yyyy-MM-dd'T'HH:mm:sszzz", "yyyy-MM-dd'T'HH:mm:ss.FFFFFFFzzz" };
+        if (!DateTimeOffset.TryParseExact(iso, formats, CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out parsed)) return null;
+        long ms = (parsed.UtcTicks - new DateTime(1970, 1, 1).Ticks) / TimeSpan.TicksPerMillisecond;
+        return ms >= 100000000000L ? (long?)ms : null;
+    }
+    internal static string Project(string payload)
+    {
+        var json = new JavaScriptSerializer { MaxJsonLength = 131072, RecursionLimit = 16 };
         var root = json.DeserializeObject(payload) as Dictionary<string, object>;
         object x;
         if (root == null || !root.TryGetValue("codex", out x)) return null;
         var data = x as Dictionary<string, object>;
         if (data == null || !data.TryGetValue("observed_at", out x)) return null;
-        long? stamp = Whole(x);
+        long? stamp = Observation(x);
         if (stamp == null || stamp <= 0 || !data.TryGetValue("windows", out x)) return null;
         var rows = x as object[];
         if (rows == null || rows.Length < 1 || rows.Length > 12) return null;

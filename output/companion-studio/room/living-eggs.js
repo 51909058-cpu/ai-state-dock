@@ -23,6 +23,7 @@ const living=(()=>{
  const busy=s=>s.reaction||responseFor(s,mode(s),now)||sharedActivityCue(s)||
    (tapSession?.slot===s&&tapSession.interact&&now-tapSession.at<2750);
  function changed(s){
+   if(!enabled)return;
    s.eggSkin=outfitKey(s.id);s.checkPending=s.eggSkin==='dsh';
    s.swap=s.eggSkin==='deepseek-amber';s.lamp=null;s.after=null;s.teaVisit=false;
    prop=duet=null;
@@ -93,7 +94,8 @@ const living=(()=>{
    if(duet||people.length<2||now<nextPair||previewTrial)return;
    const options=[];
    for(const script of duets.scripts){
-     const a=people.find(s=>title(s)===script.a),b=people.find(s=>title(s)===script.b);
+     // Duet roles belong to residents. Costumes only change the solo voice.
+     const a=people.find(s=>s.id===script.a),b=people.find(s=>s.id===script.b);
      const key=[script.a,script.b].sort().join('/');
      if(a&&b&&eligible(a)&&eligible(b)&&!(now<cool.get(key)))options.push({script,a,b,key});
    }
@@ -172,7 +174,7 @@ const living=(()=>{
    }
    return false;
  }
- const active=(room,id)=>quiet&&prop?.item.room===room&&(!id||prop.item.owner===id)&&now-prop.at<1000;
+ const active=(room,id)=>enabled&&quiet&&prop?.item.room===room&&(!id||prop.item.owner===id)&&now-prop.at<1000;
  function effect({item,x,y,at}){
    const u=(now-at)/1000,h=Math.sin(u*Math.PI);
    if(u<0||u>=1)return;

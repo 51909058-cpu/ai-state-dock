@@ -1,8 +1,10 @@
 // Lights belong to their own furniture layer. The camera cases are in front
 // of the walkable floor. Decorations never add a waypoint or a held prop.
-const clockEpoch=new Date();
+function dialSeconds(d=new Date()){
+ return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000;
+}
 function paintRoomSignature(name,slot,state,t,foreground=false){
- if(!slot?.id)return;
+ if(!livingEnabled||!slot?.id)return;
  const a=slot.position,ready=!a.path.length,working=WORK.has(state)&&a.sit>.9;
  const show=ready&&(a.activity==='signature'||a.activity==='pet');
  const active=working||show,beat=(Math.sin(t*2.1)+1)*.5;
@@ -54,7 +56,7 @@ function paintRoomSignature(name,slot,state,t,foreground=false){
      line(g,0,-33,0,j%5?-32:-30.8,'#62391b',j%5?.45:.94);
      g.rotate(Math.PI/30);
    }
-   const sec=clockEpoch.getHours()*3600+clockEpoch.getMinutes()*60+clockEpoch.getSeconds()+t;
+   const sec=dialSeconds();
    for(const [period,len,w,col] of [[43200,16.8,2.5,'#382319'],[3600,25,1.36,'#382319'],[60,28,.72,'#aa291d']]){
      g.save();g.rotate(2*Math.PI*sec/period+(period===60&&living.active(name)?.105:0));line(g,0,4,0,-len,col,w);
      if(w>1)disc(g,0,-len*.7,w,w*1.5,'#e6b571',col,.7);
@@ -156,7 +158,7 @@ function paintRoomSignature(name,slot,state,t,foreground=false){
    g.save();g.translate(446,71);
    disc(g,0,0,16,16,'#f3d5a1','#724428',1.25);
    for(let j=0;j<12;j++){g.rotate(Math.PI/6);line(g,0,-14.5,0,j%3?-13:-11.5,'#684628',j%3?.75:1.45)}
-   const sec=clockEpoch.getHours()*3600+clockEpoch.getMinutes()*60+clockEpoch.getSeconds()+t;
+   const sec=dialSeconds();
    for(const [period,len,w,col] of [[43200,7,2,'#372622'],[3600,11.5,1.25,'#382925'],[60,12.5,.85,'#bd4e30']]){
      g.save();g.rotate(2*Math.PI*sec/period);line(g,0,2,0,-len,col,w);g.restore();
    }

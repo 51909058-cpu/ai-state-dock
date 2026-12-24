@@ -31,6 +31,7 @@ const out=await p.evaluate(()=>{
  step();check(s.lamp===tm,'selftest');step(60001);
  check(terminal&&seen.includes('并行排查'),'terminal');snap('terminal');rows.push('dsh');
  const sign=LIVING_DATA.outfitAndStatusFixes.quotaPlacard;
+ check(sign.placardText==='阿吧龙·今日歇业','placard');
  for(const n of [1,2,4]){
   s=setup(['gpt','deepseek','claude','gemini'].slice(0,n));
   quotaTrial.click();for(let i=0;i<450&&!quotaSeated(s.position);i++)step(75);
@@ -100,6 +101,23 @@ const out=await p.evaluate(()=>{
  step(700);quotaTrial.click();step();check(living.paused(s),'pause');
  setResidentState(s,'coding');step();check(!living.paused(s)&&!living.line(s),'work preemption');
  rows.push('weather, cooldown, priorities, preemption');
+ // Exercise normal matching and cooldowns, without the lab's forced duet.
+ const scripts=LIVING_DATA.coPresentDuets.scripts,played=new Set();
+ for(const scenario of scripts){
+   setup(['gpt']);step(125000);
+   setup([scenario.a,scenario.b],{deepseek:'dsh'});
+   for(const resident of slots.filter(o=>o.id)){
+     Object.assign(resident.position,{activity:'pause',nextAt:1e9,testingActivity:true});
+     if(resident.id==='deepseek')check(deskPersona(resident)==='dsh','outfit lost');
+   }
+   step(10001);
+   const d=living.duet;
+   check(d&&d.a.id===d.script.a&&d.b.id===d.script.b&&seen.includes(d.script.lineA),'cast '+scenario.a+'/'+scenario.b);
+   step(1400);check(seen.includes(d.script.lineB),'reply '+d.script.lineB);
+   played.add(d.script);
+ }
+ check(played.size===18&&[...played].filter(x=>[x.a,x.b].includes('deepseek')).length===6,'script coverage');
+ rows.push('18 natural duets including 6 DSH');
  return {shots,rows}
 });
 for(const [key,img] of Object.entries(out.shots))save('atelier/v3-'+key+'.jpg',img);

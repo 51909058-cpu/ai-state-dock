@@ -1,4 +1,11 @@
 function mountLab(){
+ if(!livingEnabled){
+   document.getElementById('caption').hidden=true;
+   const link=document.createElement('a');
+   link.href='?eggs=1';link.textContent='彩蛋已关闭 · 点击重新开启';link.style.color='#ffdfa4';
+   document.getElementById('lab').replaceChildren(link);
+   return;
+ }
  const el=id=>document.getElementById(id),actor=el('actor'),pair=el('pair'),action=el('tryit');
  const names={gpt:'GPT',claude:'Claude',deepseek:'DeepSeek',dsh:'DSH',gemini:'Gemini',glm:'GLM',grok:'Grok',kimi:'Kimi',qwen:'千问',minimax:'MiniMax',doubao:'豆包'};
  const scripts=LIVING_DATA.coPresentDuets.scripts;
@@ -82,7 +89,7 @@ function mountLab(){
    if(previewTrial||lifePreview||pendingTrial)stopLife();
    if(quotaDemo)quotaTrial.click();
    resetDirections();selectedResident='';labMemory.clear();
-   labTime=+new Date(2026,11,16,14);skyControl.value='morning';
+   setLabTime(new Date(2026,11,16,14));skyControl.value='morning';
    living.labReset();livingPlus.labReset();nextAside=0;
  }
  function extra(label,fn){action.hidden=false;action.textContent=label;action.onclick=fn}
@@ -109,11 +116,13 @@ function mountLab(){
    const duo=scripts[+pair.value],party=['gpt','claude','deepseek','gemini'];
    if(k==='shift')setup(['gpt']);
    const ids=k==='pair'?[duo.a,duo.b]:k==='yawn'?[id,id==='gemini'?'gpt':'gemini']:k==='shades'?['grok',...party.slice(1)]:k==='duo'?party.slice(0,2):['quad','year'].includes(k)?party:[id];
+   el('duo-skin-box').hidden=k!=='pair'||!ids.includes('deepseek');
+   if(!el('duo-skin-box').hidden)ids[ids.indexOf('deepseek')]=el('duo-skin').value;
    const s=k==='shift'?null:setup(ids);
    const state=v=>{setResidentState(s,v);tick()};
    const desk=()=>{setResidentState(s,'coding');place(s,'desk0','work',1);tick()};
    const focus=()=>{s.rhythm.due=0;tick()};
-   const date=(d,h)=>{labTime=+new Date(2026,11,d,h);skyControl.value=h>=20||h<6?'night':h>=17?'sunset':'morning'};
+   const date=(d,h)=>{setLabTime(new Date(2026,11,d,h));skyControl.value=h>=20||h<6?'night':h>=17?'sunset':'morning'};
    if(k==='pat'||k==='horn'){
      const again=()=>{round=k==='horn'?(s.patCount||2)%3+1:round+1;pat(s,round)};
      extra(k==='horn'?'再摸一次':'帮我摸',again);
@@ -150,7 +159,7 @@ function mountLab(){
      quotaTrial.click();place(s,roomPlan().anchors.quotaSofa[0],'quota',1);s.position.lastState='quota';tick();
      extra('恢复额度',()=>{quotaTrial.click();tick();action.hidden=true})
    }else if(k==='snow'){date(24,19)}
-   else if(k==='year'){labTime=+new Date(2026,11,31,23,59,59);skyControl.value='night';tick();later(900,()=>{labTime+=1000;tick()})}
+   else if(k==='year'){setLabTime(new Date(2026,11,31,23,59,59));skyControl.value='night';tick();later(1010,tick)}
    else if(k==='cranes'){for(let i=1;i<=4;i++){date(16+i,14);tick()}}
    else{
      date(k==='monday'?14:k==='friday'?18:16,({morning:8,monday:10,lateNight:1,friday:17})[k]||12);
@@ -159,7 +168,7 @@ function mountLab(){
    tick();
  }
  el('again').onclick=play;el('next').onclick=()=>choose((current+1)%all.length);
- actor.onchange=()=>{preferred=actor.value;play()};pair.onchange=play;
+ actor.onchange=()=>{preferred=actor.value;play()};pair.onchange=play;el('duo-skin').onchange=play;
  for(const b of document.querySelectorAll('[data-stop]'))b.onclick=()=>{
    jobs.forEach(clearTimeout);jobs=[];action.hidden=true;
    document.querySelectorAll('.mark').forEach(m=>m.remove());

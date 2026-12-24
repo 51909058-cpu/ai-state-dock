@@ -1,5 +1,7 @@
 # 角色立绘与设定授权 · CC BY-NC-SA 4.0
 
+> 栖光工作室打包说明 · 以下为 [CrossPet 上游授权原文](https://github.com/lokicorvus/crosspet/blob/2b390b0eafc29553b075cba66bf3b3646f91d01e/characters/LICENSE.md)。文中的角色、提示词和文档目录均为上游路径。栖光的角色动作与造型在此基础上重新绘制，独立图鉴截图同样保留原作者署名与相同许可。
+
 本目录（`characters/`）以及 `docs/prompts/`、`docs/images/` 中的角色立绘、角色设定与生图提示词，采用
 **[知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议（CC BY-NC-SA 4.0）](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)**。
 

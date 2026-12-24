@@ -28,7 +28,6 @@ inject('const directFeed=location.protocol', 'const directFeed=false&&location.p
 inject("const socketsAvailable=directFeed||location.protocol==='http:' || location.protocol==='https:';",'const socketsAvailable=false;')
 inject('}else{\n      nextSourceFrame=-Infinity;renderAt(now);','}else{\n      nextSourceFrame=-Infinity;renderAt(performance.now());')
 inject("const offlineStudio=location.protocol==='file:'&&!directFeed;",'const offlineStudio=true;')
-inject("const livingEnabled=new URLSearchParams(location.search).get('eggs')!=='0';",'const livingEnabled=true;')
 inject('return {edited,begin,paused,','return {'+read('v3.js')+'edited,begin,paused,')
 inject('return {mount,frame,still,','return {'+read('plus.js')+'mount,frame,still,')
 inject("canvas.dataset.ready='true';","canvas.dataset.ready='true'; mountLab();")

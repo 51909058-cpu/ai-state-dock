@@ -2,7 +2,9 @@
 
 ## 当前桌宠
 
-状态台使用工作间的原绘姿势和静态立绘。角色形象参考 [CrossPet](https://github.com/lokicorvus/crosspet)，详见工作间的角色署名。此前版本曾采用 [fywdy/chatgpt-chibi-pets](https://github.com/fywdy/chatgpt-chibi-pets) 的动作图集，下文保留其原有声明。
+状态台使用工作间的原绘姿势和静态立绘。角色形象参考 [CrossPet](https://github.com/lokicorvus/crosspet)，详见 [CrossPet 角色署名](https://github.com/lokicorvus/crosspet/blob/2b390b0eafc29553b075cba66bf3b3646f91d01e/characters/LICENSE.md)。当前角色与衍生画面遵循 CC BY-NC-SA 4.0，须署名、非商业使用并以相同许可共享。此前版本曾采用 [fywdy/chatgpt-chibi-pets](https://github.com/fywdy/chatgpt-chibi-pets) 的动作图集，下文保留其原有声明。
+
+> 以下为 [fywdy/chatgpt-chibi-pets 上游项目](https://github.com/fywdy/chatgpt-chibi-pets) 的历史声明。下文所称的仓库、八套图集、脚本、第 4 节校验报告及变更记录均指该上游项目，未随本版分发。旧图集的授权不替代当前角色的许可。
 
 ## 1. 性质
 

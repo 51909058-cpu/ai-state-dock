@@ -32,8 +32,17 @@ class CodexSource(StateSource):
         self.reset()
 
     def poll(self) -> dict:
+        # State and quota are independent. An active status alone must not
+        # starve the incremental token_count fallback when limits are absent.
         official = self.live.thread_state if self.live else None
-        return official if official is not None else self.poll_log()
+        if official is None:
+            return self.poll_log()
+        if self.live.usage_snapshot is None:
+            try:
+                self.poll_log()
+            except OSError:
+                pass  # Unreadable fallback data cannot invalidate a live status.
+        return official
 
     def poll_log(self) -> dict:
         if self.thread is None:

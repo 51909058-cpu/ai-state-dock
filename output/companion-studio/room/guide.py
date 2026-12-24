@@ -51,6 +51,7 @@ def make_guide(anchors, webp):
         shared.append(f"""<div><button class="guide-photo" type="button" aria-label="放大{title}"><img width="800" height="480" alt="{title}" src="{image}"></button>
             <h3>{title}</h3><p>{description}</p></div>""")
     table = table.replace("<!-- shared -->", "".join(shared))
+    table = table.replace("<!-- sky-license -->", escape(read("assets/apartments/ZysinESP-LICENSE.txt")))
     css, js = read("guide.css"), read("guide.js")
     page = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
