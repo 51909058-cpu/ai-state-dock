@@ -150,7 +150,7 @@ function bayLowerLegs(sheet,key){
 // axis. Exclude the tail from the measured width and the point of balance.
 const bayPins={deepseek:[88,172],dsh:[88,172],'deepseek-amber':[89,173]};
 function paintBayChairActor(slot,site,state,t){
- const a=slot.position,step=a.sit,key=outfitKey(slot.id),[hx,hy]=bayPins[key];
+ const a=slot.position,step=a.sit,key=outfitKey(slot),[hx,hy]=bayPins[key];
  const H=residentStandardContext.nominal;
  const [ox,oy]=baySlide(site,step),seatX=sx(site.support[0])+ox,seatY=sy(site.support[1])+oy;
  const approach=seatEase(step/.34),cross=seatEase((step-.34)/.32);
@@ -159,7 +159,7 @@ function paintBayChairActor(slot,site,state,t){
  const footY=lerp(a.y,sy(site.entry[1]),approach);
  const hipY=lerp(footY-H*.23,seatY,bend);
  const play=a.activity==='pcgame',typing=step>.99&&(WORK.has(state)||play);
- const sheet=residentPoseImage(slot.id,'desk-straight'),metrics=spriteMetrics.get(sheet);
+ const sheet=residentPoseImage(slot,'desk-straight'),metrics=spriteMetrics.get(sheet);
  const press=hand=>typing?deskKeystroke(t,0,state,play,hand):0;
  const frame=Math.round(press(0)*(metrics.frames.length-1));
  const f=metrics.frames[frame],u=H/metrics.restHeight,w=u*outfitBreadth(key,'desk-straight');
@@ -176,7 +176,7 @@ function paintBayChairActor(slot,site,state,t){
  if(step<.61)ellipse(g,x,footY,H*.29,4,'rgba(37,24,43,'+(.26*(1-seatEase((step-.28)/.33)))+')');
  if(step<.21){
    g.translate(x,footY);
-   const side=residentPoseImage(slot.id,'walk');
+   const side=residentPoseImage(slot,'walk');
    fitSprite(side,Math.floor(step*31)%spriteMetrics.get(side).frames.length,H,.45);
  }else{
    const lower=seatEase((step-.26)/.43);

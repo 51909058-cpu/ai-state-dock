@@ -2,6 +2,6 @@
   "name": "ai-state-dock",
   "private": true,
   "description": "Offline regression tests for Qiguang Studio",
-  "scripts": {"test": "node lab/check.cjs"},
+  "scripts": {"test": "node lab/check.cjs", "test:panel": "node lab/check-panel.cjs"},
   "devDependencies": {"playwright-core":"1.66.0"}
 }

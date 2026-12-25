@@ -1,5 +1,6 @@
 """Keep only the current room frame and accept taps and hardware actions on recently shown frames."""
 
+import asyncio
 from collections import deque
 from dataclasses import dataclass
 import hmac
@@ -30,6 +31,19 @@ class StudioDisplay:
         self.latest = None
         self.recent = deque(maxlen=72)
         self.touches = deque(maxlen=16)
+        self.subscribers = set()
+
+    def subscribe(self):
+        """Register a display stream; only the newest frame is kept for each."""
+        queue = asyncio.Queue(maxsize=1)
+        self.subscribers.add(queue)
+        frame = self.current()
+        if frame is not None:
+            queue.put_nowait(frame.packet)
+        return queue
+
+    def unsubscribe(self, queue):
+        self.subscribers.discard(queue)
 
     def start(self, key):
         self.publisher = token_urlsafe(24)
@@ -59,6 +73,16 @@ class StudioDisplay:
         self.recent.append((self.sequence, now))
         taps = list(self.touches)
         self.touches.clear()
+        for queue in tuple(self.subscribers):
+            if queue.full():
+                try:
+                    queue.get_nowait()
+                except asyncio.QueueEmpty:
+                    pass
+            try:
+                queue.put_nowait(self.latest.packet)
+            except asyncio.QueueFull:
+                pass
         return {"sequence": self.sequence, "touches": taps}
 
     def current(self):

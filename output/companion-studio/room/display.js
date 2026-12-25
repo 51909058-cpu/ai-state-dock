@@ -10,6 +10,10 @@ let displayWanted=false,displayStarting=false,displayEpoch=0,nextCapture=-Infini
 const qualityHints=new Map();
 const displayMetrics={render:0,attempted:0,busy:0,reencoded:0,adjusted:0,oversize:0,failed:0,
   stale:0,accepted:0,taps:0,missedTaps:0,frames:[]};
+const displayFps=20;
+const displayPeriod=1000/displayFps;
+const handledDisplayInputs=new Map();
+const pendingDisplayInputs=[];
 const publishable=()=>previewOnly?displayWorker:liveMode&&connected&&!realtimeTrial&&demoStart===null;
 const displayStartLabel=()=>replayServer?'开始本机投送测试':'投送到实体屏';
 function forgetDisplay(status,keepWanted=false) {
@@ -18,6 +22,8 @@ function forgetDisplay(status,keepWanted=false) {
   displaySession=null;
   displayWanted=keepWanted;
   displayFrameAreas.clear();
+  handledDisplayInputs.clear();
+  pendingDisplayInputs.length=0;
   displayKeyRow.hidden=true;
   document.querySelector('#display-key').textContent='';
   displayToggle.textContent=keepWanted?'取消重试':displayStartLabel();
@@ -57,7 +63,9 @@ async function beginDisplay(){
     if(epoch!==displayEpoch||!displayWanted||!publishable()){
       await releaseDisplay(publisher);return;
     }
-    displayFrameAreas.clear();lastCapture=nextCapture=-Infinity;displaySession=publisher;
+    displayFrameAreas.clear();handledDisplayInputs.clear();
+    pendingDisplayInputs.length=0;
+    lastCapture=nextCapture=-Infinity;displaySession=publisher;
     if(!replayServer){
       document.querySelector('#display-key').textContent=key;
       displayKeyRow.hidden=false;
@@ -104,6 +112,29 @@ function jpegForDisplay(quality) {
   return new Promise(resolve=>displayFrame.toBlob(resolve,'image/jpeg',quality));
 }
 
+function handleDisplayInput(input,shown){
+  if(!input||!shown)return false;
+  const now=performance.now();
+  for(const [key,expires] of handledDisplayInputs)if(expires<=now)handledDisplayInputs.delete(key);
+  const key=[input.sequence,input.action??'',input.x??'',input.y??''].join('|');
+  if(handledDisplayInputs.has(key))return false;
+  if(!panelInput.receive(input,shown))return false;
+  handledDisplayInputs.set(key,now+7000);
+  displayMetrics.taps++;
+  nextCapture=-Infinity;
+  return true;
+}
+
+function queueDisplayInput(input){
+  const shown=displayFrameAreas.get(input?.sequence);
+  if(shown)return handleDisplayInput(input,shown);
+  // The server can push an input before this page has processed the upload
+  // response that records that frame's hit areas. Keep it briefly and replay
+  // as soon as the matching snapshot arrives instead of waiting a full tick.
+  if(input?.sequence)pendingDisplayInputs.push({input,until:performance.now()+7000});
+  return false;
+}
+
 async function captureDisplay(now,states) {
   const sourceFrame=++displayMetrics.render;
   if(!displayWanted)return;
@@ -123,9 +154,9 @@ async function captureDisplay(now,states) {
   if(captureBusy){displayMetrics.busy++;return;}
   captureBusy=true;displayMetrics.attempted++;
   lastCapture=now;
-  // Follow a 6 Hz deadline, not "encode duration + 166 ms". A stall deliberately
+  // Follow a 20 Hz deadline, not "encode duration + 50 ms". A stall deliberately
   // drops missed deadlines. There is never a queue of old source frames.
-  const period=1000/6;
+  const period=displayPeriod;
   nextCapture=nextCapture+period>now?nextCapture+period:now+period;
   const started=performance.now();
   try {
@@ -133,16 +164,17 @@ async function captureDisplay(now,states) {
     const shownFrame=panelInput.snapshot(areas);
     const scene=apartment+'/'+(apartment==='solo'?soloLayout:'')+'/'+skyControl.value;
     const hint=qualityHints.get(scene);
-    let quality=hint&&hint.until>started?hint.quality:.62;
-    if(quality<.62)displayMetrics.adjusted++;
+    let quality=hint&&hint.until>started?hint.quality:.50;
+    if(quality<.50)displayMetrics.adjusted++;
     let blob=await jpegForDisplay(quality);
     const reduced=!!blob&&blob.size>65536;
     if(reduced){
-      // Retain the original quality for ordinary scenes. Only a measured
-      // overrun lowers the next few frames of this same room/light pairing.
-      qualityHints.set(scene,{quality:quality>.54?.54:.46,until:started+5000});
+      // One measured retry is cheaper than encoding twice every frame. Keep the
+      // successful lower quality for this scene, and start lower for the next
+      // frame instead of repeating the same 64 KiB overshoot every time.
       displayMetrics.reencoded++;
-      quality=.40;blob=await jpegForDisplay(quality);
+      quality=.32;blob=await jpegForDisplay(quality);
+      if(blob&&blob.size<=65536)qualityHints.set(scene,{quality,until:started+8000});
     }
     const encoded=performance.now();
     if(displaySession!==active||!publishable()){displayMetrics.stale++;return;}
@@ -171,11 +203,19 @@ async function captureDisplay(now,states) {
     if(displayMetrics.frames.length>8192)displayMetrics.frames.splice(0,1024);
     displayFrameAreas.set(sequence,shownFrame);
     while(displayFrameAreas.size>72)displayFrameAreas.delete(displayFrameAreas.keys().next().value);
+    let handled=false;
+    for(const pending of pendingDisplayInputs.splice(0)) {
+      const matching=displayFrameAreas.get(pending.input.sequence);
+      if(matching) {
+        if(handleDisplayInput(pending.input,matching))handled=true;
+      } else if(pending.until>performance.now()) pendingDisplayInputs.push(pending);
+    }
     for(const tap of touches) {
       const shown=displayFrameAreas.get(tap.sequence);
-      if(shown&&panelInput.receive(tap,shown))displayMetrics.taps++;
-      else displayMetrics.missedTaps++;
+      if(shown&&handleDisplayInput(tap,shown))handled=true;
+      else if(!shown)displayMetrics.missedTaps++;
     }
+    if(handled)queueMicrotask(()=>renderAt(performance.now()));
     const status=replayServer?'回放帧已上传 · 未连接实屏':'画面已上传 · 未确认实屏显示';
     if(displayStatus.textContent!==status)displayStatus.textContent=status;
   }catch{
@@ -206,7 +246,7 @@ function mountDisplay() {
   for(const button of [realtimeTrialToggle,liveButton,demoButton])button?.addEventListener('click',stopForTrial);
   window.setInterval(()=>{
     if(displayWanted&&document.hidden)renderAt(performance.now());
-  },80);
+  },displayPeriod);
 }
 
 function previewSettings() {

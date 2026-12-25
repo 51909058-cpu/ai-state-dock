@@ -151,7 +151,7 @@ function disc(g,x,y,rx,ry,fill,stroke,width){
   if(stroke){g.strokeStyle=stroke;g.lineWidth=width||.8;g.stroke();}
 }
 function mealAnchors(slot,[l,top,w,h]){
-  const key=outfitKey(slot.id),[fx,fy]=mouthLandmarks[key]||mouthLandmarks[slot.id]||[.15,.48];
+  const key=outfitKey(slot),[fx,fy]=mouthLandmarks[key]||mouthLandmarks[slot.id]||[.15,.48];
   return {key,mouth:[l+w*fx,top+h*fy],
     shoulder:[l+w*mealFurniture.shoulder[0],top+h*mealFurniture.shoulder[1]],
     lap:[l+w*mealFurniture.lap[0],top+h*mealFurniture.lap[1]],
@@ -276,8 +276,8 @@ const sipCuff=Object.freeze({
   doubao:[22,104],claude:[24,111],gemini:[21,114],'gemini-starlight':[30,109],
   glm:[23,114],kimi:[23,109],grok:[21,113],minimax:[22,106]
 });
-function sipArtwork(id){
-  const key=outfitKey(id),walk=residentPoseImage(id,'walk');
+function sipArtwork(slot){
+  const key=outfitKey(slot),walk=residentPoseImage(slot,'walk');
   if(!walk||!sipCut[key])return null;
   return styleCache(walk,'sip-forearm',()=>{
     const m=spriteMetrics.get(walk),f=m?.frames[4];
@@ -309,7 +309,7 @@ function paintResidentDrink(slot,height,age,bounds,activity){
   const p=mealAnchors(slot,bounds),u=height/124,k=drinkBeat(age);
   const [mx,my]=p.mouth,tea=activity==='tea';
   const pal=tea?teaPalettes[p.key]||teaPalettes[slot.id]||teaPalettes.qwen:null;
-  const [l,top,w,h]=bounds,patch=sipArtwork(slot.id);
+  const [l,top,w,h]=bounds,patch=sipArtwork(slot);
   const [gripX,gripY]=tea?[8.1,6.4]:[5.5,7.4];
   const s=patch?w/patch.boxW:1;
   const restX=patch?l+s*patch.hx:l+.16*w,restY=patch?top+s*patch.hy:top+.69*h;
@@ -430,7 +430,7 @@ function drawRiceMeal(slot,height,dir,age,bounds){
 // hold shares the meal clock with the pose logic. Each passing cel lasts
 // at least 180 ms so a 6 fps sampler sees it too.
 function paintRiceSheet(slot,height,age){
-  const art=residentPoseImage(slot.id,'rice');
+  const art=residentPoseImage(slot,'rice');
   if(!art)return false;
   const {phase,active}=riceMealPose(age);
   const frame=!active?0:phase<1.28?Math.min(7,1+Math.floor(phase*7/1.28)):

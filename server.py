@@ -540,7 +540,7 @@ def require_local_request(writer: asyncio.StreamWriter, headers: Headers) -> Non
         raise HttpError(HTTPStatus.FORBIDDEN, "account data is available on the local dashboard only")
 
 
-async def handle_display(display, key_path, reader, writer, method, path, headers):
+async def handle_display(display, bus, key_path, reader, writer, method, path, headers, head):
     def header(name):
         values = headers.get_all(name)
         if len(values) != 1 or not values[0].isascii():
@@ -548,6 +548,11 @@ async def handle_display(display, key_path, reader, writer, method, path, header
         return values[0]
 
     route = path.removeprefix("/studio/display/")
+    if route == "stream" and method == "GET" and "Upgrade" in headers:
+        if not display.paired(header("X-Dock-Display-Key")):
+            raise HttpError(HTTPStatus.FORBIDDEN, "display key required")
+        await serve_display_websocket(display, bus, reader, writer, head)
+        return
     if route == "session":
         require_local_request(writer, headers)
         if method == "POST":
@@ -594,6 +599,7 @@ async def handle_display(display, key_path, reader, writer, method, path, header
         payload = await read_json_body(reader, writer, headers)
         if not display.tap(payload):
             raise HttpError(HTTPStatus.CONFLICT, "touch refers to an unavailable frame")
+        bus.send_to(bus.dashboards, {"display_input": payload})
         await send_response(writer, HTTPStatus.NO_CONTENT, b"", content_type="application/octet-stream")
     else:
         raise HttpError(HTTPStatus.NOT_FOUND, "unknown display endpoint")
@@ -747,6 +753,103 @@ async def serve_websocket(bus: StateBus, reader: asyncio.StreamReader, writer: a
         reason = "connection lost or write timed out"
     finally:
         bus.disconnect(writer, reason)
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+
+async def serve_display_websocket(display, bus: StateBus, reader: asyncio.StreamReader,
+                                  writer: asyncio.StreamWriter, head: bytes) -> None:
+    """One authenticated P4 link: binary frames down, input events up."""
+    protocol = ServerProtocol(max_size=MAX_BODY, logger=LOGGER.getChild("display-websocket"))
+    protocol.receive_data(head)
+    events = protocol.events_received()
+    if not events:
+        raise HttpError(HTTPStatus.BAD_REQUEST, "invalid WebSocket handshake")
+    protocol.send_response(protocol.accept(events[0]))
+
+    async def flush() -> None:
+        for chunk in protocol.data_to_send():
+            if chunk:
+                writer.write(chunk)
+            else:
+                writer.close()
+        if not writer.is_closing():
+            await asyncio.wait_for(writer.drain(), IO_TIMEOUT)
+
+    if protocol.state is not State.OPEN:
+        await flush()
+        return
+    frames = display.subscribe()
+    pong = asyncio.Event()
+    ping_data = b""
+
+    async def receive() -> str:
+        while protocol.state is State.OPEN:
+            data = await reader.read(8192)
+            if not data:
+                break
+            protocol.receive_data(data)
+            for event in protocol.events_received():
+                if not isinstance(event, Frame):
+                    continue
+                if event.opcode is Opcode.PONG and event.data == ping_data:
+                    pong.set()
+                elif event.opcode is Opcode.TEXT:
+                    try:
+                        text = event.data.decode("utf-8") if isinstance(event.data, bytes) else event.data
+                        payload = json.loads(text)
+                    except (ValueError, UnicodeDecodeError, AttributeError):
+                        continue
+                    # Keep the old queued-touch path as a fallback; the page
+                    # de-duplicates this immediate copy against the next frame.
+                    if isinstance(payload, dict) and display.tap(payload):
+                        bus.send_to(bus.dashboards, {"display_input": payload})
+            await flush()
+        return "peer closed"
+
+    async def send() -> str:
+        while protocol.state is State.OPEN:
+            packet = await frames.get()
+            if protocol.state is not State.OPEN:
+                break
+            protocol.send_binary(packet)
+            await flush()
+        return "peer closed"
+
+    async def heartbeat() -> str:
+        nonlocal ping_data
+        loop = asyncio.get_running_loop()
+        next_ping = loop.time() + PING_INTERVAL
+        while protocol.state is State.OPEN:
+            await asyncio.sleep(max(0, next_ping - loop.time()))
+            if protocol.state is not State.OPEN:
+                break
+            next_ping = loop.time() + PING_INTERVAL
+            ping_data = token_bytes(4)
+            pong.clear()
+            protocol.send_ping(ping_data)
+            await flush()
+            try:
+                await asyncio.wait_for(pong.wait(), PING_INTERVAL)
+            except asyncio.TimeoutError:
+                if protocol.state is State.OPEN:
+                    protocol.send_close(1001, "heartbeat timeout")
+                    await flush()
+                    return "heartbeat timeout"
+                break
+        return "peer closed"
+
+    tasks = []
+    try:
+        await flush()
+        tasks = [asyncio.create_task(worker()) for worker in (receive, send, heartbeat)]
+        done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+        LOGGER.info("Display WebSocket closed: %s", next(iter(done)).result())
+    except (ConnectionError, asyncio.TimeoutError):
+        LOGGER.info("Display WebSocket connection lost or write timed out")
+    finally:
+        display.unsubscribe(frames)
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
@@ -935,7 +1038,7 @@ async def run(args: argparse.Namespace) -> None:
                         raise HttpError(HTTPStatus.METHOD_NOT_ALLOWED, "method not allowed", allow="GET")
                     await send_json(writer, HTTPStatus.OK, {"codex_thread": codex.thread if codex else None})
                 elif path.startswith("/studio/display/"):
-                    await handle_display(display, display_key_path, reader, writer, method, path, headers)
+                    await handle_display(display, bus, display_key_path, reader, writer, method, path, headers, head)
                 else:
                     payload = await handle_http(bus, demo, board_config, reader, writer, method, path, headers)
                     await send_json(writer, HTTPStatus.OK, payload)

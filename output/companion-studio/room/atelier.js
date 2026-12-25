@@ -133,7 +133,7 @@ function paintPearlChairActor(slot,site,state,t){
   const bottom=foot+tap,top=bottom-H;
   slot.seatProp=null;slot.bayStoolTrace=null;slot.anchorMemory=null;
   slot.drawnX=x;slot.drawnTop=top;slot.drawnBottom=bottom;slot.drawnHeight=H;
-  slot.deskTrace={key:outfitKey(slot.id),frame:0,at:[x,foot-H*(1-site.pivot)],support:[x0,y0],
+  slot.deskTrace={key:outfitKey(slot),frame:0,at:[x,foot-H*(1-site.pivot)],support:[x0,y0],
     hand:[deskKeyX(sx(site.surface[0]),sx(site.surface[2]),game,0),sy(site.surface[1])+beat(0)],
     sole:bottom,step};
   hitAreas.push({key:rosterKey(slot),x:x-H*.46,y:top,width:H*.92,height:H+10});

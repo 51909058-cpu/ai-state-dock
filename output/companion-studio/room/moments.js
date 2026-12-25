@@ -5,7 +5,7 @@ const deskThoughts={
  glm:'整理线索',qwen:'盘算中',kimi:'串联前文',grok:'反向推演',
  doubao:'小声复述',minimax:'脑内分镜',dsh:livingEnabled?LIVING_DATA.outfitAndStatusFixes.dshDeskTitle:'深度思考'
 };
-const deskPersona=s=>outfitKey(s.id)==='dsh'?'dsh':s.id;
+const deskPersona=s=>outfitKey(s)==='dsh'?'dsh':s.id;
 let nextAside=0;
 function stepMoments(now,states){
  if(!livingEnabled)return;

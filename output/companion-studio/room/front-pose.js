@@ -19,7 +19,7 @@ function relaxedPortrait(ctx,key){
 const frontMasters=new Map();
 const dragonFront=[95,100,79,88,111,88,15,'#fff4e9','#655179','#bb9ecb'];
 function portraitMaster(slot){
- const key=outfitKey(slot.id);
+ const key=outfitKey(slot);
  if(frontMasters.has(key))return frontMasters.get(key);
  const p=cups[key]||dragonFront,c=styleMakeCanvas(400,400),d=c.getContext('2d',{willReadFrequently:true});
  d.scale(2,2);
@@ -34,7 +34,7 @@ function portraitMaster(slot){
  frontMasters.set(key,master);return master;
 }
 function seatedMaster(slot,step){
- const key=outfitKey(slot.id),m=portraitMaster(slot);
+ const key=outfitKey(slot),m=portraitMaster(slot);
  if(frontCuts[key])return m.art;
  if(m.seats[step])return m.seats[step];
  const c=styleMakeCanvas(400,400),d=c.getContext('2d',{willReadFrequently:true});
@@ -99,7 +99,7 @@ function seatedMaster(slot,step){
  return c;
 }
 function frontSeat(slot,height,pivot){
- const m=portraitMaster(slot),key=outfitKey(slot.id);
+ const m=portraitMaster(slot),key=outfitKey(slot);
  const k=seatEase((slot.position.sit-.24)/.66),step=Math.round(8*k);
  const w=height/160*outfitBreadth(key,'water'),u=height/160;
  const x=(-100+(frontCuts[key]?0:(100-m.p[0])*.6))*w,y=-height*pivot-20*u;

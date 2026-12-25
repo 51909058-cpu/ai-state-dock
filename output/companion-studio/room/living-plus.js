@@ -34,7 +34,7 @@ const livingPlus=(()=>{
  const ready=(k,t)=>!(t<cooldown.get(k));
  let now=0,day,previous,hiddenAt,away=0,cue,crane,hold,suppress,shiftAt=0;
  function show(s,kind,text,ms,variant=false){
-   cue={s,kind,text,at:now,end:now+ms,state:s.eggState,variant,skin:outfitKey(s.id)};
+   cue={s,kind,text,at:now,end:now+ms,state:s.eggState,variant,skin:outfitKey(s)};
  }
  function visibility(){
    if(document.hidden){
@@ -61,7 +61,7 @@ const livingPlus=(()=>{
  function stroke(){
    if(!hold||hold.used)return;
    const {s,at,skin}=hold,t=performance.now();
-   if(!canPat(s)||skin!==outfitKey(s.id)){cancelHold();return}
+   if(!canPat(s)||skin!==outfitKey(s)){cancelHold();return}
    if(t-at<600){clearTimeout(hold.timer);hold.timer=setTimeout(stroke,600-(t-at));return}
    hold.used=true;
    pat(s,t);
@@ -84,7 +84,7 @@ const livingPlus=(()=>{
    if(!s||!canPat(s))return;
    const h=standardCharacterHeight(s,s.position.y);
    if(!(Math.abs(x-s.drawnX)<=h*.31&&y>=s.drawnTop&&y<=s.drawnTop+h*.35))return;
-   hold={s,skin:outfitKey(s.id),id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now(),timer:setTimeout(stroke,600)};
+   hold={s,skin:outfitKey(s),id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now(),timer:setTimeout(stroke,600)};
  }
  function move(e){
    if(hold&&!hold.used&&hold.id===e.pointerId&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>10)cancelHold();
@@ -117,12 +117,12 @@ const livingPlus=(()=>{
  }
  function tap(s,count,t){
    cue=null;
-   if(count!==1||blocked()||outfitKey(s.id)!=='deepseek'||!(s.grainUntil>t))return false;
+   if(count!==1||blocked()||outfitKey(s)!=='deepseek'||!(s.grainUntil>t))return false;
    s.grainUntil=0;tell(s,'哇！嘴角沾米粒怎么不早说！',t);return true;
  }
  function grain(s,i){
    const a=s.position;
-   if(outfitKey(s.id)!=='deepseek'){s.mealAt=null;s.grainUntil=0;return}
+   if(outfitKey(s)!=='deepseek'){s.mealAt=null;s.grainUntil=0;return}
    if(riceVisit(s)&&atStation(a)){
      s.mealAt??=now;s.grainUntil=0;
    }else if(s.mealAt!=null){
@@ -209,7 +209,7 @@ const livingPlus=(()=>{
    const elapsed=away;away=0;
    const stop=blocked(),old=previous;
    previous=people.map(s=>({key:rosterKey(s),source:s.message?.source??sourceBindings.get(rosterKey(s))}));
-   if(cue&&(!people.includes(cue.s)||cue.skin!==outfitKey(cue.s.id)||cue.state!==cue.s.eggState||
+   if(cue&&(!people.includes(cue.s)||cue.skin!==outfitKey(cue.s)||cue.state!==cue.s.eggState||
      now>=cue.end||cue.team&&(cue.team!==gathering||cue.team.phase!=='active')))cue=null;
    if(crane&&(!people.includes(crane.s)||now>=crane.end))crane=null;
    calendar(date,stop);

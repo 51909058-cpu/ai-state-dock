@@ -119,7 +119,7 @@ function soloDeskProfile(slot){
   if(apartment!=='solo'||!slot?.id)return null;
   const c=soloDeskContact,a=slot.position;
   if(a.node!==c.node&&a.path[0]!==c.node&&a.node!==c.approach&&a.path[0]!==c.approach)return null;
-  return c[soloLayout]?.[outfitKey(slot.id)]||null;
+ return c[soloLayout]?.[outfitKey(slot)]||null;
 }
 // A passer and an occupied sofa share the same aisle y in the floor graph.
 // Sort by the occupied cushion only after contact; a stable array tie must
@@ -201,7 +201,7 @@ function littleRoomLayers(plate,states,t,activityTime){
     const playing=states[i]==='idle'&&seatedFor(slot,'pcgame');
     const discussing=slot.position.activity==='discuss';
     if(!slot.id||slot.position.path.length||slot.position.node!=='desk'+i||(!playing&&!WORK.has(states[i])))return;
-    const monitor=plan.geometry.monitors[i],laptop=plan.geometry.laptops[i],accent=residentAccent(slot.id);
+    const monitor=plan.geometry.monitors[i],laptop=plan.geometry.laptops[i],accent=residentAccent(slot);
     const game=match?.members.includes(slot)?match:null;
     const gameTime=game?.visualTime??t;
     if(monitor)layers.push([computerDepths?.[i]??plan.screenDepths?.[i]??monitor[1]+monitor[3],()=>{
@@ -311,14 +311,36 @@ let mascotChoices={};
 const skinOverrides=new Map();
 const outfits={deepseek:{dsh:'DSH',amber:'“claude”？'},gemini:{starlight:'星轨睡衣'}};
 const outfitChoices=new Map();
+const slotOutfitChoices=new Map();
 function loadOutfits(model){
   outfitChoices.clear();
   for(const [id,outfit] of Object.entries(model||{})){
     if(Object.hasOwn(outfits,id)&&Object.hasOwn(outfits[id],outfit))outfitChoices.set(id,outfit);
   }
 }
-function outfitKey(id){
-  const outfit=outfitChoices.get(id);
+function loadSlotOutfits(model){
+  slotOutfitChoices.clear();
+  const valid=Object.values(outfits).flatMap(choices=>Object.keys(choices));
+  for(const [key,outfit] of Object.entries(model||{})){
+    if(typeof key==='string'&&typeof outfit==='string'&&(outfit===''||valid.includes(outfit)))
+      slotOutfitChoices.set(key,outfit);
+  }
+}
+function outfitCode(subject){
+  if(typeof subject==='string')return outfitChoices.get(subject)||'';
+  const id=subject.id,key=rosterKey(subject);
+  let outfit=slotOutfitChoices.get(key);
+  if(outfit===undefined&&outfitChoices.has(id)){
+    // Old saved outfits were keyed only by character id. When the same
+    // character has two stations, that legacy setting belongs to the
+    // original station (whose roster key equals its id), never to both.
+    if(key===id||slots.filter(s=>s.id===id).length<=1)outfit=outfitChoices.get(id);
+  }
+  return outfit===undefined?(subject.autoOutfit||''):outfit;
+}
+function outfitKey(subject){
+  const id=typeof subject==='string'?subject:subject.id;
+  const outfit=outfitCode(subject);
   if(id==='deepseek'&&outfit==='dsh')return 'dsh';
   return outfit?`${id}-${outfit}`:id;
 }
@@ -350,7 +372,8 @@ function readStudioPrefs(){
 function storeStudioPrefs(){
   if(displayWorker||baySeatMode)return;
   try{localStorage.setItem(prefKey,JSON.stringify({ids:slots.map(rosterKey).filter(Boolean),sky:skyControl.value,
-    skins:Object.fromEntries(skinOverrides),outfits:Object.fromEntries(outfitChoices)}));}catch{}
+    skins:Object.fromEntries(skinOverrides),outfits:Object.fromEntries(outfitChoices),
+    slotOutfits:Object.fromEntries(slotOutfitChoices)}));}catch{}
 }
 function applyRoster(ids,resetPositions=false){
   if(ids.includes('dsh')){
@@ -448,9 +471,9 @@ function drawResidentWalk(slot,height,seat=null,greeting=false,free=1,turned=nul
   const rear=view?view==='away':formal?formal==='back'||formal.startsWith('away-'):a.direction==='away';
   const toward=view==='toward'&&id==='gpt';
   const right=view?view==='right'||view==='toward'&&a.facing>0:formal?formal.endsWith('right'):a.facing>0;
-  const sip=detail&&!moving&&!rear?sipArtwork(id):null;
+  const sip=detail&&!moving&&!rear?sipArtwork(slot):null;
   const art=sip?.base||(id==='gpt'?dragonSheets.get(rear?'walk-away':toward?'walk-toward':'walk-side'):
-    (rear&&moving&&residentStyleRearWalk(id))||residentPoseImage(id,rear?'rear':'walk'));
+    (rear&&moving&&residentStyleRearWalk(slot))||residentPoseImage(slot,rear?'rear':'walk'));
   const frames=spriteMetrics.get(art)?.frames.length||1;
   // walkDistance is cumulative world distance. Rescaling the whole journey
   // by this frame's depth can reverse the legs on long diagonal walks.
@@ -516,10 +539,10 @@ function drawSeatedResident(slot,state,height,t,seat,round,ready=1){
   const pose=quotaSeated(a)?null:slot.upperBody;
   const variation=residentStyle[id]||residentStyle.gpt;
   const sitting=side?'seated':facing==='front'?'seated-front':facing.startsWith('away-')?'seated-oblique':'seated-back';
-  const normal=residentPoseImage(id,sitting)||residentPoseImage(id,'seated-back');
+  const normal=residentPoseImage(slot,sitting)||residentPoseImage(slot,'seated-back');
   // Only the actual seat angle selects the work art. A shared room must
   // not inherit any property from the first resident's personal room.
-  const typingArt=keyboard?residentPoseImage(id,facing==='back'?'desk-straight':'desk-rear'):null;
+  const typingArt=keyboard?residentPoseImage(slot,facing==='back'?'desk-straight':'desk-rear'):null;
   const cardArt=null; // same seated source, cards at hand
   // The side-facing cards art is anchored asymmetrically; at the two outermost
   // card seats it can cross the 960 frame. Center it on its seat (all cast and
@@ -529,7 +552,7 @@ function drawSeatedResident(slot,state,height,t,seat,round,ready=1){
   // Register oblique desk sheets on the cushion, leaving room for hair
   // behind the sitter. The far-side Gemini cel has its own cropped margin.
   const deskInset=typingArt&&apartment==='quad'
-    ?a.node==='desk1'?.05:a.node==='desk0'?(outfitKey(id)==='gemini'?-.025:-.05):0
+    ?a.node==='desk1'?.05:a.node==='desk0'?(outfitKey(slot)==='gemini'?-.025:-.05):0
     :0;
   const anchor=centered ? .50 : typingArt ? variation.desk+deskInset : side ? variation.seat : variation.rear;
   g.save();
@@ -538,7 +561,7 @@ function drawSeatedResident(slot,state,height,t,seat,round,ready=1){
   if(!keyboard)g.rotate(-.019*reach+(pose?.lean||0)*.65*variation.energy*ready);
   const rearSeat=facing==='back';
   const bobbed=rearSeat&&['doubao','minimax'].includes(id);
-  const drawArt=bobbed?residentPoseImage(id,'rear'):typingArt||cardArt||normal;
+  const drawArt=bobbed?residentPoseImage(slot,'rear'):typingArt||cardArt||normal;
   const frames=spriteMetrics.get(drawArt)?.frames.length||1;
   const frame=frames>1?Math.round((frames-1)*(cardArt?reach:tap)):0;
   const local=keyboard&&soloDeskProfile(slot), metrics=spriteMetrics.get(drawArt);
@@ -607,7 +630,7 @@ function drawResidentDetail(slot,state,height,t){
 }
 
 function drawOriginalCat(slot,height,age){
-  const art=residentPoseImage(slot.id,'pet');
+  const art=residentPoseImage(slot,'pet');
   if(!art)return;
   // The cat in the first original cel sits separately to the left. Draw
   // that small region only, never the pet sheet's different Gemini body.

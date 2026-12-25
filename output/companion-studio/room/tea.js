@@ -32,8 +32,8 @@ function teaFace(ctx,P,closed){
  ctx.restore();
 }
 function teaBody(slot,p,g){
- const image=residentPortrait(slot.id),f=spriteMetrics.get(image).frames[0];
- const key=outfitKey(slot.id),[x,y,,,,,,fabric,ink]=p;
+ const image=residentPortrait(slot),f=spriteMetrics.get(image).frames[0];
+ const key=outfitKey(slot),[x,y,,,,,,fabric,ink]=p;
  const w=f.right-f.left,h=f.bottom-f.top,W=160*w/h;
  // Keep the hair contour, shoe line and hem, omit held portrait accessories.
  g.save();
@@ -51,7 +51,7 @@ function teaBody(slot,p,g){
    g.drawImage(image,f.left,f.top,w,h,100-W/2,20,W,160);g.restore();
  }
  if(key==='qwen'||key==='doubao'){
-   const back=residentPoseImage(slot.id,'rear'),b=spriteMetrics.get(back).frames[0];
+   const back=residentPoseImage(slot,'rear'),b=spriteMetrics.get(back).frames[0];
    const bw=b.right-b.left,bh=b.bottom-b.top;
    g.save();g.beginPath();
    if(key==='qwen'){
@@ -135,7 +135,7 @@ function teaHands(p,lift,age){
  g.restore();
 }
 function paintFrontTea(slot,height,age){
- const key=outfitKey(slot.id),p=cups[key];
+ const key=outfitKey(slot),p=cups[key];
  if(!p)return false;
  const k=heldFrame(Math.min(3.4,age),dragonMotion.water);
  const lift=k/8,close=seatEase((lift-.60)/.36);
@@ -148,15 +148,15 @@ function paintFrontTea(slot,height,age){
 function frontBody(slot,height,p,closed,drawHands){
  const unit=height/160;
  g.save();
- g.scale(unit*outfitBreadth(outfitKey(slot.id),'water'),unit);
+ g.scale(unit*outfitBreadth(outfitKey(slot),'water'),unit);
  g.translate(-100+(100-p[0])*.6,-180);
- if(frontCuts[outfitKey(slot.id)])teaBody(slot,p,g);
+ if(frontCuts[outfitKey(slot)])teaBody(slot,p,g);
  else g.drawImage(portraitMaster(slot).art,0,0,200,200);
  teaFace(g,p,closed);drawHands();
  g.restore();
 }
 function frontMeal(slot,height,age){
- const p=cups[outfitKey(slot.id)];
+ const p=cups[outfitKey(slot)];
  if(!p)return false;
  const {lift,scoop,chew,bite,phase,active}=riceMealPose(age);
  const closed=seatEase((lift-.68)/.32);

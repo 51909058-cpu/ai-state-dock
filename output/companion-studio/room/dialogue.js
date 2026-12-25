@@ -90,7 +90,7 @@ function readSpeech(){
 // that character's own counter even if a different activity came in between.
 function sayScene(slot,code,event){
  const book=dialogueCatalog(slot.id);
- if(outfitKey(slot.id)==='dsh'&&book.scenes.has('dsh.'+code))code='dsh.'+code;
+ if(outfitKey(slot)==='dsh'&&book.scenes.has('dsh.'+code))code='dsh.'+code;
  const list=book.scenes.get(code);
  if(!list)return '';
  const memory=slot.spoken??=new Map();

@@ -32,13 +32,13 @@ function scoreNote(x,y,s,ink){
 }
 function paintRoutine(slot,h,age){
  const id=slot.id,q=age%5.9,w=Math.sin(q*4.5),u=personalBeat(q,.35,5.85,.48);
- if(id==='gemini'&&residentPoseImage(id,'pet')){
-   const art=residentPoseImage(id,'pet'),n=spriteMetrics.get(art).frames.length;
+ if(id==='gemini'&&residentPoseImage(slot,'pet')){
+   const art=residentPoseImage(slot,'pet'),n=spriteMetrics.get(art).frames.length;
    fitSprite(art,Math.floor(q*4)%n,h,.5);return;
  }
  g.save();
  if(id==='gpt')fitSprite(dragonSheets.get('idle'),heldFrame(q,dragonMotion.idle),h,.5);
- else frontBody(slot,h,cups[outfitKey(id)],0,()=>{});
+ else frontBody(slot,h,cups[outfitKey(slot)],0,()=>{});
  g.scale(h/124,h/124);
  g.globalAlpha*=u;
  if(id==='claude'){
@@ -93,7 +93,7 @@ function paintMusic(slot,h,t){
  const index=band.members.indexOf(slot),on=slot===band.beat?.active;
  for(let i=0;i<(on?3:1);i++){
    const p=((t-band.realStarted)*.74+i/3+index*.18)%1;
-   scoreNote(h*((index%2?.26:-.26)+.055*Math.sin(6*p)),h*(-.91-p*.24),Math.sin(p*Math.PI)*(on?1.08:.62),residentAccent(slot.id));
+   scoreNote(h*((index%2?.26:-.26)+.055*Math.sin(6*p)),h*(-.91-p*.24),Math.sin(p*Math.PI)*(on?1.08:.62),residentAccent(slot));
  }
 }
 function constellationLayers(plan,layers,t){

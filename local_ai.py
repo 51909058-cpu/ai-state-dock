@@ -15,6 +15,7 @@ CLIENTS = {
     "coopanion": ("Coopanion", ("coopanion",), (), ("coopanion",)),
     "claude": ("Claude Code", ("claude",), (".claude",), ("claude code",)),
     "gemini": ("Gemini CLI", ("gemini",), (".gemini",), ("gemini cli",)),
+    "antigravity": ("Antigravity", ("antigravity",), (".gemini/antigravity",), ("antigravity",)),
     "opencode": ("OpenCode", ("opencode",), (".config/opencode",), ("opencode",)),
     "hermes": ("Hermes Agent", ("hermes",), (".hermes",), ("hermes agent",)),
     "qwen": ("Qwen Code", ("qwen",), (".qwen",), ("qwen code",)),

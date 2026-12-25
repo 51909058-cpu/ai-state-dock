@@ -30,7 +30,7 @@ function mountPanelPreview(){
    panelInput.receive({action},shown);
  }
  function begin(action){
-   if(action!=='mute'){run(action);return}
+   if(sleep||action!=='mute'){run(action);return}
    if(hold)return;
    hold={used:false,timer:setTimeout(()=>{hold.used=true;power(true)},2000)};
  }

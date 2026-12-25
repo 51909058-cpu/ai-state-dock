@@ -1,3 +1,16 @@
+const THEME_KEY='qiguang-theme';
+const themeChoice=document.querySelector('#theme-choice');
+function applyStudioTheme(value,persist=false){
+  const next=value==='light'?'light':'dark';
+  document.documentElement.dataset.theme=next;
+  if(themeChoice)themeChoice.value=next;
+  if(persist){try{localStorage.setItem(THEME_KEY,next);}catch{}}
+}
+try{applyStudioTheme(localStorage.getItem(THEME_KEY)==='light'?'light':'dark',false);}catch{applyStudioTheme('dark',false);}
+themeChoice?.addEventListener('change',()=>applyStudioTheme(themeChoice.value,true));
+window.addEventListener('storage',e=>{
+  if(e.key===THEME_KEY&&(e.newValue==='light'||e.newValue==='dark'))applyStudioTheme(e.newValue,false);
+});
 const modes={
   busy:['处理中','#a7e4cd'],
   idle:['待机休息','#ccafd8'],waiting:['等待确认','#ffd1a0'],coding:['写代码','#a7e4cd'],
@@ -173,7 +186,7 @@ function paintActor(slot,i,state,t,dt) {
   const facing=pose==='front'?'front':pose==='back'?'back':pose&&(pose.startsWith('away')||pose.startsWith('desk'))?'oblique':slot.position.direction==='away'?'back':'side';
   const m=g.getTransform(),a=slot.position;
   const world=[m.a*a.x+m.c*a.y+m.e,m.b*a.x+m.d*a.y+m.f];
-  residentStandardContext={id:slot.id,key:outfitKey(slot.id),nominal:standardCharacterHeight(slot,a.y),facing,fold:0,slot,timeline:{t,world}};
+  residentStandardContext={id:slot.id,key:outfitKey(slot),nominal:standardCharacterHeight(slot,a.y),facing,fold:0,slot,timeline:{t,world}};
   slot.uniformHeadTrace=null;
   try{
     return paintActorBody(slot,i,state,t,dt);
@@ -196,7 +209,7 @@ function paintActorBody(slot,i,state,t,dt) {
     return paintProfileDesk(slot,state,t,rig);
   }
   const dock=seat&&currentSoloLayout()?.docks?.[actor.node];
-  const contactArt=seat?.[0]!=='front'&&dock&&dock!=='stool'&&residentPoseImage(slot.id,'dock-'+dock);
+  const contactArt=seat?.[0]!=='front'&&dock&&dock!=='stool'&&residentPoseImage(slot,'dock-'+dock);
   const contact=contactArt&&spriteMetrics.get(contactArt);
   const progress=actor.sit;
   const {y}=actor;
@@ -267,7 +280,7 @@ function paintActorBody(slot,i,state,t,dt) {
     const dip=height*.018*Math.sin(plant*Math.PI);
     const edge=-hipToFeet-rise+dip;
     if(!single){
-      const key=outfitKey(slot.id),desk=site.role==='desk';
+      const key=outfitKey(slot),desk=site.role==='desk';
       const lift=key==='gemini-starlight'?.026:desk?({claude:.061,deepseek:.096,dsh:.09,gemini:.045,
        'deepseek-amber':.113,glm:.065,qwen:.073,kimi:.082,grok:.09}[key]??.07):.081;
       const trail=seatEase((progress-.30)/.54);
@@ -354,7 +367,7 @@ function paintResidentCue(slot,state,t,now,occupied) {
   const accent=modes[state][1];
   g.save();
   g.font='600 13px "Microsoft YaHei UI",sans-serif';
-  const portrait=response&&residentPortrait(slot.id);
+  const portrait=response&&residentPortrait(slot);
   const lines=wrapResidentLine(message);
   const heading=moment?.title?21:0;
   const height=25+(lines.length-1)*17+heading;
@@ -591,6 +604,15 @@ function syncLive() {
   if(realtimeTrial)return; // Cache the socket while only this page is testing.
   const bindings=liveSources();
   for(const slot of slots){
+    // DSH is a source, not merely a global costume choice. Its DeepSeek
+    // station gets the black-haired DSH artwork by default; a Coopanion
+    // station that selected the ordinary DeepSeek avatar stays blue.
+    const autoOutfit=bindings.get(slot)==='dsh'&&slot.id==='deepseek'?'dsh':'';
+    if(slot.autoOutfit!==autoOutfit){
+      slot.autoOutfit=autoOutfit;
+      Object.assign(slot,{anchorMemory:null,upperBody:null,performance:null,dragonAction:null,bayStoolTrace:null});
+      living.changed(slot);
+    }
     const chosen=messages.get(bindings.get(slot));
     setResidentState(slot,connected&&chosen?classify(chosen):'unknown',chosen);
   }
@@ -619,6 +641,7 @@ function connect() {
         info.textContent=replayServer?'本机回放 · 非真实 AI 状态':'状态台已连接';
         if(replayServer)displayToggle.textContent='开始本机投送测试';
       }
+      if(m?.display_input&&queueDisplayInput(m.display_input))renderAt(performance.now());
       if(m?.mascot_choices){
         mascotChoices=m.mascot_choices;
         applyRoster(slots.map(rosterKey));
@@ -679,7 +702,7 @@ function renderControls() {
       outfit.replaceChildren(new Option('默认装扮',''),
         ...Object.entries(wardrobe||{}).map(([key,label])=>new Option(label,key)));
     }
-    outfit.value=outfitChoices.get(slot.id)||'';
+    outfit.value=outfitCode(slot);
     character.value=rosterKey(slot);
     for(const option of character.options) option.disabled=Boolean(option.value&&slots.some(other=>other!==slot&&rosterKey(other)===option.value));
     state.value=slot.state;
@@ -733,10 +756,11 @@ function mountControls() {
     outfitLabel.append('装扮',outfit);
     outfit.setAttribute('aria-label','工位 '+(i+1)+' 装扮');
     outfit.addEventListener('change',()=>{
-      const id=slots[i].id;
-      if(outfit.value)outfitChoices.set(id,outfit.value);else outfitChoices.delete(id);
+      // Outfits belong to this station, not to every station that uses the
+      // same character. An empty explicit value means plain/base artwork.
+      slotOutfitChoices.set(rosterKey(slots[i]),outfit.value);
       living.changed(slots[i]);
-      for(const s of slots)if(s.id===id)Object.assign(s,{anchorMemory:null,upperBody:null,performance:null,dragonAction:null,bayStoolTrace:null});
+      Object.assign(slots[i],{anchorMemory:null,upperBody:null,performance:null,dragonAction:null,bayStoolTrace:null});
       storeStudioPrefs();
       refreshPresence();
     });
@@ -798,6 +822,7 @@ async function init() {
   mountLife();
   const saved=displayWorker||baySeatMode?{}:readStudioPrefs();
   loadOutfits(saved.outfits);
+  loadSlotOutfits(saved.slotOutfits);
   for(const [name,id] of Object.entries(saved.skins||{})){
     if(id==='dsh'&&!outfitChoices.has('deepseek'))outfitChoices.set('deepseek','dsh');
     if(id==='dsh')skinOverrides.set(name.toLowerCase(),'deepseek');
@@ -835,7 +860,10 @@ async function init() {
     // 60/144/240 Hz monitor or uncapped headless compositor. Non-publishing
     // viewers retain the original native-rate requestAnimationFrame path.
     if(displayWanted){
-      const period=1000/24;
+      // While publishing, draw the source frame at the same cadence as the
+      // transfer. This is the lightweight display mode: no extra animation
+      // frames are produced only to throw them away.
+      const period=displayPeriod;
       if(now+.5>=nextSourceFrame){
         nextSourceFrame=nextSourceFrame+period>now?nextSourceFrame+period:now+period;
         renderAt(now);

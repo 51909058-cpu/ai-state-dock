@@ -299,7 +299,7 @@ function advanceGathering(slots,available,t,mode,random,realTime){
       gathering.storyteller=storyteller;
       const speakers=[storyteller,...remaining.filter(slot=>slot!==storyteller)];
       for(const slot of remaining){
-        slot.position.socialLine=slot!==speakers[turn]?'':turn===0?residentStories[outfitKey(slot.id)]||residentStories[slot.id]:storyReplies[turn-1];
+        slot.position.socialLine=slot!==speakers[turn]?'':turn===0?residentStories[outfitKey(slot)]||residentStories[slot.id]:storyReplies[turn-1];
       }
     }else if(kind==='chat'){
       const turn=Math.floor((elapsed-1)/4);

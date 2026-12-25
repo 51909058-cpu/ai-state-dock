@@ -78,7 +78,7 @@ function paintRoomSignature(name,slot,state,t,foreground=false){
    steam(703,282,3.9);
  }else if(name==='bay'){
    // A miniature whale above the desk, dark when the Harness outfit is worn.
-   const graphite=outfitKey(slot.id)==='dsh';
+   const graphite=outfitKey(slot)==='dsh';
    g.save();g.translate(204,230);
    ellipse(g,0,1,18,2,'#4a301e70');
    const enamel=bayMaterial(0,-15,0,0,graphite?['#89817b','#413935','#221e1c']:['#9ed5de','#42698c','#283d60']);

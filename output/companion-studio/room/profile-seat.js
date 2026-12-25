@@ -45,7 +45,7 @@ function seatedLegs(raw,dx,dy){
 }
 function chairProfile(slot,a){
   if(a?.layer!=='profile')return null;
-  const key=outfitKey(slot.id),pins=profileLandmarks[key],raw=residentPoseImage(slot.id,'desk-left');
+  const key=outfitKey(slot),pins=profileLandmarks[key],raw=residentPoseImage(slot,'desk-left');
   if(!pins||!raw)return null;
   const H=standardCharacterHeight(slot,slot.position.y),[px,py,x,y]=pins;
 

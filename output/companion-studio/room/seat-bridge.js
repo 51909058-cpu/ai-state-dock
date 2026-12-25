@@ -32,7 +32,7 @@
 
  function drawSeatBridge(slot,state,height,t,seat,round,progress){
    const a=slot.position;
-   const key=JSON.stringify([outfitKey(slot.id),apartment,soloLayout,a.node,seat[0],seatVerticalAnchor(seat),
+   const key=JSON.stringify([outfitKey(slot),apartment,soloLayout,a.node,seat[0],seatVerticalAnchor(seat),
      !!roomPlan()?.surfaces?.[a.node],a.activity==='board'&&!!round]);
    let pair=seatBridges.get(key);
    if(!pair){
@@ -127,7 +127,7 @@
 
  function turnCels(slot,from,to,height,seat,phase,gait){
    const bucket=gait?Math.floor((phase%1+1)%1*8):0;
-   const key=JSON.stringify(['turn',outfitKey(slot.id),from,to,seat?.[0]??null,gait,bucket]);
+   const key=JSON.stringify(['turn',outfitKey(slot),from,to,seat?.[0]??null,gait,bucket]);
    let pair=seatBridges.get(key);
    if(pair)return pair;
    const cell=which=>{
@@ -176,7 +176,7 @@
 
  function paintPlantStep(slot,height,view,p){
    const phase=slot.position.approachPhase;
-   const bucket=Math.floor((phase%1+1)%1*16),key=['plant',outfitKey(slot.id),view,bucket].join('|');
+   const bucket=Math.floor((phase%1+1)%1*16),key=['plant',outfitKey(slot),view,bucket].join('|');
    let pair=seatBridges.get(key);
    if(!pair){
      const grab=(gait,f)=>sampleSeatCel(()=>drawResidentWalk(slot,SEAT_BRIDGE_HEIGHT,null,false,0,{view,gait,phase:f}));
@@ -219,11 +219,11 @@
    const a=slot.position,key=groundLabel(slot,state,wave),view=walkView(a),phase=a.walkDistance/(52*height/120);
    a.reactingOnFloor=key==='greet';
    const old=slot.groundPerformance;
-   if(!old||old.outfit!==outfitKey(slot.id)||t<old.since){
+   if(!old||old.outfit!==outfitKey(slot)||t<old.since){
      // A completed seat-exit often has no floor history; park the last
      // stance before taking the first step rather than spawning a full stride.
      slot.groundPerformance={key:key==='walk'&&a.approachView?'stand':key,
-       view:key==='walk'&&a.approachView?a.approachView:view,phase,since:t,age:0,outfit:outfitKey(slot.id)};
+       view:key==='walk'&&a.approachView?a.approachView:view,phase,since:t,age:0,outfit:outfitKey(slot)};
    }
    const rec=slot.groundPerformance;
    if(rec.key!==key){
@@ -265,8 +265,8 @@
    const node=slot.position.node,duration=.31;
    const draw=(pose,h)=>fitSprite(pose.image,pose.frame,h,pose.anchor,pose.vertical);
    let rec=slot.settledActionArt;
-   if(!rec||rec.node!==node||rec.outfit!==outfitKey(slot.id)||t<rec.since)
-     rec=slot.settledActionArt={node,outfit:outfitKey(slot.id),last:next,since:t};
+   if(!rec||rec.node!==node||rec.outfit!==outfitKey(slot)||t<rec.since)
+     rec=slot.settledActionArt={node,outfit:outfitKey(slot),last:next,since:t};
    if(rec.last.image!==next.image){
      const former=rec.pair&&t-rec.since<duration?
        sampleSeatCel(()=>paintRegisteredPose(rec.pair,seatEase((t-rec.since)/duration),SEAT_BRIDGE_HEIGHT,0,0,true)):

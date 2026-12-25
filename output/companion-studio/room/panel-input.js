@@ -71,11 +71,12 @@ const panelInput=(()=>{
   function touch(x,y,areas){
     const hit=residentAt(x,y,areas),s=focus();
     if(hit){chooseResident(hit,true);return}
-    // An explicit selection permits a one-tap furniture order. Keep the old
-    // second/third-tap rules for games, and the old blank-space cancellation.
-    if(s&&selectedResident===rosterKey(s)&&!picking&&freeToDirect(s)){
+    // The highlighted focus permits a one-tap furniture order, including the
+    // first resident highlighted after boot before any explicit selection.
+    // Keep the old second/third-tap rules for games and blank cancellation.
+    if(s&&!picking&&freeToDirect(s)){
       const target=furnitureAt(roomTargets(s),x*WIDTH/800,y*HEIGHT/480);
-      if(target){direct(s,target);return}
+      if(target){selectedResident=rosterKey(s);direct(s,target);return}
     }
     const key=selectedResident;
     touchRoom(x,y,areas);

@@ -110,8 +110,8 @@ function lockedResidentPose(key,pose){
 function residentKeepScenePropsStable(id){return id==='doubao'||id==='grok';}
 
 const styleNativeRearKeys=new Set(['glm','qwen','kimi','grok','doubao','minimax']);
-function residentStyleRearWalk(id){
-  const key=outfitKey(id);
+function residentStyleRearWalk(subject){
+  const key=outfitKey(subject);
   if(!styleNativeRearKeys.has(key))return null;
   const turn=packImages.get(key+'-turn');
   if(!turn||turn.width!==turn.height*26)return null;

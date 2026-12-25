@@ -19,7 +19,7 @@ function commonPerformance(members,kind,elapsed){
   const beat=post?3.65:3.5,turn=Math.min(3,Math.floor(elapsed/beat));
   const idx=post?[0,1,1,0][turn]:turn%ordered.length;
   const active=ordered[idx];
-  const speaker=active&&outfitKey(active.id);
+  const speaker=active&&outfitKey(active);
   const message=post?(turn%2===0?(noteReplies[speaker]||noteReplies[active.id]||'这是写给你的。')
     :turn===1?cueDefaults.mailBack:cueDefaults.mailKeep):
     voyagePhrases[turn];
@@ -107,7 +107,7 @@ function flightChart(tv,seated,elapsed){
       rect(g,a-1.85,-b,3.75,b,.25,'#f6db9e','#6c4637',.44);
       g.beginPath();g.moveTo(a-2.7,-b);g.lineTo(a,-b-3.2);g.lineTo(a+2.7,-b);g.closePath();g.fillStyle='#d48344';g.fill();
     }
-    const accent=residentAccent(crew[j%crew.length].id);
+    const accent=residentAccent(crew[j%crew.length]);
     if(lit){
       windowGlow(0,-13,11,10,'#ffe095',.95);
       glint(0,-13,3.8+.82*Math.sin(elapsed*4+j),'#fffaac');

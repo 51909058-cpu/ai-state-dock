@@ -16,6 +16,7 @@
 #include "esp_log.h"
 #include "esp_rom_crc.h"
 #include "esp_timer.h"
+#include "esp_websocket_client.h"
 #include "font8x8_basic.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -49,6 +50,8 @@ typedef struct {
 
 static i2c_master_dev_handle_t touch, lamp;
 static bool pressed;
+static uint8_t push_header[HEADER_LENGTH];
+static size_t push_payload;
 
 static uint32_t read_be(const uint8_t *bytes)
 {
@@ -105,7 +108,10 @@ static bool decode_frame(display_t *display, const uint8_t *header, size_t lengt
         || info.width != FRAME_WIDTH || info.height != FRAME_HEIGHT) return false;
     const jpeg_decode_cfg_t config = {
         .output_format = JPEG_DECODE_OUT_FORMAT_RGB565,
-        .rgb_order = JPEG_DEC_RGB_ELEMENT_ORDER_RGB,
+        // The DSI/ST7701 frame buffer is native little-endian RGB565.  The
+        // JPEG decoder's RGB order is big-endian; use BGR (small endian) or
+        // every 16-bit pixel is byte-swapped and the panel looks scrambled.
+        .rgb_order = JPEG_DEC_RGB_ELEMENT_ORDER_BGR,
     };
     uint32_t size = 0;
     if (jpeg_decoder_process(display->decoder, &config, display->jpeg, length,
@@ -250,77 +256,96 @@ static void usb_display(display_t *display)
     }
 }
 
-static bool read_http_bytes(esp_http_client_handle_t client, uint8_t *output, size_t size)
+static void push_event(void *argument, esp_event_base_t base, int32_t id, void *raw)
 {
-    while (size) {
-        int count = esp_http_client_read(client, (char *)output, size);
-        if (count <= 0) return false;
-        output += count;
-        size -= count;
+    (void)base;
+    display_t *display = argument;
+    esp_websocket_event_data_t *event = raw;
+    if (id == WEBSOCKET_EVENT_CONNECTED) {
+        ESP_LOGI(TAG, "STUDIO_PUSH_OPEN");
+        return;
     }
-    return true;
-}
+    if (id == WEBSOCKET_EVENT_DISCONNECTED) {
+        push_payload = 0;
+        ESP_LOGW(TAG, "STUDIO_PUSH_LOST: reconnecting");
+        waiting_screen(display);
+        return;
+    }
+    if (id == WEBSOCKET_EVENT_ERROR) {
+        ESP_LOGW(TAG, "STUDIO_PUSH_ERROR");
+        return;
+    }
+    if (id != WEBSOCKET_EVENT_DATA || !event || event->payload_len < HEADER_LENGTH + 32
+        || event->payload_len > HEADER_LENGTH + JPEG_LIMIT || event->data_len < 0
+        || event->payload_offset < 0
+        || event->payload_offset + event->data_len > event->payload_len) return;
+    if (event->payload_offset == 0) push_payload = event->payload_len;
+    if (push_payload != (size_t)event->payload_len) return;
 
-static void send_wifi_tap(esp_http_client_handle_t client)
-{
-    studio_event_t event;
-    if (!controls_next(&event)) return;
-    char json[78];
-    int size = event.action
-        ? snprintf(json, sizeof(json), "{\"sequence\":%" PRIu32 ",\"action\":\"%s\"}", event.sequence, event.action)
-        : snprintf(json, sizeof(json), "{\"sequence\":%" PRIu32 ",\"x\":%u,\"y\":%u}", event.sequence, event.x, event.y);
-    esp_http_client_set_post_field(client, json, size);
-    esp_http_client_perform(client);
+    int offset = event->payload_offset;
+    const uint8_t *data = (const uint8_t *)event->data_ptr;
+    int remaining = event->data_len;
+    if (offset < HEADER_LENGTH) {
+        int header_bytes = HEADER_LENGTH - offset;
+        if (header_bytes > remaining) header_bytes = remaining;
+        memcpy(push_header + offset, data, header_bytes);
+        data += header_bytes;
+        offset += header_bytes;
+        remaining -= header_bytes;
+    }
+    if (remaining > 0) memcpy(display->jpeg + offset - HEADER_LENGTH, data, remaining);
+    if (event->payload_offset + event->data_len == event->payload_len) {
+        push_payload = 0;
+        decode_frame(display, push_header, event->payload_len - HEADER_LENGTH);
+    }
 }
 
 static void wifi_display(display_t *display)
 {
-    char frame_url[192], touch_url[192];
+    char push_url[192], headers[80];
     const char *base = CONFIG_DOCK_SERVER_URL;
     if (strncmp(base, "http://", 7) || strlen(base) < 8 || strchr(base + 7, '/')
         || strlen(CONFIG_DOCK_STUDIO_DISPLAY_KEY) != 24
-        || snprintf(frame_url, sizeof(frame_url), "%s/studio/display/frame", base) >= sizeof(frame_url)
-        || snprintf(touch_url, sizeof(touch_url), "%s/studio/display/touch", base) >= sizeof(touch_url)) {
+        || snprintf(push_url, sizeof(push_url), "ws://%s/studio/display/stream", base + 7) >= sizeof(push_url)
+        || snprintf(headers, sizeof(headers), "X-Dock-Display-Key: %s\r\n",
+                    CONFIG_DOCK_STUDIO_DISPLAY_KEY) >= sizeof(headers)) {
         ESP_LOGE(TAG, "STUDIO_WIFI_FAIL: set Windows URL and display key");
         return;
     }
     if (smoke_wifi() != ESP_OK) return;
-    const esp_http_client_config_t get_config = {
-        .url = frame_url, .timeout_ms = 850, .disable_auto_redirect = true,
+    const esp_websocket_client_config_t ws_config = {
+        .uri = push_url,
+        .headers = headers,
+        .buffer_size = 4096,
+        .network_timeout_ms = 5000,
+        .reconnect_timeout_ms = 1000,
+        .task_stack = 8192,
+        .task_prio = 5,
     };
-    const esp_http_client_config_t post_config = {
-        .url = touch_url, .method = HTTP_METHOD_POST, .timeout_ms = 850, .disable_auto_redirect = true,
-    };
-    esp_http_client_handle_t get = esp_http_client_init(&get_config);
-    esp_http_client_handle_t post = esp_http_client_init(&post_config);
-    if (!get || !post) {
-        if (get) esp_http_client_cleanup(get);
-        if (post) esp_http_client_cleanup(post);
-        ESP_LOGE(TAG, "STUDIO_WIFI_FAIL: HTTP client allocation");
+    esp_websocket_client_handle_t push = esp_websocket_client_init(&ws_config);
+    if (!push || esp_websocket_register_events(push, WEBSOCKET_EVENT_ANY, push_event, display) != ESP_OK
+        || esp_websocket_client_start(push) != ESP_OK) {
+        ESP_LOGE(TAG, "STUDIO_WIFI_FAIL: WebSocket client");
         return;
     }
-    esp_http_client_set_header(get, "X-Dock-Display-Key", CONFIG_DOCK_STUDIO_DISPLAY_KEY);
-    esp_http_client_set_header(post, "X-Dock-Display-Key", CONFIG_DOCK_STUDIO_DISPLAY_KEY);
-    esp_http_client_set_header(post, "Content-Type", "application/json");
+    ESP_LOGI(TAG, "STUDIO_PUSH_READY: one WebSocket for frames and input");
     for (;;) {
         check_link(display);
-        send_wifi_tap(post);
-        char after[12];
-        snprintf(after, sizeof(after), "%" PRIu32, display->sequence);
-        esp_http_client_set_header(get, "X-Dock-After", after);
-        if (esp_http_client_open(get, 0) == ESP_OK) {
-            int64_t size = esp_http_client_fetch_headers(get);
-            uint8_t header[HEADER_LENGTH];
-            bool complete = esp_http_client_get_status_code(get) == 200 && size > HEADER_LENGTH
-                && size <= JPEG_LIMIT + HEADER_LENGTH && read_http_bytes(get, header, HEADER_LENGTH)
-                && read_http_bytes(get, display->jpeg, size - HEADER_LENGTH);
-            esp_http_client_close(get);
-            if (complete) {
-                send_wifi_tap(post);
-                decode_frame(display, header, size - HEADER_LENGTH);
-            }
+        const bool online = esp_websocket_client_is_connected(push);
+        studio_event_t event;
+        while (controls_next(&event)) {
+            if (!online) continue;
+            char json[78];
+            int size = event.action
+                ? snprintf(json, sizeof(json), "{\"sequence\":%" PRIu32 ",\"action\":\"%s\"}",
+                           event.sequence, event.action)
+                : snprintf(json, sizeof(json), "{\"sequence\":%" PRIu32 ",\"x\":%u,\"y\":%u}",
+                           event.sequence, event.x, event.y);
+            esp_websocket_client_send_text(push, json, size, pdMS_TO_TICKS(80));
         }
-        vTaskDelay(pdMS_TO_TICKS(60));
+        // At CONFIG_FREERTOS_HZ=100, pdMS_TO_TICKS(8) is zero and would spin
+        // the main task without letting IDLE0 run (task watchdog).
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
 

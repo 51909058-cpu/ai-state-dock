@@ -29,7 +29,7 @@ function bayStoolPose(slot,seat,height,depart){
 }
 
 function paintBayStool(slot,state,height,seat,t){
-  const art=residentPoseImage(slot.id,'rear'),m=spriteMetrics.get(art),frame=m?.frames[0];
+  const art=residentPoseImage(slot,'rear'),m=spriteMetrics.get(art),frame=m?.frames[0];
   if(!frame)return false;
   const a=slot.position;
   const H=height;
@@ -66,7 +66,7 @@ function paintBayStool(slot,state,height,seat,t){
   const key=rosterKey(slot);
   slot.drawnX=k.x; slot.drawnHeight=k.foot-k.head; slot.drawnTop=k.head; slot.drawnBottom=k.foot;
   slot.bayStoolTrace={...k,hem,knee}; // Used by motion regression (not a visual overlay).
-  const breadth=outfitBreadth(outfitKey(slot.id),'rear')*({glm:.84,qwen:.85,grok:.84,doubao:1.055,minimax:.88}[slot.id]||1);
+  const breadth=outfitBreadth(outfitKey(slot),'rear')*({glm:.84,qwen:.85,grok:.84,doubao:1.055,minimax:.88}[slot.id]||1);
   const half=sw*scale*breadth*.54;
   hitAreas.push({key,x:k.x-half,y:k.head,width:half*2,height:k.foot-k.head+10});
   ellipse(g,k.x,k.ground,H*.28,5,'#25182b38');
@@ -97,8 +97,8 @@ function paintBayStool(slot,state,height,seat,t){
 // rear sheet would otherwise leave both boots on top of the cushion.
 const sideStoolPins={doubao:[119,173,57,116],minimax:[120,174,61,122]};
 function drawSideStool(slot,k,H,state,t){
-  const key=outfitKey(slot.id),[hx,hy,tx,ty]=sideStoolPins[key];
-  const sheet=residentPoseImage(slot.id,'desk-rear'),m=spriteMetrics.get(sheet);
+  const key=outfitKey(slot),[hx,hy,tx,ty]=sideStoolPins[key];
+  const sheet=residentPoseImage(slot,'desk-rear'),m=spriteMetrics.get(sheet);
   const playing=slot.position.activity==='pcgame';
   const tap=k.p>.99?deskKeystroke(t,0,state,playing,0):0;
   const frame=Math.round(tap*(m.frames.length-1));
@@ -201,13 +201,13 @@ function rearSeatCel(art,p,start=.26,end=.72){
 // contact points. The shoes move upwards behind the skirt as the knees bend.
 // Keep the same arc in reverse, even if the destination changes halfway.
 function rearFootwork(slot,height,p,x,sole,hem){
- const art=slot.id==='gpt'?dragonSheets.get('walk-away'):residentPoseImage(slot.id,'rear'),edge=shoeEdges[residentStandardTags.get(art)];
+ const art=slot.id==='gpt'?dragonSheets.get('walk-away'):residentPoseImage(slot,'rear'),edge=shoeEdges[residentStandardTags.get(art)];
  if(!edge||p>=.8)return;
  const m=spriteMetrics.get(art),f=m.frames[0],scale=height/m.restHeight;
  const {legs}=rearLayers.get(art)||splitRearLayers(art,edge);
- const w=scale*outfitBreadth(outfitKey(slot.id),'rear');
+ const w=scale*outfitBreadth(outfitKey(slot),'rear');
  const bottom=hem===undefined?sole:lerp(sole,hem-height*.038,seatEase((p-.25)/.54));
- const cx={gpt:83,deepseek:95,dsh:91,'deepseek-amber':94,gemini:95}[outfitKey(slot.id)]??96;
+ const cx={gpt:83,deepseek:95,dsh:91,'deepseek-amber':94,gemini:95}[outfitKey(slot)]??96;
  g.save();g.translate(x,bottom);
  g.drawImage(legs,0,0,m.cell,art.height,-cx*w,-f.bottom*scale,m.cell*w,art.height*scale);
  g.restore();

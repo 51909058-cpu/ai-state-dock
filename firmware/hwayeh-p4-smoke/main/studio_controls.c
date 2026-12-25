@@ -81,7 +81,12 @@ static void audio_tick(int64_t now)
 static void handle(input_t cmd, int64_t now)
 {
     if (cmd == NONE) return;
-    if (cmd == SLEEP_SCREEN) { screen(false); return; }
+    if (cmd == SLEEP_SCREEN) {
+        // K4 held for two seconds is also the first physical key pressed while
+        // asleep: wake on that press instead of sending a second sleep.
+        screen(atomic_load(&sleeping));
+        return;
+    }
     if (cmd == WAKE) {
         screen(true);
         pending_volume = muted ? 0 : level;

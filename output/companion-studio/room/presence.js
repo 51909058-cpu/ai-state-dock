@@ -98,7 +98,7 @@ function refreshPresence(states=slots.map(slot=>slot.state)) {
   portraitPanel.hidden=i<0;
   if(i>=0){
     const portrait=document.querySelector('#resident-portrait');
-    const source=residentPortrait(slots[i].id)?.src;
+    const source=residentPortrait(slots[i])?.src;
     if(portrait.getAttribute('src')!==source)portrait.src=source;
   }
   if(i<0)return;

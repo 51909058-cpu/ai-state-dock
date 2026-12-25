@@ -24,7 +24,7 @@ const living=(()=>{
    (tapSession?.slot===s&&tapSession.interact&&now-tapSession.at<2750);
  function changed(s){
    if(!enabled)return;
-   s.eggSkin=outfitKey(s.id);s.checkPending=s.eggSkin==='dsh';
+   s.eggSkin=outfitKey(s);s.checkPending=s.eggSkin==='dsh';
    s.swap=s.eggSkin==='deepseek-amber';s.lamp=null;s.after=null;s.teaVisit=false;
    prop=duet=null;
  }
@@ -42,7 +42,7 @@ const living=(()=>{
    for(const [i,s] of slots.entries())if(s.id){
      const a=s.position,st=states[i],prev=mode(s);
      s.eggState=st;
-     if(s.eggSkin!==outfitKey(s.id)){
+     if(s.eggSkin!==outfitKey(s)){
        const fresh=s.eggSkin===undefined;changed(s);if(fresh)s.swap=false;
      }
      if(s.lastEvent&&t-s.lastEvent.at>30000)s.lastEvent=null;
