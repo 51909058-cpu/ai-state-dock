@@ -94,8 +94,9 @@ class Probe {
     compiler = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     subprocess.run([compiler, "/nologo", "/codepage:65001", "/platform:x64", "/main:Probe",
                     "/out:" + str(exe), "/reference:System.Net.Http.dll",
-                    "/reference:System.Web.Extensions.dll",
+                    "/reference:System.Web.Extensions.dll", "/reference:System.Management.dll",
                     *["/reference:" + str(p) for p in directory.glob("*.dll")],
+                    ROOT / "output/companion-studio/room/RunningClients.cs",
                     ROOT / "output/companion-studio/room/LiveCompanion.cs", probe], check=True)
     stamps = [snapshot["observed_at"], "2026-01-01T08:00:00.123+08:00",
               1767225600, 1767225600123, "bad", None, "2026-01-01T00:00:00"]

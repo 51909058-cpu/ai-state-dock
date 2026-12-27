@@ -69,10 +69,17 @@ function mountQuota(){
     window.addEventListener('pageshow',e=>{if(e.persisted)poll()});
   }
   quotaTrial.addEventListener('click',()=>{
-    if(!previewOnly||!slots.some(s=>s.id==='gpt'))return;
-    if(previewTrial||pendingTrial||lifePreview)stopLife();
-    if(demoStart!==null)setDemo(false);
-    quotaDemo=!quotaDemo;
+    if(!slots.some(s=>s.id==='gpt'))return;
+    if(previewOnly){
+      if(previewTrial||pendingTrial||lifePreview)stopLife();
+      if(demoStart!==null)setDemo(false);
+      quotaDemo=!quotaDemo;
+    }else if(realtimeTrial&&!lifePreview){
+      // stopLife() would leave the live test and reinstate the real lock.
+      pendingTrial=null;
+      finishPreviewTrial(activityClock,true);
+      realtimeTrialPrevious.quotaOverride=!slots.some(s=>s.id==='gpt'&&s.position.quota);
+    }else return;
     syncQuotaResidents();
   });
 }
@@ -84,13 +91,16 @@ function quotaSeated(a){
     !a.pendingGoal&&!a.courtesy&&roomPlan().anchors.quotaSofa?.includes(a.node);
 }
 function syncQuotaResidents(){
-  const blocked=previewOnly?quotaDemo:codexQuota.empty;
-  const mapped=blocked&&!previewOnly?liveSources():null;
+  const testing=realtimeTrial&&!lifePreview;
+  const override=testing?realtimeTrialPrevious.quotaOverride:undefined;
+  const simulated=previewOnly||override!==undefined;
+  const blocked=previewOnly?quotaDemo:(override??codexQuota.empty);
+  const mapped=blocked&&!simulated?liveSources():null;
   let changed=false;
   for(const s of slots){
     const a=s.position;
     const source=mapped?.get(s);
-    const locked=Boolean(s.id==='gpt'&&blocked&&(previewOnly||/^(codex|codex-cli|gpt|gpt-desktop|chatgpt)$/i.test(source||'')||
+    const locked=Boolean(s.id==='gpt'&&blocked&&(simulated||/^(codex|codex-cli|gpt|gpt-desktop|chatgpt)$/i.test(source||'')||
       (a.quota&&!source&&rosterKey(s)==='gpt')));
     if(Boolean(a.quota)===locked)continue;
     if(locked){
@@ -110,12 +120,12 @@ function syncQuotaResidents(){
   }
   if(changed){lifeStamp=-Infinity;renderControls();refreshPresence();}
   const has=slots.some(s=>s.id==='gpt'),asleep=slots.find(s=>s.position.quota);
-  quotaTrial.hidden=!previewOnly||!has||baySeatMode;
-  const caption=quotaDemo?'模拟额度恢复':'试试额度用完';
+  quotaTrial.hidden=(!previewOnly&&!testing)||!has||baySeatMode;
+  const caption=asleep?'模拟额度恢复':'试试额度用完';
   if(quotaTrial.textContent!==caption)quotaTrial.textContent=caption;
-  if(quotaTrial.getAttribute('aria-pressed')!==String(quotaDemo))quotaTrial.setAttribute('aria-pressed',String(quotaDemo));
-  const note=asleep?(previewOnly?'模拟 · ':'')+'GPT '+quotaStatus(asleep):
-    !has||previewOnly?'':quotaSeen?'已读取 Codex 额度':directFeed&&!window.chrome?.webview?'额度联动请打开「栖光实时陪伴.exe」':'等待 Codex 额度';
+  if(quotaTrial.getAttribute('aria-pressed')!==String(!!asleep))quotaTrial.setAttribute('aria-pressed',String(!!asleep));
+  const note=asleep?(simulated?'模拟 · ':'')+'GPT '+quotaStatus(asleep):
+    !has||previewOnly?'':testing&&override===false?'仅本页测试 · GPT 模拟额度可用':quotaSeen?'已读取 Codex 额度':directFeed&&!window.chrome?.webview?'额度联动请打开「栖光实时陪伴.exe」':'等待 Codex 额度';
   if(quotaNote.textContent!==note)quotaNote.textContent=note;
   quotaNote.hidden=!note;
 }

@@ -9,17 +9,9 @@ const panelInput=(()=>{
       const a=areas.find(item=>item.key===key);
       return a?a.x+a.width/2:(s.drawnX??s.position.x)*800/WIDTH;
     };
-    return {areas,plan:roomPlan(),cast,order:[...cast].sort((a,b)=>x(a)-x(b)).map(([s])=>s)};
+    return {areas,round:livingPlus.current?.round,plan:roomPlan(),cast,order:[...cast].sort((a,b)=>x(a)-x(b)).map(([s])=>s)};
   }
   let feedback=null;
-  const praise={
-    gpt:'嘿嘿，这句话我要折进小纸鹤里！',claude:'那我把这句夹在最喜欢的书里。',
-    deepseek:'听到夸奖，今天能多吃一碗！',dsh:'收到好评，自检结果一切正常。',
-    gemini:'快看，连耳朵都高兴得翘起来了！',glm:'记下了，归到今天的好消息里。',
-    qwen:'这笔夸奖，算你存进我的小金库了。',kimi:'你刚才那句话，我能写成一首歌。',
-    grok:'哼，算你有眼光。再说一遍？',doubao:'嘿嘿，这句我想再听一遍！',
-    minimax:'这段别剪掉，留到片尾当彩蛋！'
-  };
   function mark(ctx,areas){
     const s=focus();
     if(!s)return;
@@ -44,18 +36,8 @@ const panelInput=(()=>{
       ctx.translate(cx+(cx>690?-1:1)*w*.48,cy-25*u);
       ctx.font='bold 24px "Segoe UI Symbol","Microsoft YaHei UI",sans-serif';
       ctx.textAlign='center';ctx.textBaseline='middle';
-      if(fx.kind==='feed'){
-        ctx.rotate(-.5+u);ctx.fillStyle='#ffcc80';ctx.strokeStyle='#834431';ctx.lineWidth=2;
-        ctx.beginPath();ctx.arc(0,0,12,.5,Math.PI*2-.5);ctx.lineTo(5,0);ctx.closePath();ctx.fill();ctx.stroke();
-        ctx.fillStyle='#783d25';
-        for(const [a,b] of [[-6,1],[1,6],[0,-6],[12+u*5,12*u],[10+u*10,18*u]]) {
-          ctx.beginPath();ctx.arc(a,b,1.9,0,Math.PI*2);ctx.fill();
-        }
-      }else{
-        const glyph=fx.kind==='praise'?'♥':fx.kind==='knock'?'♪':'✦';
-        ctx.strokeStyle='#492e2c';ctx.lineWidth=3;ctx.strokeText(glyph,0,0);
-        ctx.fillStyle=fx.kind==='praise'?'#ff98ab':'#fff3be';ctx.fillText(glyph,0,0);
-      }
+      ctx.strokeStyle='#492e2c';ctx.lineWidth=3;ctx.strokeText('♪',0,0);
+      ctx.fillStyle='#fff3be';ctx.fillText('♪',0,0);
     }
     ctx.restore();
   }
@@ -89,39 +71,29 @@ const panelInput=(()=>{
       const i=(cast.indexOf(s)+(kind==='next'?1:-1)+cast.length)%cast.length;
       chooseResident(rosterKey(cast[i]),false);tapSession=null;feedback=null;return;
     }
-    if(!['pat','praise','feed','knock'].includes(kind))return;
+    if(kind==='feed')kind='rps'; // pre-upgrade K3 wire code
+    if(!['pat','praise','rps','knock'].includes(kind))return;
     selectedResident=rosterKey(s);
-    const state=tapState(s);
-    if(s.position.quota||picking||s.reaction||['waiting','error','expired','unknown','quota'].includes(state))return;
-    const now=performance.now();
-    if(!['idle','rest'].includes(state)){
-      if(WORK.has(state)){
-        if(kind==='knock')tell(s,'听见啦，等我敲完这几行。',now);
-        // Acknowledge the gesture without changing the work pose or route.
-        feedback={s,state,kind,start:now};
-      }
-      return;
-    }
-    if(kind==='feed'&&s.id==='deepseek'&&deskPersona(s)!=='dsh'){
-      const pot=roomTargets(s).find(p=>p.action==='water');
-      if(pot){direct(s,pot);return}
-    }
-    if(kind==='pat'&&livingEnabled){
-      livingPlus.pat(s,now);
-      feedback={s,state,kind,start:now};
-      return;
-    }
-    const line=kind==='praise'?praise[deskPersona(s)]:
-      kind==='feed'?'收到小点心啦，给你留一半！':
-      kind==='knock'?'在呢，听见你敲门啦！':'轻轻摸一下就好啦。';
-    tell(s,line,now);
+    if(kind!=='knock'){livingPlus.perform(s,kind);return}
+    const state=tapState(s),now=performance.now();
+    if(s.position.quota||picking||s.reaction)return;
+    if(WORK.has(state))tell(s,'听见啦，等我敲完这几行。',now);
+    else if(['idle','rest'].includes(state))tell(s,'在呢，听见你敲门啦！',now);
+    else return;
     feedback={s,state,kind,start:now};
   }
   function receive(event,frame){
     const cast=people();
     if(!frame||frame.plan!==roomPlan()||cast.length!==frame.cast.length||
        frame.cast.some(([s,key],i)=>cast[i]!==s||rosterKey(s)!==key))return false;
-    if(event.action)action(event.action,frame.order);
+    // A delayed paper/cancel from a completed round must never start a
+    // second game or become a pat. Reject input based on the displayed frame.
+    const round=livingPlus.current?.round;
+    if(frame.round!==round)return false;
+    const move=['pat','praise','rps','cancel'].indexOf(event.action==='feed'?'rps':event.action);
+    if(round&&move>=0)livingPlus.playKey(move);
+    else if(event.action==='cancel')return false;
+    else if(event.action)action(event.action,frame.order);
     else touch(event.x,event.y,frame.areas);
     refreshPresence();
     return true;

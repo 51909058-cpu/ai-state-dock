@@ -112,8 +112,8 @@ function bayChairFront(site,mask){
 // the source orientation, separately for each skirt. Registration above
 // the knee and the shoe artwork stay rigid. Cache once for each sheet.
 const bayShins={
- doubao:[130,144,161,74,100,20,32],
- minimax:[134,148,167,76,99,11,25],
+ doubao:[130,144,161,74,100,10,13],
+ minimax:[134,148,167,76,99,14,7],
  deepseek:[132,148,166,72,102,16,27],
  dsh:[132,146,164,71,97,12,25],
  'deepseek-amber':[140,158,171,69,101,13,18]
@@ -166,7 +166,9 @@ function paintBayChairActor(slot,site,state,t){
  const sole=hipY+(f.bottom-hy)*u,top=hipY+(f.top-hy)*u;
  slot.seatProp=null;slot.bayStoolTrace=null;slot.anchorMemory=null;
  slot.drawnX=x;slot.drawnTop=top;slot.drawnBottom=sole;slot.drawnHeight=sole-top;
- hitAreas.push({key:rosterKey(slot),x:x-H*.46,y:top,width:H*.92,height:H+10});
+  const bendPose=seatedProjection(slot,'back',true,H);
+  projectSeatBounds(slot,bendPose);
+ hitAreas.push({key:rosterKey(slot),x:x-H*.46,y:slot.drawnTop,width:H*.92,height:(bendPose?slot.drawnHeight:H)+10});
  // The keyboard is in front of the hands and on the far side of the hair.
  const reach=Math.min(H*.087,sx(site.surface[2])*.55);
  const handX=x+reach,handY=hipY-sy(site.support[1]-site.surface[1])+press(1)*1.25;
@@ -177,7 +179,7 @@ function paintBayChairActor(slot,site,state,t){
  if(step<.21){
    g.translate(x,footY);
    const side=residentPoseImage(slot,'walk');
-   fitSprite(side,Math.floor(step*31)%spriteMetrics.get(side).frames.length,H,.45);
+   fitSprite(side,cleanStrideFrame(step*31/16),H,.45);
  }else{
    const lower=seatEase((step-.26)/.43);
    const pivot=lerp(footY-H*.115,hipY,lower);
@@ -191,8 +193,8 @@ function paintBayChairActor(slot,site,state,t){
    }
    g.translate(x,pivot);
    const nod=typing?(.55*press(0)+.42*press(1)):0;
-   g.drawImage(rearSeatCel(sheet,1),f.start+f.left,f.top,f.right-f.left,f.bottom-f.top,
-     (f.left-hx)*w,(f.top-hy)*u+nod,(f.right-f.left)*w,(f.bottom-f.top)*u);
+   drawSeatProjection(rearSeatCel(sheet,1),f.start+f.left,f.top,f.right-f.left,f.bottom-f.top,
+     (f.left-hx)*w,(f.top-hy)*u+nod,(f.right-f.left)*w,(f.bottom-f.top)*u,bendPose);
    slot.uniformHeadTrace={art:residentStandardTags.get(sheet),frame,nominal:H};
  }
  g.restore();

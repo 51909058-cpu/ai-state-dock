@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-typedef enum { NONE, WAKE, PAT, PRAISE, FEED, SLEEP_SCREEN, MUTE, KNOCK,
+typedef enum { NONE, WAKE, PAT, PRAISE, RPS, SLEEP_SCREEN, MUTE, KNOCK,
                PREV, NEXT, LOUDER, SOFTER } input_t;
 
 typedef struct {
@@ -12,9 +12,18 @@ typedef struct {
     int64_t changed, since;
 } key_state_t;
 
+// Claim K4 at the debounced down edge. Even if the next frame leaves
+// the game, releasing or continuing to hold this press has no local effect.
+static inline bool cancel_edge(key_state_t *k, bool was_down, bool playing)
+{
+    if (was_down || !k->down || !playing) return false;
+    k->held = true;
+    return true;
+}
+
 static inline input_t key_step(key_state_t *k, unsigned index, bool down, int64_t now)
 {
-    const input_t keys[] = {PAT, PRAISE, FEED, MUTE, KNOCK};
+    const input_t keys[] = {PAT, PRAISE, RPS, MUTE, KNOCK};
     if (k->raw != down) {
         k->raw = down;
         k->changed = now;

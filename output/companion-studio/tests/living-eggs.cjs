@@ -91,7 +91,9 @@ const out=await p.evaluate(()=>{
  for(const st of ['waiting','error','expired','unknown']){
    setResidentState(s,st);step();check(!living.line(s)&&!living.prop&&!living.duet,'priority '+st);
  }
- Math.random=oldRand;window.Date=LocalDate;
+ // Keep the mocked afternoon while checking duets. A real late-night yawn
+ // can legitimately take the speech slot before the second resident speaks.
+ Math.random=oldRand;
  s=setup(['gpt','claude']);step(10001);check(living.duet,'pair two');
  setResidentState(s,'waiting');step(1400);check(!living.duet&&!living.line(slots[1]),'interrupted pair');
  s=setup(['grok']);station(s);step();pointer(424,219);step(120);
@@ -118,6 +120,7 @@ const out=await p.evaluate(()=>{
  }
  check(played.size===18&&[...played].filter(x=>[x.a,x.b].includes('deepseek')).length===6,'script coverage');
  rows.push('18 natural duets including 6 DSH');
+ window.Date=LocalDate;
  return {shots,rows}
 });
 for(const [key,img] of Object.entries(out.shots))save('atelier/v3-'+key+'.jpg',img);

@@ -21,7 +21,7 @@ const fs=require('node:fs');
       resetDirections();selectedResident='';loadOutfits({});applyRoster(ids,true);
       for(const s of slots.filter(s=>s.id)){
         setResidentState(s,'idle');
-        Object.assign(s.position,{nextAt:1e8,activity:'pause',testingActivity:true});
+        Object.assign(s.position,{nextAt:1e8,activity:'pause',lastState:'idle',path:[],testingActivity:true});
       }
       return frame();
     };
@@ -43,9 +43,14 @@ const fs=require('node:fs');
     press('next',shown);check(selectedResident==='gpt','wrap');
     press('prev',shown);check(selectedResident==='deepseek','reverse');
     press('prev',shown);press('prev',shown);press('praise');frame();
-    check(reply?.key==='claude'&&reply.message.includes('书'),'K2');
+    check(livingPlus.current?.s===slots[2]&&livingPlus.current.kind==='praise'&&livingPlus.current.text.includes('间距'),'K2');
     press('feed');frame();
-    check(reply?.key==='claude'&&reply.message.includes('点心'),'K3');
+    check(livingPlus.current?.kind==='praise','K3 cooldown');
+    frame(3100);
+    press('feed');frame();
+    check(livingPlus.current?.s===slots[2]&&livingPlus.current.round?.phase==='pick','K3');
+    press('cancel');frame();
+    check(!livingPlus.current?.round,'K4 cancel');
     press('knock');frame();
     check(reply?.key==='claude'&&reply.message.includes('敲门')&&!picking,'SW');
     for(const st of ['waiting','error','coding','expired','unknown']){
@@ -54,13 +59,15 @@ const fs=require('node:fs');
       for(const cmd of ['pat','praise','feed','knock']){
         press(cmd,f);
         const ack=st==='coding'&&cmd==='knock';
-        check(!slots[2].directive&&!!responseFor(slots[2],st)===ack&&!picking,st+cmd);
+        check(!affection.is(livingPlus.current)&&!slots[2].directive&&!!responseFor(slots[2],st)===ack&&!picking,st+cmd);
       }
     }
     let solo=set(['deepseek']);
     check(!press('praise',shown),'reject previous room');
-    touch(slots[0],solo);press('feed');frame();
-    check(slots[0].directive?.action==='water'&&!picking,'DeepSeek rice');
+    touch(slots[0],solo);press('rps');frame();
+    check(livingPlus.current?.kind==='rps'&&livingPlus.current.text.includes('起手式')&&
+      !slots[0].directive&&!picking,'DeepSeek RPS, no furniture order');
+    press('rps');frame(910);check(livingPlus.current?.round?.player===2,'K3 paper');
     solo=set(['gpt']);let s=slots[0];
     const target=roomTargets(s).find(v=>v.action==='tea');
     panelInput.receive({x:Math.round(target.cx*800/WIDTH),y:Math.round(target.cy*480/HEIGHT)},solo);

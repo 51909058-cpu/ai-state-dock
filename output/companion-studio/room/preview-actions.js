@@ -10,7 +10,7 @@ const groupTrials=new Set(['mail','voyage','musicCircle','stars','coop','board',
 let previewTrial=null,pendingTrial=null,previewActionToSend=null;
 const observedPreviewActions=new Set();
 let realtimeTrial=false,realtimeTrialToggle=null,realtimeTrialPrevious=null,trialSequence=0;
-const liveTrialAvailable=()=>socketsAvailable&&(location.pathname==='/studio'||directFeed)&&!displayWorker;
+const liveTrialAvailable=()=>!displayWorker&&(offlineStudio&&!baySeatMode||socketsAvailable&&(location.pathname==='/studio'||directFeed));
 
 function setRealtimeTrial(enabled){
   if(enabled===realtimeTrial||!realtimeTrialToggle)return;
@@ -18,7 +18,13 @@ function setRealtimeTrial(enabled){
     realtimeTrialPrevious={pace:paceControl.value,demo:demoStart!==null,manual:new Map(slots.map(s=>[rosterKey(s),s.state]))};
     setDemo(false);
     realtimeTrial=true;
-    if(!lifePreview)paceControl.value='test';
+    if(!lifePreview){
+      paceControl.value='test';
+      // An already exhausted GPT must be available for this rehearsal.
+      // Keep receiving real reports separately. A later new exhaustion
+      // still takes priority until the user explicitly simulates recovery.
+      if(codexQuota.empty)realtimeTrialPrevious.quotaOverride=false;
+    }
     slots.forEach(slot=>setResidentState(slot,'idle'));
   }else{
     pendingTrial=null;previewActionToSend=null;
@@ -31,6 +37,7 @@ function setRealtimeTrial(enabled){
       if(realtimeTrialPrevious.demo)setDemo(true);
     }
   }
+  syncQuotaResidents();
   demoButton.disabled=liveButton.disabled=enabled;
   realtimeTrialToggle.setAttribute('aria-pressed',String(enabled));
   realtimeTrialToggle.textContent=enabled?'退出测试，恢复状态':'开启本页动作测试';
@@ -40,16 +47,17 @@ function setRealtimeTrial(enabled){
 
 function mountTrialControls(){
   if(displayWorker||!previewOnly&&!liveTrialAvailable())return;
-  if(!previewOnly&&liveTrialAvailable()){
+  if(liveTrialAvailable()){
+    const standalone=previewOnly;
     realtimeTrialToggle=document.createElement('button');
+    realtimeTrialToggle.hidden=standalone;
     realtimeTrialToggle.type='button';
     realtimeTrialToggle.id='realtime-test-toggle';
     realtimeTrialToggle.textContent='开启本页动作测试';
     realtimeTrialToggle.setAttribute('aria-pressed','false');
     realtimeTrialToggle.addEventListener('click',()=>setRealtimeTrial(!realtimeTrial));
     trialControls.querySelector('h2').after(realtimeTrialToggle);
-    trialNote.textContent='测试只影响本页画面。';
-    trialNote.hidden=false;
+    if(!standalone){trialNote.textContent='测试只影响本页画面。';trialNote.hidden=false}
   }
   const buttons=trialControls.querySelector('.test-action-grid');
   for(const [kind,label] of trialOptions){

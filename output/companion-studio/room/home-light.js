@@ -67,7 +67,35 @@ const homeExposure={
     cool:[[530,38,101,102],[434,185,177,74],[381,351,132,58]]
   }
 };
+// Restore the sunlit patch of sky in the round window before the moving
+// flock, glass and time-of-day lighting. Coordinates use the 1619x971 plate.
+function courtyardSky(){
+ if(!courtyardSky.layer){
+   const sky=document.createElement('canvas');sky.width=156;sky.height=104;
+   const ctx=sky.getContext('2d');
+   const light=ctx.createLinearGradient(60,0,68,104);
+   light.addColorStop(0,'#a6c8f2');light.addColorStop(.34,'#b2d0f6');
+   light.addColorStop(.65,'#c0d9f7');light.addColorStop(1,'#d2e5fb');
+   ctx.fillStyle=light;ctx.fillRect(0,0,156,104);
+   const beams=ctx.createLinearGradient(40,81,78,25);
+   for(const [f,a] of [[0,0],[.32,0],[.43,.14],[.54,.32],[.61,.08],[.8,0],[1,0]])
+     beams.addColorStop(f,'rgba(255,252,246,'+a+')');
+   ctx.fillStyle=beams;ctx.fillRect(0,0,156,104);
+   const mask=document.createElement('canvas');mask.width=156;mask.height=104;
+   const paint=mask.getContext('2d');
+   for(const [x,y,w,h] of [[51,63,38,26],[104,42,42,32]]){
+     paint.save();paint.translate(x,y);paint.scale(w,h);
+     const falloff=paint.createRadialGradient(0,0,0,0,0,1);
+     falloff.addColorStop(0,'#fff');falloff.addColorStop(.79,'#fff');falloff.addColorStop(1,'#ffffff00');
+     paint.fillStyle=falloff;paint.fillRect(-1,-1,2,2);paint.restore();
+   }
+   ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0);
+   courtyardSky.layer=sky;
+ }
+ g.save();g.scale(WIDTH/1619,HEIGHT/971);g.drawImage(courtyardSky.layer,482,235);g.restore();
+}
 function homeWeather(layout,sky,t,fade){
+  if(layout.stationKey==='courtyard')courtyardSky();
   const settings=homeExposure[layout.stationKey];
   g.save();
   if(sky==='night'&&settings.shade.length){

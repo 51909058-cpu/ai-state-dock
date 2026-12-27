@@ -21,7 +21,7 @@ OFFLINE = b'{"online":false}\n'
 DISPLAY_BAUD = 921600
 DISPLAY_HEADER = struct.Struct(">4sIII")
 DISPLAY_MAX_PACKET = DISPLAY_HEADER.size + 64 * 1024
-ACTION_LINE = re.compile(rb"ACT (\d{1,10}) (prev|next|knock|pat|praise|feed)")
+ACTION_LINE = re.compile(rb"ACT (\d{1,10}) (prev|next|knock|pat|praise|feed|rps|cancel)")
 TOUCH_LINE = re.compile(rb"TAP (\d{1,10}) (\d{1,3}) (\d{1,3})")
 
 

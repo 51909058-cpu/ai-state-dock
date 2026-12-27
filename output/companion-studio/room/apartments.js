@@ -149,6 +149,7 @@ function littleRoomLayers(plate,states,t,activityTime){
     if(plan.backCuts?.has(index))return [];
     return [[depth,paintCut(clip)]];
   });
+  loadCushions(plate,plan,layers);
   if(apartment==='solo')layers.push([-1,()=>paintRoomSignature(plan.stationKey,slots[0],states[0],t)]);
   if(currentSharedLayout())layers.push([-1,()=>paintCommons(plan,states,t)]);
   if(plan.stationKey==='minimax')layers.push([HEIGHT+1,()=>paintRoomSignature('minimax',slots[0],states[0],t,true)]);
@@ -336,7 +337,8 @@ function outfitCode(subject){
     // original station (whose roster key equals its id), never to both.
     if(key===id||slots.filter(s=>s.id===id).length<=1)outfit=outfitChoices.get(id);
   }
-  return outfit===undefined?(subject.autoOutfit||''):outfit;
+  const code=outfit===undefined?(subject.autoOutfit||''):outfit;
+  return code&&Object.hasOwn(outfits[id]||{},code)?code:'';
 }
 function outfitKey(subject){
   const id=typeof subject==='string'?subject:subject.id;
@@ -357,10 +359,10 @@ function residentArt(key){
   const name=key.slice(1), preferred=skinOverrides.get(name.toLowerCase())||mascotChoices[name]||
     Object.entries(mascotChoices).find(([source])=>source.toLowerCase()===name.toLowerCase())?.[1];
   if(preferred==='dsh')return 'deepseek';
-  return Object.hasOwn(CAST,preferred)?preferred:preferred==='zhipu'?'glm':name.toLowerCase()==='coopanion'?'deepseek':'gpt';
+  return Object.hasOwn(CAST,preferred)?preferred:preferred==='zhipu'?'glm':Object.hasOwn(CAST,sourceCast(name))?sourceCast(name):name.toLowerCase()==='coopanion'?'deepseek':'gpt';
 }
-function registerSource(name){
-  if(typeof name!=='string'||!name.trim()||Object.hasOwn(CAST,sourceCast(name)))return;
+function registerSource(name,separate=false){
+  if(typeof name!=='string'||!name.trim()||(!separate&&Object.hasOwn(CAST,sourceCast(name))))return;
   const key='@'+name;
   if([...customResidents.keys()].some(current=>current.toLowerCase()===key.toLowerCase()))return;
   customResidents.set(key,name);
@@ -451,6 +453,9 @@ function residentTime(slot,t){
   return t-slot.performance.since;
 }
 
+function cleanStrideFrame(phase){
+  return 4*(Math.floor(4*phase+.5)%4);
+}
 function drawResidentWalk(slot,height,seat=null,greeting=false,free=1,turned=null,detail=null){
   const {position:a,id}=slot;
   const moving=turned?.gait??(a.path.length>0&&a.sit<.23&&(!seat||a.sit<=.001));
@@ -482,14 +487,9 @@ function drawResidentWalk(slot,height,seat=null,greeting=false,free=1,turned=nul
   const phase=(turned?.phase??a.walkDistance/stride)*Math.PI*2;
   const fraction=(phase/(Math.PI*2))%1;
   let frame=moving?Math.floor(fraction*frames):rear?0:Math.round(frames*.25);
-  // The 16-frame Grok side strip has cut-off shoes on cels 2/6/10/14
-  // and mixed silhouettes in the in-betweens. Use its four intact keys.
-  // Qwen's two short passing cels project a 4.5 px head drop; hold the
-  // adjacent source cel for one beat instead. Never stretch to fit.
-  if(moving&&!rear&&frames===16){
-    if(id==='grok')frame=(4*Math.floor(fraction*4+.5))%16;
-    if(id==='qwen'&&(frame===6||frame===10))frame+=frame<8?-1:1;
-  }
+  // The 16-cel strips contain baked crossfades, with two pairs of
+  // shoes in passing cels. Sample clean contacts on the same stride.
+  if(moving&&frames===16)frame=cleanStrideFrame(fraction);
   const bob=moving?(id==='grok'?.48:.8)*(Math.cos(phase*2)-1)*free:0;
   g.save();
   g.translate(rear&&moving?Math.sin(phase)*.92*free:0,bob);

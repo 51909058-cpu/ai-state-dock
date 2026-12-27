@@ -1,0 +1,51 @@
+<style>
+body{background:#151f25!important;margin:0;color:#f7ecd8!important;min-height:100vh;padding:0}
+body>main,body>footer,body>.dialogue{display:none!important}
+#care{width:min(1020px,94vw);margin:auto;font:15px/1.55 "Microsoft YaHei UI",sans-serif;padding:clamp(8px,3vh,32px) 0;color:#f7ecd8}
+#care *{box-sizing:border-box}
+#care .mast,#care .line,#care .actions,#care .poses{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#care .mast,#care .line{justify-content:space-between}
+#care .mast{padding-bottom:15px;border-bottom:1px solid #62716f61;margin-bottom:20px}
+#care .mark{font:600 26px/1.4 'SimSun',serif;letter-spacing:.08em}
+#care .mark i{font:13px Georgia;letter-spacing:3px;color:#dec494;margin-left:16px}
+#care .live{color:#a4cbbf;font-size:13px}
+#care .columns{display:grid;grid-template-columns:310px 1fr;gap:24px}
+#care button{background:#26343a;border:1px solid #38494e;color:#eadfcf;border-radius:12px;font:inherit;box-shadow:none;letter-spacing:0;padding:8px 12px;cursor:pointer;transition:background .15s,color .15s}
+#care button:hover{background:#3b5058;transform:none}
+#care button[aria-pressed=true]{background:#f0d5a5;border-color:#ffdfa9;color:#382b24}
+#care .people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#care .people button{display:flex;gap:6px;align-items:center;text-align:left;min-width:0;padding:7px;font-size:13px}
+#care .people b{font-weight:600}
+#care .people canvas{flex:0 0 auto;width:41px;height:46px;aspect-ratio:auto;border-radius:8px}
+#care small{display:block;opacity:.8;font-size:11px;margin-top:1px}
+#care .label{font:14px Georgia,"Microsoft YaHei UI";margin:5px 0 14px;letter-spacing:.09em;color:#bfcec9}
+#care .note{margin:15px 1px;color:#adbfbd;font-size:13px}
+#care .stageBox{background:#202e35;border:1px solid #405056;padding:15px;border-radius:20px;min-width:0}
+#care .line{margin-bottom:12px}
+#care .title{font:600 21px 'Microsoft YaHei UI';margin-left:5px}
+#care .poses button{font-size:13px;padding:6px 10px;border-radius:9px}
+#care #theatre{width:100%;height:auto;aspect-ratio:1.56;display:block;background:#12191d;border-radius:12px}
+#care .saying{text-align:center;color:#f1deb7;font-size:17px;margin:13px 0 16px;min-height:26px}
+#care .actions{flex-wrap:nowrap}
+#care .actions [hidden]{display:none}
+#care .actions button{flex:1;min-width:0;text-align:center;font-weight:600;padding:11px 3px}
+#care .actions small{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#care .progress{height:3px;background:#455456;border-radius:4px;margin:12px 0 0;overflow:hidden}
+#care #fill{height:100%;background:#f2ca88;transform-origin:left}
+@media(max-width:840px){#care .columns{display:flex;flex-direction:column-reverse;gap:15px}#care .people{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}#care .mark i{display:none}#care .mark{font-size:21px}#care .saying{font-size:14px}#care .poses{gap:4px}#care .poses button{padding:5px 7px;font-size:12px}#care .stageBox{padding:10px}#care .mast{margin-bottom:12px}#care .actions button{font-size:14px}#care .title{font-size:17px}}
+</style>
+<div id="care">
+ <div class="mast"><div class="mark">栖光 · 互动小剧场<i>QIGUANG STUDIO</i></div><div class="live">●　离线试演</div></div>
+ <div class="columns">
+  <div><div class="label">选择住客　/　13 套造型</div><div class="people"></div>
+   <div class="note">按 3 发起猜拳，8 秒内按 1 出石头、2 出剪刀、3 出布，按 4 取消。也可以直接点右侧按钮。</div>
+  </div>
+  <div class="stageBox">
+   <div class="line"><span class="title">加载中…</span><div class="poses"><button>站立</button><button>单人休息</button><button>侧坐</button><button>背坐</button></div></div>
+   <canvas id="theatre" width="936" height="600"></canvas>
+   <div class="progress"><div id="fill"></div></div>
+   <div class="saying" aria-live="polite">准备好啦。</div>
+   <div class="actions"><button>摸摸头<small>轻轻顺毛</small></button><button>夸夸<small>送上一句好评</small></button><button>猜拳<small>K3 · 8 秒出拳</small></button><button hidden>取消<small>K4</small></button></div>
+  </div>
+ </div>
+</div>

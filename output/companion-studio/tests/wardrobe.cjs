@@ -7,6 +7,7 @@ const save=(f,s)=>fs.writeFileSync('../evidence/'+f,Buffer.from(s.split(',')[1],
 const assert=require('node:assert/strict');
 await p.evaluate(()=>applyRoster(['deepseek'],true));
 const menu=p.getByLabel('工位 1 装扮',{exact:true});
+if(await p.locator('#demoUI').count())await p.click('[data-do=settings]');
 await menu.selectOption('amber');
 assert.equal(await menu.locator('option:checked').textContent(),'“claude”？');
 assert.equal(await p.evaluate(()=>nameOf(slots[0])),'DeepSeek');
@@ -28,8 +29,8 @@ const result=await p.evaluate(()=>{
    channels[name]={count,blue,frames:spriteMetrics.get(img)?.frames.length||1};
  };
  for(const [tag,img] of packImages)if(tag.startsWith('dsh-'))report(img,tag);
- report(residentPortrait('deepseek'),'portrait');
- report(bayLowerLegs(residentPoseImage('deepseek','desk-rear'),'dsh'),'bay-typing');
+ report(residentPortrait(slots[0]),'portrait');
+ report(bayLowerLegs(residentPoseImage(slots[0],'desk-rear'),'dsh'),'bay-typing');
  const s=slots[0];
  for(let step=0;step<=8;step++)report(seatedMaster(s,step),'lap-'+step);
  for(let i=0;i<48;i++){
@@ -39,9 +40,12 @@ const result=await p.evaluate(()=>{
      g.restore();report(canvas,kind+i);
    }
  }
+ // Isolate the pose matrix from the menu's saved, station-specific choice.
+ loadSlotOutfits({});
  for(const key of Object.keys(bodyProfiles)){
    const [id,skin]=(key==='dsh'?'deepseek-dsh':key).split('-');
    loadOutfits(skin?{[id]:skin}:{});
+   if(outfitKey({id})!==key)throw Error('unexpected outfit '+key);
    const m=portraitMaster({id}),base=m.art.getContext('2d').getImageData(0,0,400,190).data;
    let mismatch=0;
    for(let n=0;n<=8;n++){
@@ -57,8 +61,11 @@ await p.evaluate(()=>localStorage.setItem(prefKey,JSON.stringify({ids:['dsh']}))
 await reload();
 assert.equal(await menu.inputValue(),'dsh');
 assert.equal(await p.evaluate(()=>slots[0].id),'deepseek');
+if(await p.locator('#demoUI').count())await p.click('[data-do=settings]');
 await menu.selectOption('');
-assert.equal(await p.evaluate(()=>outfitKey('deepseek')),'deepseek');
+assert.equal(await p.evaluate(()=>outfitKey(slots[0])),'deepseek');
+await reload();
+assert.equal(await p.evaluate(()=>outfitKey(slots[0])),'deepseek');
 assert(!result.list.includes('dsh')&&result.alias.every(k=>k==='deepseek')&&result.room==='bay');
 const rows=Object.entries(result.channels);
 result.blue=rows.reduce((n,[k,v])=>n+v.blue,0);

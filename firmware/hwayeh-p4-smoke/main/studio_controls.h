@@ -10,6 +10,6 @@ typedef struct {
 } studio_event_t;
 
 void controls_start(i2c_master_dev_handle_t lamp, bool (*touch)(unsigned *, unsigned *));
-void controls_frame(uint32_t sequence);
+void controls_frame(uint32_t sequence, bool playing);
 bool controls_next(studio_event_t *event);
 void controls_overlay(uint16_t *pixels);

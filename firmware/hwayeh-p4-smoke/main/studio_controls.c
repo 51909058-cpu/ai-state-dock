@@ -15,11 +15,11 @@
 static const char *TAG = "studio_input";
 static const gpio_num_t pins[] = {GPIO_NUM_2, GPIO_NUM_3, GPIO_NUM_4, GPIO_NUM_5, GPIO_NUM_30};
 static const char *const actions[] = {
-    [PREV]="prev", [NEXT]="next", [KNOCK]="knock", [PAT]="pat", [PRAISE]="praise", [FEED]="feed",
+    [PREV]="prev", [NEXT]="next", [KNOCK]="knock", [PAT]="pat", [PRAISE]="praise", [RPS]="rps",
 };
 static QueueHandle_t events;
 static atomic_uint shown;
-static atomic_bool sleeping;
+static atomic_bool sleeping, game;
 static atomic_uint hud;
 static i2c_master_dev_handle_t light;
 static bool (*read_touch)(unsigned *, unsigned *);
@@ -30,8 +30,9 @@ static int pending_volume = -1;
 
 static int64_t millis(void) { return esp_timer_get_time() / 1000; }
 
-void controls_frame(uint32_t sequence)
+void controls_frame(uint32_t sequence, bool playing)
 {
+    atomic_store(&game, playing);
     atomic_store(&shown, sequence);
 }
 
@@ -168,8 +169,14 @@ static void poll_inputs(void *unused)
             }
             next_touch = now + 25;
         }
-        if (digital) for (int i=0; i<5; i++)
-            handle(key_step(&keys[i], i, !gpio_get_level(pins[i]), now), now);
+        if (digital) for (int i=0; i<5; i++) {
+            bool was_down = keys[i].down;
+            input_t cmd = key_step(&keys[i], i, !gpio_get_level(pins[i]), now);
+            if (i == 3 && cancel_edge(&keys[i], was_down,
+                                     atomic_load(&game) && !atomic_load(&sleeping)))
+                send_action("cancel", 0, 0);
+            else handle(cmd, now);
+        }
         int x, y;
         if (analog && adc_oneshot_read(adc, ADC_CHANNEL_5, &x) == ESP_OK &&
             adc_oneshot_read(adc, ADC_CHANNEL_4, &y) == ESP_OK) {

@@ -95,16 +95,51 @@ function paintBayStool(slot,state,height,seat,t){
 
 // A three-quarter view is needed for these two short jackets. The standing
 // rear sheet would otherwise leave both boots on top of the cushion.
-const sideStoolPins={doubao:[119,173,57,116],minimax:[120,174,61,122]};
+const sideStoolPins={doubao:[119,155,57,98],minimax:[120,156,61,104]};
+// Re-register the forearm on the same keyboard after lowering the body.
+// Only the sleeve/hand turns up. The head, torso and boot keep their scale.
+function sideTypingArt(sheet,key){
+ const base=bayLowerLegs(sheet,key);
+ return styleCache(base,'forearm',()=>{
+   const m=spriteMetrics.get(base),cell=m.cell;
+   const c=styleMakeCanvas(base.width,base.height),d=c.getContext('2d');
+   d.drawImage(base,0,0);
+   for(const {start} of m.frames){
+     const edge=key==='doubao'?[[40,104],[89,104],[106,121],[102,135],[84,132],[75,130],[40,129]]:
+       [[40,111],[91,111],[110,124],[101,142],[86,138],[76,134],[40,134]];
+     const mask=new Path2D();
+     for(const [x,y] of edge)mask.lineTo(start+x,y);
+     mask.closePath();
+     d.save();d.clip(mask);d.clearRect(start,0,cell,c.height);d.restore();
+     d.save();d.translate(start,0);
+     // Rigid fingertip, progressively rotated sleeve to the elbow.
+     const [,,tip]=sideStoolPins[key];
+     for(let x=40;x<110;x++){
+       const rise=18*seatEase((108-x)/(108-tip));
+       const [a,b]=edge.slice(0,-1).map((p,i)=>[p,edge[i+1]]).filter(([p,q])=>
+         x>=Math.min(p[0],q[0])&&x<Math.max(p[0],q[0])).map(([p,q])=>
+         lerp(p[1],q[1],(x+.5-p[0])/(q[0]-p[0]))).sort((u,v)=>u-v);
+       if(b>a)d.drawImage(base,start+x,a,1,b-a,x,a-rise,1,b-a);
+     }
+     d.restore();
+   }
+   spriteMetrics.set(c,m);
+   return c;
+ });
+}
 function drawSideStool(slot,k,H,state,t){
   const key=outfitKey(slot),[hx,hy,tx,ty]=sideStoolPins[key];
   const sheet=residentPoseImage(slot,'desk-rear'),m=spriteMetrics.get(sheet);
   const playing=slot.position.activity==='pcgame';
   const tap=k.p>.99?deskKeystroke(t,0,state,playing,0):0;
   const frame=Math.round(tap*(m.frames.length-1));
-  const legs=bayLowerLegs(sheet,key),f=spriteMetrics.get(legs).frames[frame];
+  const legs=sideTypingArt(sheet,key),f=spriteMetrics.get(legs).frames[frame];
   const u=H/m.restHeight,w=u*outfitBreadth(key,'desk-rear');
-  const x=k.x+k.lean,top=k.hip+u*(f.top-hy),bottom=k.hip+u*(f.bottom-hy);
+  const x=k.x+k.lean,top=k.hip+u*(f.top-hy),rawBottom=k.hip+u*(f.bottom-hy);
+  // Match the last rear cel at the turn, including the shorter jacket.
+  const start=key==='doubao'?.055:.061,end=key==='doubao'?.085:.098;
+  const bend={hip:.65,knee:.90,drop:0,lift:H*lerp(start,end,seatEase((k.p-.655)/.28))};
+  const bottom=rawBottom-bend.lift;
   slot.anchorMemory=null;slot.bayStoolTrace={...k};
   slot.sideStoolTrace={x,hip:k.hip,bottom,handX:x+(tx-hx)*w,handY:k.hip+(ty-hy)*u,frame};
   slot.uniformHeadTrace={art:residentStandardTags.get(sheet),frame,nominal:H};
@@ -114,8 +149,8 @@ function drawSideStool(slot,k,H,state,t){
   if(state==='unknown'||state==='expired')g.globalAlpha=state==='expired'?.56:.7;
   ellipse(g,k.x,k.ground,H*.28,5,'#25182b38');
   if(k.p>.74)ellipse(g,k.x,k.seatY+3,H*.21,5,'#4920194c');
-  g.drawImage(legs,f.start+f.left,f.top,f.right-f.left,f.bottom-f.top,
-     x+(f.left-hx)*w,top,w*(f.right-f.left),bottom-top);
+  drawSeatProjection(legs,f.start+f.left,f.top,f.right-f.left,f.bottom-f.top,
+     x+(f.left-hx)*w,top,w*(f.right-f.left),rawBottom-top,bend);
   g.restore();
   return true;
 }

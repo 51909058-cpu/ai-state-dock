@@ -9,14 +9,6 @@ const livingPlus=(()=>{
    minimax:'咳，没自拍！在给主位测光线呢！'
  };
  const reunion={claude:'离开挺久，茶已经凉过一轮了。'};
- const pats={
-   gemini:['呼噜……再往耳根后蹭一点！'],glm:['……发型乱了，别乱揉。','就准五秒，计时开始！'],
-   grok:['本小姐的角是能随便摸的吗！','……仅此一次，不许到处讲。'],
-   deepseek:['嗯嗯再顺两下，顺完该开饭咯！'],dsh:['手感确认完毕。可以去干活了。'],
-   claude:['……礼貌提醒，我不是猫。'],gpt:['嗯？被当成大猫顺毛了呀。'],
-   qwen:['乱了发簪，回头要收润发费。'],kimi:['……还行。别把音准揉偏了。'],
-   doubao:['嘿嘿好舒服！音量条都抖啦。'],minimax:['别摸帽檐！帽子歪了不连戏！']
- };
  const finals={
    claude:'这版叫……‘真的最后一版’。',gpt:'标了‘终稿’，但愿明天别叫‘终稿2’。',
    minimax:'第五版剪完，文件名快写不下了！',glm:'已归档：最终_最终_确认版。',
@@ -55,9 +47,18 @@ const livingPlus=(()=>{
  function cancelHold(){
    clearTimeout(hold?.timer);hold=null;
  }
- function canPat(s){
-   return slots.includes(s)&&!blocked()&&idle(tapState(s))&&idle(s.eggState)&&!s.reaction&&ready('pat/'+key(s),performance.now());
+ function careIdle(s){
+   if(!livingEnabled||!s?.id||!slots.includes(s)||blocked()||baySeatMode||
+     (liveMode&&!idle(s.state)))return false;
+   const a=s.position;
+   return idle(tapState(s))&&idle(s.eggState)&&!s.reaction&&!a.quota&&!a.riseFromQuota&&
+     !gameCue(s)&&!(a.sit>.001&&a.sit<.999)&&s.after?.kind!=='recover';
  }
+ function available(s,kind,t=performance.now()){
+   return !cue?.round&&affection.kinds.includes(kind)&&careIdle(s)&&ready('pat/'+key(s),t)&&
+     (kind!=='rps'||(!s.position.path.length&&!s.position.social&&!sharedActivityCue(s)));
+ }
+ const canPat=s=>available(s,'pat');
  function stroke(){
    if(!hold||hold.used)return;
    const {s,at,skin}=hold,t=performance.now();
@@ -66,16 +67,33 @@ const livingPlus=(()=>{
    hold.used=true;
    pat(s,t);
  }
- function pat(s,t=performance.now()){
-   if(!livingEnabled||!canPat(s))return false;
-   const id=deskPersona(s),k='pat/'+key(s);
-   const n=t-(s.lastPat??-Infinity)<20000&&s.patId===id?s.patCount+1:1;
-   s.lastPat=t;s.patId=id;s.patCount=n;
-   const variant=id==='grok'?n%3===0:id==='glm'&&n>1;
-   cooldown.set(k,t+4000);
-   tapSession=null;reply=null;
-   now=t;show(s,'pat',pats[id][Number(variant)],2900,variant);return true;
+ function perform(s,kind,t=performance.now()){
+   if(!available(s,kind,t))return false;
+   const id=deskPersona(s),pat=kind==='pat';
+   const n=pat&&t-(s.lastPat??-Infinity)<20000&&s.patId===id?s.patCount+1:1;
+   s.lastPat=pat?t:undefined;s.patId=id;s.patCount=n;
+   const variant=pat&&(id==='grok'?n%3===0:id==='glm'&&n>1);
+   if(kind!=='rps')cooldown.set('pat/'+key(s),t+(pat?4000:3000));
+   selectedResident=rosterKey(s);tapSession=null;reply=null;s.scrollAt=null;
+   now=t;show(s,kind,affection.text(s,kind,n),kind==='pat'?2300:kind==='praise'?2500:8000,variant);
+   if(kind==='rps')rps.start(cue);
+   cue.third=n%3===0;cue.source=s.message?.source;
+   return true;
  }
+ function finishRound(t){
+   cooldown.set('pat/'+key(cue.s),t+600);
+   cue=null;
+ }
+ function playKey(move,t=performance.now()){
+   if(!cue?.round)return false;
+   if(move===3||!careIdle(cue.s)||t>=cue.end||cue.round.key!==selectedResident||
+      cue.round.generation!==rps.generation||cue.round.plan!==roomPlan()||cue.skin!==outfitKey(cue.s)||cue.state!==cue.s.eggState){
+     finishRound(t);return true;
+   }
+   rps.choose(cue,move,t);
+   return true;
+ }
+ const pat=(s,t)=>perform(s,'pat',t);
  function down(e){
    suppress=null;
    if(e.button!==0||(!e.isPrimary&&e.isTrusted)||hold)return;
@@ -100,6 +118,12 @@ const livingPlus=(()=>{
    cancelHold();
  }
  function mount(){
+   document.getElementById('care-actions').addEventListener('click',e=>{
+     const b=e.target.closest('[data-care],[data-move]');
+     if(b?.dataset.move!=null){playKey(+b.dataset.move);refreshPresence();return}
+     const s=slots.find(o=>o.id&&rosterKey(o)===selectedResident);
+     if(b&&perform(s,b.dataset.care))refreshPresence();
+   });
    document.addEventListener('visibilitychange',visibility);
    canvas.addEventListener('pointerdown',down);
    window.addEventListener('pointermove',move,true);
@@ -209,6 +233,7 @@ const livingPlus=(()=>{
    const elapsed=away;away=0;
    const stop=blocked(),old=previous;
    previous=people.map(s=>({key:rosterKey(s),source:s.message?.source??sourceBindings.get(rosterKey(s))}));
+   if(cue?.round&&(now>=cue.end||cue.round.key!==selectedResident||cue.round.generation!==rps.generation||cue.round.plan!==roomPlan()))finishRound(now);
    if(cue&&(!people.includes(cue.s)||cue.skin!==outfitKey(cue.s)||cue.state!==cue.s.eggState||
      now>=cue.end||cue.team&&(cue.team!==gathering||cue.team.phase!=='active')))cue=null;
    if(crane&&(!people.includes(crane.s)||now>=crane.end))crane=null;
@@ -221,7 +246,10 @@ const livingPlus=(()=>{
    }
    const interrupt=people.some(s=>s.reaction||responseFor(s,s.eggState,t)||s.after||
      tapSession?.slot===s&&tapSession.interact&&t-tapSession.at<2750);
-   if(interrupt||living.prop&&cue?.kind!=='pat')cue=null;
+   if(affection.is(cue)){
+     if(!careIdle(cue.s)||cue.source!==cue.s.message?.source||responseFor(cue.s,cue.s.eggState,t))cue=null;
+   }else if(interrupt||living.prop)cue=null;
+   if(cue?.round)rps.tick(cue,t);
    const free=!stop&&!interrupt&&!living.prop&&(!living.duet||now>=living.duet.end);
    let replacement=null;
    for(const [i,s] of people.entries()){
@@ -255,29 +283,20 @@ const livingPlus=(()=>{
    if(!cue&&grok&&!sharedActivityCue(grok))rearRow(grok);
    if(!cue)yawn(people,date);
  }
+ function cancelCare(s){
+   if(affection.is(cue)&&cue.s===s)cue=null;
+   if(hold?.s===s&&!hold.used)cancelHold();
+ }
  function still(s){
-   return cue?.s===s&&cue.kind==='pat'&&now-cue.at<480&&!s.position.social&&!s.directive&&
-     (deskPersona(s)==='claude'||deskPersona(s)==='dsh'||s.id==='grok'&&cue.variant);
+   return affection.is(cue)&&cue.s===s&&careIdle(s);
  }
  function actor(s,draw){
    if(!cue||cue.s!==s)return draw();
-   const u=(now-cue.at)/900,id=deskPersona(s);
-   if(u<0||u>=1)return draw();
-   const wave=Math.sin(u*Math.PI),twice=Math.sin(u*2*Math.PI)**2;
-   const h=standardCharacterHeight(s,s.position.y),x=s.drawnX??s.position.x,y=s.drawnBottom??s.position.y;
-   g.save();g.translate(x,y);
-   if(cue.kind==='return'&&id==='deepseek'&&apartment==='solo'){
-     g.translate(Math.sign((POINTS.water?.[0]??WIDTH)-x)*3*wave,-3*wave);
-   }else if(cue.kind==='pat'){
-     if(id==='gemini')g.rotate(.033*wave*Math.sin(4*Math.PI*u));
-     if(id==='grok'&&!cue.variant)g.translate((x<WIDTH/2?1:-1)*5*wave,0);
-     if(id==='deepseek')g.scale(1+.013*wave,1-.025*wave);
-     if(id==='gpt')g.translate(0,.022*h*twice);
-     if(id==='kimi')g.translate(0,3*wave);
-     if(id==='doubao')g.translate(0,-4*twice);
-     if(id==='minimax')g.rotate(.04*wave);
-   }
-   g.translate(-x,-y);
+   if(affection.is(cue))return careIdle(s)?affection.actor(cue,now,draw):draw();
+   const u=(now-cue.at)/900;
+   if(u<0||u>=1||cue.kind!=='return'||deskPersona(s)!=='deepseek'||apartment!=='solo')return draw();
+   const wave=Math.sin(u*Math.PI),x=s.drawnX??s.position.x;
+   g.save();g.translate(Math.sign((POINTS.water?.[0]??WIDTH)-x)*3*wave,-3*wave);
    try{return draw()}finally{g.restore()}
  }
  function paper(x,y,size){
@@ -290,44 +309,9 @@ const livingPlus=(()=>{
    tri('#fffdf5',-3,-3,6,-15,3,-1);tri('#ebbc7b',-3,-2,-10,-10,-7,-2);
    tri('#fff7db',-10,-10,-14,-7,-8,-8);g.restore();
  }
- function patArt(id,h,u,variant){
-   const w=Math.sin(u*Math.PI),gold='#ffe382';
-   g.globalAlpha*=Math.min(1,w*3);
-   switch(id){
-     case 'gemini':
-       g.shadowColor='#985211';g.shadowBlur=3;
-       for(let i=0;i<3;i++)glint((i-1)*21,-5-14*w+5*Math.sin(7*u+i),5+2*w,gold);
-       break;
-     case 'glm':
-       if(variant){
-         g.translate(h*.23,h*.77);g.rotate(.48*Math.sin(11*u));
-         for(const [c,r] of [['#544259',8],['#ffdcb6',5]]){
-           g.beginPath();g.moveTo(0,0);g.bezierCurveTo(26,2,9,-19,22,-24);g.strokeStyle=c;g.lineWidth=r;g.lineCap='round';g.stroke()
-         }
-       }break;
-     case 'grok':
-       if(variant){
-         const s=cue.s,face=seatFor(s.position)?.[0];
-         if(face==='front')for(const k of [-1,1])ellipse(g,k*h*.13,h*.37,7,3,'#ff708a99');
-         else if(face!=='back'&&s.position.direction!=='away')ellipse(g,Math.sign(s.position.facing)*h*.135,h*.41,7,3,'#ff708a99');
-       }else{
-         g.translate(-h*.28,h*.48);g.rotate(.38*Math.sin(u*21));
-         g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-9,-18,-24,-11);
-         g.lineTo(-18,-2);g.quadraticCurveTo(-11,-7,-10,4);g.lineTo(0,0);g.fillStyle='#553564';g.fill();
-       }break;
-     case 'deepseek':
-       for(let i=0;i<3;i++){g.strokeStyle='#bbf5ff';g.lineWidth=1.5;g.beginPath();g.arc(h*.3+6*Math.sin(6*u+i),h*.35-35*u-i*8,3+i,0,7);g.stroke()}
-       break;
-     case 'gpt':glint((cue.s.position.facing>0?-1:1)*h*.31,h*.74,7*w,gold);break;
-     case 'qwen':
-       for(let i=0;i<3;i++){g.strokeStyle='#fff8cb';g.beginPath();g.arc(-h*.22,12,13+i*5,3+u,4.6+u);g.stroke()}
-       break;
-     case 'doubao':
-       for(let i=-2;i<=2;i++)line(g,i*6,-4,i*6,-9-8*Math.abs(Math.sin(i+12*u)),gold,3);
-   }
- }
  function paint(){
    if(blocked())return;
+   if(cue?.round)rps.paint(cue,now);
    if(crane){
      const [x,y]=({solo:[322,244],duo:[381,212],quad:[546,210]})[apartment];
      paper(x*WIDTH/800,y*HEIGHT/480,1.15);
@@ -362,7 +346,7 @@ const livingPlus=(()=>{
      }
      if(cue?.s===s){
        const age=now-cue.at;
-       if(cue.kind==='pat'&&age>=0&&age<1450)patArt(deskPersona(s),h,age/1450,cue.variant);
+
        if(cue.kind==='yawn'){
          g.fillStyle='#f2e6ff';g.font='bold 17px serif';
          g.fillText('z',h*.27,-3-16*((age%1100)/1100));
@@ -380,12 +364,14 @@ const livingPlus=(()=>{
  function headroom(s){
    if(s.scrollAt!=null&&now-s.scrollAt<1800)return 26;
    if(cue?.s!==s)return 0;
+   if(cue.round)return 53;
    if(cue.kind==='yawn'||cue.kind==='shades')return 23;
-   return cue.kind==='pat'&&['gemini','qwen','doubao'].includes(s.id)?26:0;
+   return cue.kind==='pat'?29:0;
  }
  function lineFor(s){
    if(cue?.neighbor===s&&now-cue.at>=1200&&!blocked())return '……别传染我啊！';
-   return cue?.s===s&&!blocked()&&!s.after&&(!sharedActivityCue(s)||cue.kind==='pat')?cue.text:null;
+   if(affection.is(cue))return cue.s===s&&careIdle(s)?cue.text:null;
+   return cue?.s===s&&!blocked()&&!s.after&&!sharedActivityCue(s)?cue.text:null;
  }
- return {mount,frame,still,pat,headroom,actor,paint,windowArt,spoken,tap,line:lineFor,speaking:()=>!!cue,get current(){return cue},get season(){return {snow,confetti,streak}}};
+ return {mount,frame,still,pat,perform,available,playKey,cancelCare,headroom,actor,paint,windowArt,spoken,tap,line:lineFor,speaking:()=>!!cue,get current(){return cue},get season(){return {snow,confetti,streak}}};
 })();

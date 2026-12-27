@@ -10,6 +10,12 @@ const assert=require('node:assert/strict');
   p.on('websocket',w=>websockets.push(w.url()));
   await p.goto(pathToFileURL(process.argv[2]).href);
   await p.waitForFunction(()=>document.querySelector('#stage')?.dataset.ready==='true');
+  const settings=async(group='staff')=>{
+    await p.click('[data-do=settings]');
+    if(group!=='staff')await p.click('#work-config [data-do='+group+']');
+  };
+  const closeSettings=()=>p.click('#work-config [data-do=close]');
+  await settings();
   const homes=[];
   for(const key of ['grok','minimax','deepseek']){
     assert.equal(await p.locator('#guide-open,#guide-book,#resident-guide').count(),0);
@@ -18,6 +24,7 @@ const assert=require('node:assert/strict');
     homes.push(await p.textContent('#life-title'));
   }
   await p.selectOption('select[aria-label="工位 1 状态"]','coding');
+  await closeSettings();
   await p.waitForFunction(()=>slots[0].bayChairTrace?.step===1,null,{timeout:24000});
   const deep=await p.evaluate(()=>({
     ai:nameOf(slots[0]),rear:slots[0].bayChairTrace.art,view:roomPlan().anchors.seats.desk0.view,
@@ -39,12 +46,12 @@ const assert=require('node:assert/strict');
   await p.waitForFunction(()=>slots[0].reaction?.kind==='angry'&&slots[0].state==='coding'&&!picking,null,{timeout:3000});
   await p.waitForTimeout(750);
   await p.screenshot({path:'../evidence/portable-app.jpg',quality:90});
-  await p.selectOption('select[aria-label="工位 1 状态"]','idle');
+  await settings();await p.selectOption('select[aria-label="工位 1 状态"]','idle');await closeSettings();
   await p.waitForFunction(()=>!slots[0].reaction);
   await tapAt('actor');await tapAt('actor');
   await p.waitForFunction(()=>picking===slots[0],null,{timeout:3000});
   assert.equal(await p.isChecked('#furniture-glow'),false);
-  await p.check('#furniture-glow');
+  await settings('appearance');await p.check('#furniture-glow');await closeSettings();
   const [x,y]=await p.evaluate(()=>{
     const r=canvas.getBoundingClientRect();
     return [r.x+12,r.bottom-12];
@@ -55,12 +62,12 @@ const assert=require('node:assert/strict');
   await p.waitForFunction(()=>picking===slots[0],null,{timeout:2500});
   await tapAt('water');
   await p.waitForFunction(()=>slots[0].directive?.arrived&&riceVisit(slots[0]),null,{timeout:22000});
-  await p.click('#dialogue-open');
+  await settings('voices');
   await p.selectOption('#dialogue-actor','deepseek');
   await p.fill('#dialogue-text','下班一起吃饭吧！');await p.click('#dialogue-save');await p.click('#dialogue-close');
   await p.reload();await p.waitForFunction(()=>document.querySelector('#stage')?.dataset.ready==='true');
   assert.equal(await p.isChecked('#furniture-glow'),true);
-  assert.equal(await p.evaluate(()=>customLine({id:'deepseek'},'我在呢')),'下班一起吃饭吧！');
+  assert.equal(await p.evaluate(()=>customLine({id:'deepseek'},cueDefaults.hello)),'下班一起吃饭吧！');
   await p.goto(pathToFileURL(process.argv[3]).href);
   await p.locator('.guide-photo').first().click();
   await p.locator('#guide-large').evaluate(im=>im.decode());

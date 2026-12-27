@@ -858,9 +858,10 @@ async def serve_display_websocket(display, bus: StateBus, reader: asyncio.Stream
 def validate_preview(value: dict) -> dict:
     fields = ("layout", "sky", "ids", "states", "demo", "skins")
     required = set(fields)
-    if not isinstance(value, dict) or not required <= value.keys() <= required | {"tv", "pace", "outfits"}:
+    if not isinstance(value, dict) or not required <= value.keys() <= required | {"tv", "pace", "outfits", "slotOutfits"}:
         raise ValueError("invalid preview fields")
-    if value["layout"] not in ("courtyard", "bay", "reading", "attic", "gemini") or value["sky"] not in (
+    if value["layout"] not in ("courtyard", "bay", "reading", "attic", "gemini",
+                               "glm", "qwen", "grok", "doubao", "minimax", "kimi") or value["sky"] not in (
             "auto", "morning", "sunset", "night", "rain") or type(value["demo"]) is not bool:
         raise ValueError("invalid preview layout")
     art = ("gpt", "claude", "deepseek", "dsh", "gemini", "glm", "qwen", "kimi", "grok", "doubao", "minimax")
@@ -881,11 +882,19 @@ def validate_preview(value: dict) -> dict:
     if pace not in ("low", "medium", "high", "test"):
         raise ValueError("invalid preview activity pace")
     outfits = value.get("outfits", {})
-    choices = {"deepseek": "amber", "gemini": "starlight"}
-    if not isinstance(outfits, dict) or any(choices.get(actor) != outfit or actor not in choices
-                                           for actor, outfit in outfits.items()):
+    choices = {"deepseek": ("amber", "dsh"), "gemini": ("starlight",)}
+    if not isinstance(outfits, dict) or any(code not in choices.get(actor, ()) for actor, code in outfits.items()):
         raise ValueError("invalid preview outfit")
-    return {**{field: value[field] for field in fields}, "tv": tv, "pace": pace, "outfits": outfits}
+    result = {**{field: value[field] for field in fields}, "tv": tv, "pace": pace, "outfits": outfits}
+    if "slotOutfits" in value:
+        slots = value["slotOutfits"]
+        if not isinstance(slots, dict) or any(
+            key not in ids or code not in ("", *choices.get(skins.get("coopanion", "deepseek") if key == "@coopanion" else key, ()))
+            for key, code in slots.items()
+        ):
+            raise ValueError("invalid station outfit")
+        result["slotOutfits"] = slots
+    return result
 
 
 def validate_preview_action(action: dict) -> dict:
@@ -988,7 +997,7 @@ async def run(args: argparse.Namespace) -> None:
                             preview_action, action_until = action, time.monotonic() + 8
                     elif method != "GET":
                         raise HttpError(HTTPStatus.METHOD_NOT_ALLOWED, "method not allowed", allow="GET, POST")
-                    settings = {key: item for key, item in preview.items() if key not in ("pace", "outfits")} if legacy and preview else preview
+                    settings = {key: item for key, item in preview.items() if key not in ("pace", "outfits", "slotOutfits")} if legacy and preview else preview
                     response = {"preview": settings, "displaying": display.current() is not None}
                     if not legacy:
                         response["bay"] = bay_override

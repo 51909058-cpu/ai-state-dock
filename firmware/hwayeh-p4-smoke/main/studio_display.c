@@ -94,7 +94,7 @@ static void waiting_screen(display_t *display)
     }
     present(display);
     display->sequence = 0;
-    controls_frame(0);
+    controls_frame(0, false);
     display->shown_at = 0;
 }
 
@@ -103,6 +103,14 @@ static bool decode_frame(display_t *display, const uint8_t *header, size_t lengt
     if (length < 32 || length > JPEG_LIMIT || memcmp(header, MAGIC, sizeof(MAGIC)) != 0
         || read_be(header + 8) != length || !read_be(header + 4)
         || esp_rom_crc32_le(0, display->jpeg, length) != read_be(header + 12)) return false;
+    // Optional JPEG COM segment after SOI. Strip after CRC verification,
+    // keeping the original DMA alignment and the decoder input unchanged.
+    static const uint8_t game_tag[] = {0xff,0xfe,0,6,'R','P','S','1'};
+    bool playing = !memcmp(display->jpeg + 2, game_tag, sizeof(game_tag));
+    if (playing) {
+        length -= sizeof(game_tag);
+        memmove(display->jpeg + 2, display->jpeg + 2 + sizeof(game_tag), length - 2);
+    }
     jpeg_decode_picture_info_t info;
     if (jpeg_decoder_get_info(display->jpeg, length, &info) != ESP_OK
         || info.width != FRAME_WIDTH || info.height != FRAME_HEIGHT) return false;
@@ -119,7 +127,7 @@ static bool decode_frame(display_t *display, const uint8_t *header, size_t lengt
         || size != FRAME_BYTES || !present(display)) return false;
     if (!display->sequence) ESP_LOGI(TAG, "STUDIO_FRAME_OK: 800x480");
     display->sequence = read_be(header + 4);
-    controls_frame(display->sequence);
+    controls_frame(display->sequence, playing);
     display->shown_at = esp_timer_get_time();
     return true;
 }

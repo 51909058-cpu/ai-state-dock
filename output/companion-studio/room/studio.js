@@ -39,7 +39,7 @@ const socketsAvailable=directFeed||location.protocol==='http:' || location.proto
 // The standalone bundle uses the same current layouts as the tray preview,
 // even after leaving the optional bay station. Only HTTP has a sync endpoint.
 const offlineStudio=location.protocol==='file:'&&!directFeed;
-const previewOnly=offlineStudio||location.pathname==='/studio/preview';
+let previewOnly=offlineStudio||location.pathname==='/studio/preview';
 const displayWorker=socketsAvailable&&previewOnly&&new URLSearchParams(location.search).get('display')==='1';
 const activityPaces={low:1.85,medium:1.35,high:1,test:.18};
 const paceControl=document.querySelector('#pace-choice');
@@ -225,7 +225,14 @@ function paintActorBody(slot,i,state,t,dt) {
   const endHeight=contact?spriteHeightAt(contact,last,height):height;
   const bodyHeight=contact?spriteHeightAt(contact,contactCel,height):height;
   const hipToFeet=endHeight*(1-seatVerticalAnchor(seat));
-  const feet=seat?lerp(y,sy(seat[2])+hipToFeet,moveIn):y;
+  // Settle both the drawing and hit box onto the loaded cushion.
+  const softSeat=site?.role==='sofa'&&seat[0]!=='back'&&upholstery[apartment==='solo'?slot.id:apartment];
+  const sink=softSeat?height*softSeat[2]*.32*seatEase((progress-.58)/.38):0;
+  // Small preparatory bend, then release the weight at cushion contact.
+  // A progress-only curve retraces cleanly when a seat is vacated mid-move.
+  const approach=seat?.[0]==='front'?seatEase((progress-.19)/.19)*(1-seatEase((progress-.38)/.23)):0;
+  const settle=seat?.[0]==='front'?seatEase((progress-.73)/.16)*(1-seatEase((progress-.89)/.11)):0;
+  const feet=seat?lerp(y,sy(seat[2])+hipToFeet,moveIn)+sink+height*(.012*approach+.008*settle):y;
   const genericSeat=seat&&!contact;
   const deskContact=genericSeat&&actor.node===soloDeskContact.node&&soloDeskProfile(slot);
   if(deskContact){
@@ -235,12 +242,17 @@ function paintActorBody(slot,i,state,t,dt) {
   }
   if(seat)actor.reactingOnFloor=false;
   if(!genericSeat||progress<.995){slot.handsPerformance=null;slot.seatProp=null;}
+  const bend=genericSeat?seatedProjection(slot,seat[0],site?.role==='desk',height,seatedCel(site)):null;
+  residentStandardContext.seatBend=bend;
+  residentStandardContext.cushion=site?.role==='sofa'&&seat?.[0]!=='back';
+  if(residentStandardContext.cushion&&seat[0]==='front')residentStandardContext.facing='front';
   slot.drawnHeight=bodyHeight;
   slot.drawnX=x;
   slot.drawnTop=feet-bodyHeight;
   slot.drawnBottom=feet;
+  projectSeatBounds(slot,bend);
   const key=rosterKey(slot);
-  hitAreas.push({key,x:x-height*.45,y:slot.drawnTop,width:height*.9,height:height+13});
+  hitAreas.push({key,x:x-height*.45,y:slot.drawnTop,width:height*.9,height:(bend?slot.drawnHeight:height)+13});
   const poseState=wave?'waiting':state;
   const replying=['chat','discuss','story'].includes(actor.activity)&&sharedActivityCue(slot);
   updateUpperBody(slot,poseState,wave,t,dt,i,replying);
@@ -258,14 +270,24 @@ function paintActorBody(slot,i,state,t,dt) {
   }
   if(site){
     const cx=sx(site.support[0]),cy=sy(site.support[1])+1;
+    // Locked quota poses reuse the baked shade for pixel-stable holds.
     if(quotaSeated(actor))paintQuotaShade(cx,cy,height*.36);
-    else contactShade(cx,cy,height*.36,5,seatEase((progress-.70)/.27)*.8);
+    else if(residentStandardContext.cushion){
+      const weight=seatEase((progress-.48)/.48);
+      contactShade(cx,cy+sink+height*.024,height*.46,height*.098,weight*.69);
+      contactShade(cx,cy+sink+height*.051,height*.32,height*.045,weight*.68);
+    }else contactShade(cx,cy,height*.36,5,seatEase((progress-.70)/.27)*.8);
   }
   if(selectedResident===key&&!seat)ellipse(g,x,slot.drawnBottom+1,height*.34,6,'#ffe4b43d');
   g.save();
   g.translate(x,feet);
-  if(state==='unknown'||state==='expired')g.globalAlpha=state==='expired'?.56:.70;
+  if((state==='unknown'||state==='expired')&&!localClients.only(slot))g.globalAlpha=state==='expired'?.56:.70;
   const holdingCards=actor.activity==='board'&&!actor.path.length&&boardRound(activityClock,t);
+  if(seat?.[0]==='front'&&progress>0&&progress<1){
+    // Balance over the planted feet before the weight passes to the seat.
+    const shift=seatEase((progress-.085)/.19)*(1-seatEase((progress-.275)/.28));
+    g.rotate((actor.facing<0?-1:1)*(.028*shift-.009*settle));
+  }
   if(seat&&progress<.21){
     const view=actor.approachView||walkView(actor);
     drawResidentWalk(slot,height,null,false,.25,{view,gait:false});
@@ -292,7 +314,8 @@ function paintActorBody(slot,i,state,t,dt) {
        ({gpt:.039,gemini:.058,'gemini-starlight':.051,dsh:.061,glm:.086}[key]??.022);
       const v=Math.max(0,Math.min(1,(progress-.235)/.54));
       const q=lerp(v,seatEase(v),.28);
-      const sole=edge+hipToFeet-residentStandardContext.drape+
+      const shoeGap=key==='claude'?.052*height*(1-q):0;
+      const sole=edge+hipToFeet-residentStandardContext.drape-shoeGap+
         height*lerp(lift+.018,-trim,q);
       rearFootwork(slot,height,progress,0,sole);
     }
@@ -314,8 +337,10 @@ function paintActorBody(slot,i,state,t,dt) {
     drawResidentWalk(slot,height,seat,false,.48);
   }else{
     actor.reactingOnFloor=Boolean(wave);
-    if(!drawResidentDetail(slot,state,height,t))drawResidentWalk(slot,height,null,false);
-    paintPersonalFloor(slot,state,height,t);
+    if(!affection.floor(slot,height)){
+      if(!drawResidentDetail(slot,state,height,t))drawResidentWalk(slot,height,null,false);
+      paintPersonalFloor(slot,state,height,t);
+    }
   }
   g.restore();
 }
@@ -437,6 +462,9 @@ function renderAt(now) {
     }
     // Reuse the original work/discussion motion, but keep the event name and
     // all visible text honest for a task that did not explicitly say "code".
+    // Free movement is visual only. A process is not proof of an idle
+    // model. Keep the authoritative state unknown and never unlock a task.
+    if(state==='unknown'&&localClients.only(slot)&&!slot.message)return 'idle';
     return state==='busy'?'coding':state==='done'&&now-slot.visualSince>=DONE_DISPLAY_MS?'idle':state;
   });
   updateDirections(states,now);
@@ -448,7 +476,7 @@ function renderAt(now) {
     slots.forEach((slot,i)=>{
       if(slot.id) {
         const greeting=states[i]==='idle'&&canGreet(slot)&&responseFor(slot,'idle',now);
-        if(slot.directive?.mode!=='pick'&&!living.paused(slot))updatePosition(slot,i,motionStates[i],slots,activityClock,(greeting&&!slot.directive||livingEnabled&&livingPlus.still(slot))?0:dt);
+        if(slot.directive?.mode!=='pick'&&!living.paused(slot)&&!livingPlus.still(slot))updatePosition(slot,i,motionStates[i],slots,activityClock,(greeting&&!slot.directive)?0:dt);
       }
     });
     const shared=currentSharedLayout();
@@ -495,7 +523,7 @@ function renderAt(now) {
     const seated=state==='rest'&&!actor.path.length&&currentSharedLayout();
     const atCardTable=shared?.cardBackSeats&&actor.activity==='board'&&!actor.path.length&&gathering?.phase==='active';
     if(slot.directive?.mode==='pick')continue;
-    const label=riceVisit(slot)?(actor.path.length?'去盛饭':'吃白饭'):actor.quota?'额度用完':(baySeatMode||['waiting','error','busy','expired','unknown'].includes(state))?modes[state][0]:seated||atCardTable?'':hobbyLabel(slot,motionState)||activityText(actor,motionState);
+    const label=localClients.only(slot)?'运行中':riceVisit(slot)?(actor.path.length?'去盛饭':'吃白饭'):actor.quota?'额度用完':(baySeatMode||['waiting','error','busy','expired','unknown'].includes(state))?modes[state][0]:seated||atCardTable?'':hobbyLabel(slot,motionState)||activityText(actor,motionState);
     const fitted=actor.sit>.6&&currentSoloLayout()?.docks?.[actor.node];
     const chairSeat=fitted==='bay-chair';
     const profileChair=fitted==='pearl-chair';
@@ -514,6 +542,7 @@ function renderAt(now) {
   paintTapGuide(now);
   hitAreas=cameraHits(hitAreas);
   updateLife(now,states);
+  manJing.refresh(now);
   captureDisplay(now,states);
 }
 
@@ -571,14 +600,13 @@ function liveSources(){
   const rank=s=>customResidents.has(rosterKey(s))?0:sourceBindings.has(rosterKey(s))?1:2;
   for(const slot of slots.filter(s=>s.id).sort((a,b)=>rank(a)-rank(b))){
     const key=rosterKey(slot);
-    const source=customSource(key)??sourceBindings.get(key)??autoSource(slot);
+    const source=localClients.resolve(customSource(key)??sourceBindings.get(key)??autoSource(slot));
     if(!source||allocated.has(source))continue;
     result.set(slot,source);allocated.add(source);
   }
   return result;
 }
 function renderBindings(){
-  if(previewOnly)return;
   const bindings=liveSources();
   const used=new Set(bindings.values());
   for(const [i,slot] of slots.entries()){
@@ -587,7 +615,7 @@ function renderBindings(){
     select.parentElement.hidden=!liveMode||!slot.id||customResidents.has(rosterKey(slot));
     if(select.parentElement.hidden)continue;
     const bound=bindings.get(slot)||'',fallback=defaultSource(slot);
-    const options=[...new Set([' ','',fallback,bound,...messages.keys()])];
+    const options=[...new Set([' ','',fallback,bound,...messages.keys(),...[...localClients.ids].map(localClients.resolve)])];
     const signature=JSON.stringify([options,bound,[...used]]);
     if(select.dataset.signature!==signature){
       select.dataset.signature=signature;
@@ -607,7 +635,8 @@ function syncLive() {
     // DSH is a source, not merely a global costume choice. Its DeepSeek
     // station gets the black-haired DSH artwork by default; a Coopanion
     // station that selected the ordinary DeepSeek avatar stays blue.
-    const autoOutfit=bindings.get(slot)==='dsh'&&slot.id==='deepseek'?'dsh':'';
+    slot.nativeId=localClients.active(bindings.get(slot));
+    const autoOutfit=localClients.product(bindings.get(slot))==='dsh'&&slot.id==='deepseek'?'dsh':'';
     if(slot.autoOutfit!==autoOutfit){
       slot.autoOutfit=autoOutfit;
       Object.assign(slot,{anchorMemory:null,upperBody:null,performance:null,dragonAction:null,bayStoolTrace:null});
@@ -622,7 +651,7 @@ function syncLive() {
 let replayServer=false;
 function connect() {
   if(!liveMode) return;
-  const ws=new WebSocket(directFeed?'ws://127.0.0.1:8765/ui/ws':(location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ui/ws');
+  const ws=new WebSocket(location.protocol==='file:'?'ws://127.0.0.1:8765/ui/ws':(location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ui/ws');
   socket=ws;
   ws.addEventListener('open',()=>{
     if(socket!==ws) return;
@@ -663,7 +692,24 @@ function connect() {
     retry=setTimeout(connect,2000);
   });
 }
+// A standalone file can attach to loopback in place. Keep the device worker
+// and the server's synchronized rehearsal page on their original transports.
 function setLive(enabled) {
+  if(enabled===liveMode)return;
+  if(offlineStudio&&!baySeatMode){
+    if(lifePreview)stopLife();
+    if(realtimeTrial)setRealtimeTrial(false);
+    if(previewTrial||pendingTrial){pendingTrial=null;finishPreviewTrial(activityClock,true)}
+    previewOnly=!enabled;
+    if(enabled){
+      quotaDemo=false;restoreQuota();
+      if(paceControl.value==='test')paceControl.value='high';
+    }
+    paceControl.querySelector('[value="test"]').hidden=enabled;
+    tvMode.querySelector('[value="game"]').hidden=enabled;
+    if(enabled&&tvMode.value==='game')tvMode.value='auto';
+    syncQuotaResidents();
+  }
   liveMode=enabled;
   liveButton.setAttribute('aria-pressed',String(enabled));
   clearTimeout(retry);
@@ -672,6 +718,7 @@ function setLive(enabled) {
     syncLive();
     connect();
   } else {
+    localClients.reset();
     const previous=socket;
     socket=null; connected=false; messages.clear();
     if(previous) previous.close();
@@ -729,7 +776,7 @@ function mountControls() {
     character.add(new Option('空工位',''));
     for(const [id,[name]] of Object.entries(CAST)) character.add(new Option(name,id));
     for(const [key,[label]] of Object.entries(modes)){
-      if((key!=='rest'||previewOnly)&&(key!=='busy'||!previewOnly))state.add(new Option(label,key));
+      if(offlineStudio||(key!=='rest'||previewOnly)&&(key!=='busy'||!previewOnly))state.add(new Option(label,key));
     }
     character.addEventListener('change',()=>{
       const ids=slots.map(rosterKey);
@@ -765,9 +812,9 @@ function mountControls() {
       refreshPresence();
     });
     section.append(code,character,state,skinLabel,outfitLabel);
-    if(!previewOnly){
+    if(!previewOnly||offlineStudio){
       const label=document.createElement('label'),binding=document.createElement('select');
-      label.className='resident-skin';binding.className='source-binding';
+      label.hidden=true;label.className='resident-skin';binding.className='source-binding';
       binding.setAttribute('aria-label','工位 '+(i+1)+' 实时来源');
       label.append('来源',binding);section.append(label);
       binding.addEventListener('change',()=>{
@@ -797,6 +844,7 @@ async function init() {
     return image;
   };
   await Promise.all([
+    loadImage(FRONT_KNEES).then(image=>{kneeSheet=image}),
     ...[RELAXED_ROW_0,RELAXED_ROW_1].map(async (src,i)=>{relaxedSheets[i]=await loadImage(src)}),
     ...Object.entries(APARTMENT_ART).map(async ([key,src])=>packImages.set(key,
       standardArtTag(await loadImage(src,/(?:-walk|-rear|-turn|-rice|-pet|-portrait|-cards|-bench|-desk-straight|-desk-rear|-desk-left|-dock-(?:desk|sofa)|-seated(?:-back|-front|-oblique)?)$/.test(key)?0:null,
@@ -833,7 +881,7 @@ async function init() {
   if(baySeatMode){
     await openBaySeat(loadImage);
   }else if(Array.isArray(saved.ids)){
-    for(const id of saved.ids)if(typeof id==='string'&&id.startsWith('@'))registerSource(id.slice(1));
+    for(const id of saved.ids)if(typeof id==='string'&&id.startsWith('@'))registerSource(id.slice(1),true);
     applyRoster(saved.ids,true);
   }else if(previewOnly) {
     skyControl.value='morning';
@@ -852,6 +900,7 @@ async function init() {
   if(previewOnly&&baySeatMode&&!offlineStudio)mountBaySync();
   mountQuota();
   mountDialogue();
+  await manJing.mount();
   canvas.dataset.ready='true';
   let nextSourceFrame=-Infinity;
   const refresh=now=>{

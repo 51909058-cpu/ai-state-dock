@@ -61,7 +61,7 @@ function updateLife(now,states){
  const active=liveMode&&!realtimeTrial;
  const badge=document.getElementById('life-mode');
  badge.dataset.status=active?(connected?'live':'lost'):'local';
- set('life-mode',realtimeTrial?'本页试演':active?(connected?(replayServer?'模拟回放':'实时状态'):'等待本机状态台'):previewTrial?'动作试演':demoStart!==null?'状态演示':'自由生活');
+ set('life-mode',realtimeTrial?'本页试演':active?(connected?(replayServer?'模拟回放':'实时状态'):localClients.ready?'本机进程检测':'等待本机状态台'):previewTrial?'动作试演':demoStart!==null?'状态演示':'自由生活');
  for(const b of lifeBar.querySelectorAll('[data-life]')){
    const kind=b.dataset.life;
    if(kind==='stop'){
@@ -76,6 +76,6 @@ function updateLife(now,states){
  if(!resident){set('life-detail','选择一位住客开始生活');return;}
  const a=resident.position,i=slots.indexOf(resident);
  const state=states[i];
- const act=resident.directive?.mode==='pick'?(testHints()?'等你安排 · 点空地取消':'等你安排'):riceVisit(resident)?(a.path.length?'去盛饭':'吃白饭'):a.quota?quotaStatus(resident):state==='idle'?(hobbyLabel(resident,state)||activityText(a,state)||'休息片刻'):modes[state]?.[0];
+ const act=localClients.only(resident)?localClients.label(resident):resident.directive?.mode==='pick'?(testHints()?'等你安排 · 点空地取消':'等你安排'):riceVisit(resident)?(a.path.length?'去盛饭':'吃白饭'):a.quota?quotaStatus(resident):state==='idle'?(hobbyLabel(resident,state)||activityText(a,state)||'休息片刻'):modes[state]?.[0];
  set('life-detail',nameOf(resident)+' · '+act);
 }

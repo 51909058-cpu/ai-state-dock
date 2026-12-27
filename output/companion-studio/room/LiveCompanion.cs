@@ -16,7 +16,8 @@ sealed class LiveCompanion : Form
 {
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
     readonly Uri page;
-    readonly bool check;
+    readonly bool check, discoveryCheck;
+    bool scanning;
     readonly WebView2 view = new WebView2();
     readonly Timer clock = new Timer { Interval = 5000 };
     readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = 131072, RecursionLimit = 16 };
@@ -26,9 +27,9 @@ sealed class LiveCompanion : Form
     bool busy, done, ready;
     int navId;
     CoreWebView2 core;
-    LiveCompanion(bool testing)
+    LiveCompanion(bool testing, bool discovery)
     {
-        check = testing;
+        check = testing; discoveryCheck = discovery;
         string file = Path.Combine(Root, "AI-2.5D-工作间.html");
         if (!File.Exists(file)) file = Path.Combine(Root, "room", "AI-2.5D-工作间.html");
         if (!File.Exists(file)) throw new FileNotFoundException("请把工作间 HTML 和程序放在同一目录，或完整解压便携版。");
@@ -48,7 +49,7 @@ sealed class LiveCompanion : Form
             try { await Boot(); }
             catch (Exception e) { Fail("启动 WebView2", e); }
         };
-        clock.Tick += async delegate { await ReadQuota(); };
+        clock.Tick += async delegate { await Task.WhenAll(ScanClients(), ReadQuota()); };
         FormClosing += delegate { done = true; clock.Stop(); http.Dispose(); };
     }
     bool Allowed(string raw, bool live)
@@ -80,6 +81,11 @@ sealed class LiveCompanion : Form
         core.Settings.IsWebMessageEnabled = true;
         core.Settings.AreDevToolsEnabled = false;
         core.Settings.AreDefaultContextMenusEnabled = false;
+        if (discoveryCheck) {
+            // Isolate the native integration smoke test from all real input.
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(
+                "window.WebSocket=class extends EventTarget {close(){}};window.fetch=()=>Promise.reject(Error('offline'));");
+        }
         core.NavigationStarting += (sender, e) => {
             e.Cancel = !Allowed(e.Uri, false);
             Step("navigation " + e.Cancel);
@@ -105,8 +111,15 @@ sealed class LiveCompanion : Form
                     throw new TimeoutException("工作间未能载入。");
                 if (done || id != navId) return;
                 Step("ready");ready = true;
-                if (check) await CheckLive();
-                else { clock.Start(); await ReadQuota(); }
+                if (discoveryCheck) {
+                    await ScanClients();
+                    bool received = await WaitFor("localClients.ready", 40);
+                    await core.ExecuteScriptAsync("document.querySelector('[data-do=tab-status]').click()");
+                    bool listed = await WaitFor("localClients.ready && [...localClients.ids].every(k=>Array.from(document.querySelectorAll('.sourcePick')).some(b=>b.dataset.pick===k))", 30);
+                    string count = await core.ExecuteScriptAsync("localClients.ids.size");
+                    WriteCheck(new { ready, received, listed, count }, received && listed);
+                } else if (check) await CheckLive();
+                else { clock.Start(); await Task.WhenAll(ScanClients(), ReadQuota()); }
             } catch (Exception ex) { if (!done && id == navId) Fail("加载工作间", ex); }
         };
         if (check) {
@@ -175,6 +188,24 @@ sealed class LiveCompanion : Form
         }
         return json.Serialize(new { type = "codex-limits", codex = new { observed_at = stamp, windows } });
     }
+    // Presence is independent of /usage and of the status WebSocket. Never
+    // post process names, PIDs, command lines or paths to the WebView.
+    async Task ScanClients()
+    {
+        if (!ready || scanning || done || !Allowed(core.Source, true)) return;
+        scanning = true;
+        int id = navId;
+        try {
+            if (await core.ExecuteScriptAsync("typeof liveMode !== 'undefined' && liveMode") != "true") return;
+            if (done || !ready || navId != id) return;
+            string[] sources = await Task.Run(() => RunningClients.Snapshot());
+            if (done || !ready || navId != id || !Allowed(core.Source, true)) return;
+            core.PostWebMessageAsJson(json.Serialize(new {type = "running-clients", sources}));
+        } catch (Exception) {
+            // A transient enumeration or navigation failure is retried on the
+            // next tick. The page expires stale native observations on its own.
+        } finally { scanning = false; }
+    }
     async Task<bool> ReadQuota()
     {
         if (!ready || busy || done || !Allowed(core.Source, true)) return false;
@@ -235,12 +266,13 @@ sealed class LiveCompanion : Form
     [STAThread]
     static void Main(string[] args)
     {
-        bool check = Array.IndexOf(args, "--check") >= 0;
+        bool discovery = Array.IndexOf(args, "--check-discovery") >= 0;
+        bool check = discovery || Array.IndexOf(args, "--check") >= 0;
         try {
             SetProcessDPIAware();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            using (var app = new LiveCompanion(check)) Application.Run(app);
+            using (var app = new LiveCompanion(check, discovery)) Application.Run(app);
         } catch (Exception ex) {
             Environment.ExitCode = 1;
             if (!check) MessageBox.Show(ex.Message, "栖光工作室");

@@ -86,6 +86,7 @@ function cancelDirection(){
   tapSession=null;reply=null;
 }
 function resetDirections(){
+  rps.reset();
   cancelDirection();
   for(const s of slots){endDirection(s);s.reaction=null;}
 }

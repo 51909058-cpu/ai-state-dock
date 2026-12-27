@@ -2,9 +2,18 @@
 
 一个会陪你工作的 2.5D 桌宠工作间。住客会在工位写代码，忙完了给自己倒杯茶，也可能端起一碗白饭。可以让他们独住，或在双人间、四人间一起看电视、玩游戏、打牌。
 
-> 2026-12-25 更新与交接：[docs/release-2026-12-25.md](docs/release-2026-12-25.md)
+> 2026-12-27 · 漫境工作台、Windows 本机 AI 检测、最多四人入住、全员坐姿调整和猜拳互动。
 
-![在独立试映室里摸摸 Gemini 的头](docs/playroom.jpg)
+**[中文使用说明](使用说明.md)** · [本机 AI 入住](#本机-ai-入住) · [数据与隐私](PRIVACY.md) · [参与开发](CONTRIBUTING.md)
+
+![漫境工作台中的 DeepSeek 单人间](docs/studio.jpg)
+
+| 我想做什么 | 从这里开始 |
+| --- | --- |
+| 直接运行 Windows 便携版 | 完整解压后双击 `栖光实时陪伴.exe` |
+| 从 GitHub 源码体验 | 安装 Python，双击 `打开工作室.cmd` |
+| 自动检测本机 AI | 运行 Windows EXE，在状态栏选 1～4 位住客 |
+| 用模拟数据看彩蛋 | 双击 `打开彩蛋试映室.cmd`，不会读取真实账号 |
 
 ## 先试一下
 
@@ -34,9 +43,25 @@ python -B build.py --studio
 - **指派**　点一次查看近况，再点一下选择家具。点空地或按 Esc 取消。正在打牌的住客会先抗议一次。
 - **工作**　真实任务优先。工作气泡来自本地剧本，不读取模型隐藏思考。右上角可以编辑情境台词。
 - **试映室**　按「互动」「日常」「同住」「时令」挑选，按「重播」重复体验。试试点一下 DeepSeek 嘴边的米粒，在家具场景里点击金圈，或在「双人小剧场」里切换 18 组剧本。遇到有 DeepSeek 的 6 组剧本，还能现场换上 DSH 装扮。试映室会跳过部分等待时间，用预设场景复现彩蛋，不接入实际账号或实体屏。
-- **形象与装扮**　「入住 AI」里的装扮按工位保存，不按角色共享。DSH 来源默认使用黑发 DSH 装扮；Coopanion 自选 DeepSeek 形象时保持普通蓝发。给一个工位换装或改回普通装扮，不会改到同角色的另一个工位；设置保存在浏览器的 `ai-dock.apartment.v1` 中。
+- **形象与装扮**　右上角「设置 → 住客与工位」里的装扮按工位保存，不按角色共享。DSH 来源默认使用黑发 DSH 装扮；Coopanion 自选 DeepSeek 形象时保持普通蓝发。给一个工位换装或改回普通装扮，不会改到同角色的另一个工位；浏览器和 Windows 陪伴程序分别在本地保存偏好。
+
+<details>
+<summary>查看试映室与双人小剧场</summary>
+
+![在独立试映室里摸摸 Gemini 的头](docs/playroom.jpg)
 
 ![Kimi 和 GLM 的双人小剧场](docs/duet.jpg)
+
+</details>
+
+## 本机 AI 入住
+
+在 Windows 版中运行 `output/companion-studio/栖光实时陪伴.exe`，打开顶部「状态栏 → 入住设置」。勾选 1 至 4 个来源，点「确认入住」，再切回「工作室」。切换和连接都留在当前界面。
+
+- EXE 每隔约 5 秒检查当前 Windows 会话，即使状态服务没有启动，也能发现有独立进程的受支持客户端。同一产品的多个进程只占一个选项。
+- 「运行中 · 未接入」只表示检测到了应用。收到有效状态后，住客会在原工位跟随真实任务。状态过期和断线不会被当作完成。
+- 扩展识别时，可在 EXE 同级添加 UTF-8 的 `本机AI扩展.txt`，每行写一条映射，如 `my-ai=My AI Desktop.exe`。重启后生效。只填写产品来源名和进程文件名。
+- 浏览器打开 HTML 时只能接收状态服务的上报。浏览器标签页、IDE 内嵌助手和远程会话通常需要单独接入状态服务。
 
 ## 可选的本地连接
 
@@ -44,14 +69,14 @@ python -B build.py --studio
 
 - **状态服务**　安装 `python -m pip install -r requirements.txt` 后运行 `python server.py --host 127.0.0.1 --port 8765`。浏览器打开 `http://127.0.0.1:8765/` 查看状态台，`/studio` 进入工作室。只使用本机时保持回环地址。启用前请查阅 [数据说明](PRIVACY.md)。
 - **状态来源**　内置 Codex、DeepSeek Harness、Coopanion、Antigravity。适配器见 `state_sources/`、`integrations/`、`mcp_bridge.py`。Antigravity 来源只读它的本地会话库，按 `IDLE/BUSY/RUNNING` 显示空闲或运行中，运行期间约每 2 秒检查一次；状态台的形象别名把 Antigravity 对应到 Gemini。适配器只在服务启动时扫描，改完或新增适配器要重启服务；`/local-ai` 的“本机发现”列表每 30 秒自动刷新。DSH 插件需要已有的 DeepSeek Harness 配置，安装脚本会修改所选配置，请先阅读脚本。
-- **Windows 启动器**　需要 x64 Windows、.NET Framework 编译器和 WebView2。运行 `desktop/build.ps1` 会按需下载 WebView2 SDK，再运行 `python output/companion-studio/room/build_live.py` 编译实时陪伴。仓库不附带运行库或已编译程序。
+- **Windows 启动器**　需要 x64 Windows、.NET Framework 编译器和 WebView2。运行 `desktop/build.ps1` 会按需下载 WebView2 SDK，再运行 `python output/companion-studio/room/build_live.py` 编译实时陪伴。仓库不附带运行库或已编译程序。备好 SDK 后也可直接运行 `python -B pack_windows.py`，构建便携 ZIP 和 SHA-256 校验文件。
 - **扩展屏**　`firmware/hwayeh-p4-smoke/` 包含 ESP-IDF 5.5.3 工程和可选串口桥。按板卡版本选择配置，使用本地环境变量 `IDF_PATH`、`IDF_TOOLS_PATH` 指定工具路径。网络、配对和服务地址留给使用者在本地配置。无需为软件体验执行烧录、开机自启或防火墙脚本。
 
 ## P4 实体屏互动
 
 运行 `python -B build.py --panel`，打开生成的 `output/companion-studio/P4-互动预演.html`，即可用鼠标和键盘预演，不需要实体屏或串口。
 
-使用工作室固件时，触屏选人后可直接点家具。左右推摇杆按画面里的位置切换住客，按下敲门。四键依次为摸头、夸奖、投喂、静音，长按第四键两秒打烊。音量和提示音经 UART1 交给 ASRPRO。Wi-Fi 投送时画面和输入走同一条 WebSocket；投送状态下按 20 fps 绘制与上传，输入事件会立即触发补帧。请先按 [接线与天问配置表](firmware/hwayeh-p4-smoke/STUDIO-CONTROLS.md) 配置两端固件；改完电脑地址或固件后，刷新 `/studio` 页面并重新点「投送到实体屏」。
+使用工作室固件时，触屏选人后可直接点家具。左右推摇杆按画面里的位置切换住客，按下敲门。四键依次为摸头、夸奖、猜拳、静音。空闲时按 K3 发起猜拳，8 秒内用 K1 石头、K2 剪刀、K3 布出拳，K4 取消。局外长按第四键两秒打烊。音量和提示音经 UART1 交给 ASRPRO。Wi-Fi 投送时画面和输入走同一条 WebSocket；投送状态下按 20 fps 绘制与上传，输入事件会立即触发补帧。请先按 [接线与天问配置表](firmware/hwayeh-p4-smoke/STUDIO-CONTROLS.md) 配置两端固件；改完电脑地址或固件后，刷新 `/studio` 页面并重新点「投送到实体屏」。
 
 ## 开发与验证
 
@@ -71,7 +96,9 @@ npm run test:panel
 
 安装状态服务依赖后，可用 `python -B lab/check_interfaces.py` 验证模拟 Codex 状态和额度数据。Windows 还需要上文的 WebView2 SDK，可把 DLL 所在目录作为参数传入。测试只编译并执行数据转换，不启动陪伴窗口或请求账号。
 
-更多回归脚本位于 `output/companion-studio/tests/`。从 `room/` 运行时，先创建同级目录 `../evidence/atelier` 与 `../evidence/layout`，例如运行 `node ../tests/living-plus.cjs ./AI-2.5D-工作间.html`。历史录制、对比和便携版制作脚本依赖另行生成的验证报告、媒体或二进制文件，不属于离线页面构建步骤。
+Windows 编译后可运行 `栖光实时陪伴.exe --check-discovery`，它使用独立的 WebView2 测试配置检查进程识别和名单显示，禁用真实状态及额度请求。`tests/process-roster.cjs` 通过模拟进程和状态源验证入住、接管与断线恢复。
+
+更多回归脚本位于 `output/companion-studio/tests/`。从 `room/` 运行时，先创建同级目录 `../evidence/atelier` 与 `../evidence/layout`，例如运行 `node ../tests/living-plus.cjs ./AI-2.5D-工作间.html`。旧版 `portable.py`、历史录制和对比脚本依赖另行生成的验证报告、媒体或二进制文件，不属于离线页面构建步骤。
 
 ## 许可
 

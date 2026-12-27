@@ -12,7 +12,7 @@ import zlib
 
 MAX_JPEG = 64 * 1024
 FRAME_TTL = 7
-ACTIONS = frozenset(("prev", "next", "knock", "pat", "praise", "feed"))
+ACTIONS = frozenset(("prev", "next", "knock", "pat", "praise", "feed", "rps", "cancel"))
 FRAME_HEADER = struct.Struct(">4sIII")
 
 

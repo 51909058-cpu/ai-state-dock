@@ -70,3 +70,6 @@ node_modules/
 !**/sdkconfig.defaults
 !**/sdkconfig.*.defaults
 **/dependencies.lock
+
+# Optional local process aliases
+本机AI扩展.txt

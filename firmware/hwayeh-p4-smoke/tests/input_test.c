@@ -4,7 +4,7 @@
 
 int main(void)
 {
-    const input_t physical[] = {PAT, PRAISE, FEED, MUTE, KNOCK};
+    const input_t physical[] = {PAT, PRAISE, RPS, MUTE, KNOCK};
     for (int i=0; i<5; ++i) {
         key_state_t k = {0};
         check(key_step(&k,i,true,0)==NONE);
@@ -16,6 +16,14 @@ int main(void)
         check(key_step(&k,i,false,2014)==NONE);
         check(key_step(&k,i,false,2044)==(i==3 ? MUTE : NONE));
     }
+    key_state_t game = {0};
+    key_step(&game,3,true,0);
+    check(key_step(&game,3,true,30)==NONE);
+    check(cancel_edge(&game,false,true));
+    check(!cancel_edge(&game,true,true));
+    check(key_step(&game,3,true,2050)==NONE);
+    key_step(&game,3,false,2100);
+    check(key_step(&game,3,false,2130)==NONE);
     key_state_t k={0};
     key_step(&k,3,true,0);
     key_step(&k,3,true,30);

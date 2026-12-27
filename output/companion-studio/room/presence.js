@@ -18,6 +18,7 @@ function setResidentState(slot,state,message=null) {
   if(slot.state!==state||slot.message?.source!==message?.source||!slot.since) {
     slot.since=Number(message?.ts)||Date.now();
   }
+  if(slot.state!==state||slot.message?.source!==message?.source)livingPlus.cancelCare(slot);
   slot.state=state;
   slot.message=message;
 }
@@ -53,6 +54,7 @@ function touchRoom(x,y,areas=hitAreas) {
 
 function residentLine(slot,state=slot.state) {
   if(slot.position.quota)return quotaStatus(slot);
+  if(localClients.only(slot))return localClients.label(slot);
   const mode=modes[state]||modes.unknown;
   const status=mode[0];
   const since=slot.since;
@@ -94,6 +96,7 @@ function refreshPresence(states=slots.map(slot=>slot.state)) {
 
   const i=slots.findIndex(slot=>slot.id&&rosterKey(slot)===selectedResident);
   residentDetail.hidden=i<0;
+  affection.card(slots[i]);
   const portraitPanel=document.querySelector('#gpt-portrait-panel');
   portraitPanel.hidden=i<0;
   if(i>=0){
@@ -103,15 +106,18 @@ function refreshPresence(states=slots.map(slot=>slot.state)) {
   }
   if(i<0)return;
   const slot=slots[i], state=states[i];
-  residentName.textContent=nameOf(slot);
-  const response=responseFor(slot,state);
+  const native=liveMode&&!realtimeTrial&&slot.nativeId;
+  residentName.textContent=native?localClients.display(native):nameOf(slot);
+  const active=livingPlus.current;
+  const response=responseFor(slot,state)||(affection.is(active)&&active.s===slot&&livingPlus.line(slot)?{message:active.text}:null);
   residentResponse.hidden=!response;
   if(response&&residentResponse.textContent!==response.message)residentResponse.textContent=response.message;
   const source=slot.message?.source;
   const presence=presenceBySource[source];
+  const seen=presence?.seen_at??(slot.message&&!['unknown','expired'].includes(state)?slot.message.ts:null);
   residentState.textContent=residentLine(slot,state);
-  residentSeen.textContent=liveMode
-    ?presence?.seen_at?'上次收到状态 '+elapsed(presence.seen_at,now):'还没有收到这位住客的实时状态'
+  residentSeen.textContent=localClients.only(slot)?'已检测到应用，暂时无法判断具体任务。收到状态后自动切换。':liveMode
+    ?seen?'上次收到状态 '+elapsed(seen,now):'还没有收到这位住客的实时状态'
     :'再次点按住客可以互动';
   residentConversation.hidden=!(liveMode&&source==='codex'&&codexThread);
   if(!residentConversation.hidden)residentConversation.href='codex://threads/'+codexThread;

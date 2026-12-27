@@ -133,10 +133,12 @@ function paintPearlChairActor(slot,site,state,t){
   const bottom=foot+tap,top=bottom-H;
   slot.seatProp=null;slot.bayStoolTrace=null;slot.anchorMemory=null;
   slot.drawnX=x;slot.drawnTop=top;slot.drawnBottom=bottom;slot.drawnHeight=H;
+  const bendPose=seatedProjection(slot,'back',true,H);
+  projectSeatBounds(slot,bendPose);
   slot.deskTrace={key:outfitKey(slot),frame:0,at:[x,foot-H*(1-site.pivot)],support:[x0,y0],
     hand:[deskKeyX(sx(site.surface[0]),sx(site.surface[2]),game,0),sy(site.surface[1])+beat(0)],
     sole:bottom,step};
-  hitAreas.push({key:rosterKey(slot),x:x-H*.46,y:top,width:H*.92,height:H+10});
+  hitAreas.push({key:rosterKey(slot),x:x-H*.46,y:slot.drawnTop,width:H*.92,height:(bendPose?slot.drawnHeight:H)+10});
   contactShade(x,a.y,H*.30,6,.60*(1-reach));
   contactShade(x0,y0,H*.39,5,.77*plant);
   g.save();
@@ -147,6 +149,7 @@ function paintPearlChairActor(slot,site,state,t){
     const pace=lerp(phase,Math.ceil(phase+.3),reach);
     drawResidentWalk(slot,H,null,false,(1-reach)*.70,{view:step<.08?a.approachView||walkView(a):'away',gait:true,phase:pace});
   }else{
+    residentStandardContext.seatBend=bendPose;
     const art=dragonSheets.get('walk-away');
     fitSprite(art,0,H,.5,1,null,rearSeatCel(art,step,.38,.79));
   }

@@ -16,7 +16,8 @@ for name in libs + ['WebView2Loader.dll', 'WebView2-LICENSE.txt']:
 subprocess.run([str(csc), '/nologo', '/codepage:65001', '/optimize+', '/target:winexe',
                 '/platform:x64', '/win32icon:../../../desktop/StatusDock.ico', '/out:' + str(out),
                 *['/reference:' + str(root / lib) for lib in libs], '/reference:System.Net.Http.dll',
-                '/reference:System.Web.Extensions.dll', 'LiveCompanion.cs'], cwd=room, check=True)
+                '/reference:System.Web.Extensions.dll', '/reference:System.Management.dll',
+                'RunningClients.cs', 'LiveCompanion.cs'], cwd=room, check=True)
 if '--check' in sys.argv:
     opts = subprocess.STARTUPINFO()
     opts.dwFlags |= subprocess.STARTF_USESHOWWINDOW

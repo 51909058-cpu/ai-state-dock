@@ -82,6 +82,8 @@ async function beginDisplay(){
 }
 
 function mirrorFrame(states) {
+  // The DOM frame and artwork belong to the PC. Use the native 800×480
+  // backing canvas and its unscaled hit map even in cinema mode.
   const ctx=displayContext;
   ctx.drawImage(canvas,0,0);
   const areas=touchHitMap();
@@ -106,6 +108,11 @@ function mirrorFrame(states) {
   ctx.restore();
   areas.push({key:rosterKey(slot),x:16,y:15,width,height:69});
   return areas;
+}
+
+const rpsTag=new Uint8Array([255,254,0,6,82,80,83,49]);
+function gameFrame(blob){
+  return new Blob([blob.slice(0,2),rpsTag,blob.slice(2)],{type:'image/jpeg'});
 }
 
 function jpegForDisplay(quality) {
@@ -167,18 +174,24 @@ async function captureDisplay(now,states) {
     let quality=hint&&hint.until>started?hint.quality:.50;
     if(quality<.50)displayMetrics.adjusted++;
     let blob=await jpegForDisplay(quality);
-    const reduced=!!blob&&blob.size>65536;
+    // Frame-scoped game flag. Both transports preserve this JPEG comment.
+    const tag=shownFrame.round?rpsTag:null;
+    const reduced=!!blob&&blob.size+(tag?.length||0)>65536;
     if(reduced){
       // One measured retry is cheaper than encoding twice every frame. Keep the
       // successful lower quality for this scene, and start lower for the next
       // frame instead of repeating the same 64 KiB overshoot every time.
       displayMetrics.reencoded++;
       quality=.32;blob=await jpegForDisplay(quality);
-      if(blob&&blob.size<=65536)qualityHints.set(scene,{quality,until:started+8000});
+      if(blob&&blob.size+(tag?.length||0)>65536){
+        quality=.23;blob=await jpegForDisplay(quality);
+      }
+      if(blob&&blob.size+(tag?.length||0)<=65536)qualityHints.set(scene,{quality,until:started+8000});
     }
     const encoded=performance.now();
     if(displaySession!==active||!publishable()){displayMetrics.stale++;return;}
     if(!blob)throw new Error('JPEG encoder unavailable');
+    if(tag)blob=gameFrame(blob);
     if(blob.size>65536){
       displayMetrics.oversize++;displayStatus.textContent='画面超过 64 KiB，已跳过该帧。';return;
     }
@@ -253,7 +266,8 @@ function previewSettings() {
   const occupied=slots.filter(slot=>slot.id);
   return {layout:soloLayout,sky:skyControl.value,ids:occupied.map(rosterKey),
     states:occupied.map(slot=>slot.state),demo:demoStart!==null,skins:Object.fromEntries(skinOverrides),tv:tvMode.value,
-    pace:paceControl.value,outfits:Object.fromEntries(outfitChoices)};
+    pace:paceControl.value,outfits:Object.fromEntries(outfitChoices),
+    slotOutfits:Object.fromEntries(occupied.map(s=>[rosterKey(s),outfitCode(s)]))};
 }
 
 function loadPreviewSettings(model) {
@@ -265,6 +279,9 @@ function loadPreviewSettings(model) {
   tvMode.value=model.tv||'auto';
   paceControl.value=model.pace||'medium';
   loadOutfits(model.outfits);
+  if(model.slotOutfits){
+    for(const [key,code] of Object.entries(model.slotOutfits))slotOutfitChoices.set(key,code);
+  }
   skinOverrides.clear();
   for(const [source,skin] of Object.entries(model.skins))skinOverrides.set(source,skin);
   if(!sameRoster)applyRoster(model.ids);
@@ -297,7 +314,10 @@ function mountPreviewSync(loadImage) {
       const {preview,displaying,action,bay:override}=await reply.json();
       const bay=enableBayStation&&override;
       if(!displayWorker)showBaySwitch(!!bay);
-      if(preview)preview.outfits??={};
+      if(preview){
+        preview.outfits??={};
+        preview.slotOutfits??=Object.fromEntries(preview.ids.map(id=>[id,preview.outfits[id]||'']));
+      }
       if(send&&outgoing===previewActionToSend)previewActionToSend=null;
       if(!displayWorker) {
         displayStatus.textContent=displaying?(bay?'海湾模拟帧已上传':'后台模拟帧已上传'):'后台模拟投送尚未启动';

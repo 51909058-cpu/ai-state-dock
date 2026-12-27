@@ -30,45 +30,25 @@ function portraitMaster(slot){
  }else if(frontCuts[key])relaxedPortrait(d,key);
  else teaBody(slot,p,d);
  styleRemember(c,key+'-front-master');
- const master={art:c,p,seats:[]};
+ const master={art:c,p};
  frontMasters.set(key,master);return master;
 }
-function seatedMaster(slot,step){
- const key=outfitKey(slot),m=portraitMaster(slot);
- if(frontCuts[key])return m.art;
- if(m.seats[step])return m.seats[step];
- const c=styleMakeCanvas(400,400),d=c.getContext('2d',{willReadFrequently:true});
- d.scale(2,2);
- const [x,y,,,,,,cloth,ink,trim]=m.p;
- const k=step/8;
- // Ease fabric toward the lap without resizing the crown, face or shoulders.
- const hip=142,hem=180-k*17,axis=100+(x-100)*.55;
- d.drawImage(m.art,0,0,400,hip*2,0,0,200,hip);
- d.drawImage(m.art,0,hip*2,400,(180-hip)*2,0,hip,200,hem-hip);
- const stockings={grok:'#53313e',glm:'#555264','gemini-starlight':'#765397',doubao:'#e3fcff',deepseek:'#fcf5ed',dsh:'#fff6e6'};
- const sock=stockings[key]||'#fff4ea',leather=key==='gpt'?'#ecdfff':trim;
- if(step){
-   for(const sign of [-1,1]){
-     d.save();d.translate(axis+sign*10,154);d.scale(sign,1);
-     d.translate(0,8*(1-k));d.scale(.82+.18*k,.55+.45*k);
-     const shade=d.createLinearGradient(-8,0,8,0);
-     shade.addColorStop(0,cloth);shade.addColorStop(.38,sock);shade.addColorStop(.86,sock);shade.addColorStop(1,cloth);
-     rect(d,-7,-2,15,24,7,shade,ink,1.2);
-     disc(d,0,1,7.2,5.8,sock,ink,1);
-     disc(d,0,4,6.7,4,sock);
-     line(d,-5,10,6,10,trim,1.5);
-     disc(d,.8,21,8.6,5.7,ink,ink,1.2);
-     const shoe=d.createLinearGradient(0,13,0,25);
-     shoe.addColorStop(0,ink);shoe.addColorStop(.36,leather);shoe.addColorStop(.69,leather);shoe.addColorStop(1,ink);
-     disc(d,.8,19,8.3,5.9,shoe,ink,1.1);
-     disc(d,0,14,5,2.2,sock,ink,.9);
-     line(d,-4,15,5,15,leather,1.4);
-     disc(d,5,15,1.25,1.25,'#ffe5a9',ink,.45);
-     disc(d,-1.6,17,3.5,1.25,'#ffffff95');
-     line(d,-5,22,5,22,'#fff6de78',.9);
-     d.restore();
-   }
+// Every portrait already includes its own feet. Keep that one pair at
+// all bend angles, including the first and last frames of the turn.
+function seatedMaster(slot){
+ const m=portraitMaster(slot),key=outfitKey(slot);
+ if(key!=='claude')return m.art;
+ if(!m.lap){
+   const c=styleMakeCanvas(400,400),d=c.getContext('2d',{willReadFrequently:true});
+   const [x,y,,,,,,cloth,ink,trim]=m.p;
+   d.drawImage(m.art,0,0);
+   d.scale(2,2);
+   drawLapHands(d,key,x,y,cloth,ink,trim);
+   m.lap=styleRemember(c,key+'-front-lap');
  }
+ return m.lap;
+}
+function drawLapHands(d,key,x,y,cloth,ink,trim){
  // Hands in the lap cover the held accessory on the source illustration.
  if(key==='claude'){
    const top=y+10;
@@ -95,24 +75,50 @@ function seatedMaster(slot,step){
    disc(d,x,top+6,3,3,'#ffdc88',ink,1);
    disc(d,x-1,top+5,1,1,'#fff9ef');
  }
- m.seats[step]=styleRemember(c,key+'-front-lap');
- return c;
 }
 function frontSeat(slot,height,pivot){
  const m=portraitMaster(slot),key=outfitKey(slot);
  const k=seatEase((slot.position.sit-.24)/.66),step=Math.round(8*k);
  const w=height/160*outfitBreadth(key,'water'),u=height/160;
  const x=(-100+(frontCuts[key]?0:(100-m.p[0])*.6))*w,y=-height*pivot-20*u;
- const art=seatedMaster(slot,step);
+ let art=affection.portrait(slot,seatedMaster(slot,step));
  if(key==='gpt'&&apartment!=='quad'&&quotaSeated(slot.position)){
    if(!m.spent){
      m.spent=styleMakeCanvas(400,400);
      const layer=m.spent.getContext('2d');
      layer.drawImage(art,0,0);drawSpentEyes(layer,0,0,400,400);
    }
-   g.drawImage(m.spent,x,y,200*w,200*u);
- }else g.drawImage(art,x,y,200*w,200*u);
- const bounds=[-height*.38,-height*pivot,height*.76,height];
+   art=m.spent;
+ }
+ const bend=residentStandardContext?.seatBend;
+ drawSeatProjection(art,0,0,400,400,x,y,200*w,200*u,bend,0,40,320);
+ // Cards and handhelds are anchored on the rigid torso, not the new soles.
+ const bounds=[-height*.38,-height*pivot+(bend?.drop||0),height*.76,height];
  slot.uniformHeadTrace={art:residentStandardTags.get(art),body:bounds,frame:step,nominal:height};
  return bounds;
+}
+
+// Floor gestures share one upright portrait. The six relaxed originals
+// carry a raised centre hem. Lower just the central pleat in front of
+// the knees. The hip, side seams, boots and all portrait registration stay put.
+const floorArt=new Map();
+const standingPleats={
+ glm:[99,154,7,15],qwen:[99,151,8,17],kimi:[99,150,8,17],
+ grok:[100,142,12,21],doubao:[101,137,5,20],minimax:[99,142,9,22]
+};
+function standingFront(s){
+ const key=outfitKey(s),master=portraitMaster(s).art;
+ if(!frontCuts[key])return master;
+ if(floorArt.has(key))return floorArt.get(key);
+ const [axis,hem,drop,span]=standingPleats[key],art=styleMakeCanvas(400,400);
+ const d=art.getContext('2d');
+ d.drawImage(master,0,0);
+ for(let i=-span*2;i<=span*2;i++){
+   const u=i/(2*span),x=2*axis+i;
+   const shift=Math.round(2*drop*seatEase((1-Math.abs(u))/.50));
+   if(!shift)continue;
+   const end=2*hem+Math.round(5*u*u),start=end-28;
+   d.drawImage(master,x,start,1,28, x,start,1,28+shift);
+ }
+ floorArt.set(key,art);return art;
 }

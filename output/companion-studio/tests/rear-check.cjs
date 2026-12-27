@@ -8,7 +8,10 @@ const {png,info}=await p.evaluate(()=>{
 const c=styleMakeCanvas(4*290,4*290),d=c.getContext('2d');d.fillStyle='#476359';d.fillRect(0,0,c.width,c.height);
 const info=[];
 [...Object.keys(CAST),'deepseek-dsh','deepseek-amber','gemini-starlight'].forEach((key,i)=>{
- const im=lockedResidentPose(key,'desk-straight'),m=spriteMetrics.get(im),f=m.frames[0];
+ const [id,skin]=key.split('-');
+ loadOutfits(skin?{[id]:skin}:{});
+ const im=residentPoseImage({id},'desk-straight'),m=spriteMetrics.get(im);
+ if(!m?.frames.length)throw Error('Missing rear desk art for '+key);
  info.push([key,im.width,im.height,residentStandardTags.get(im)]);
  d.save();d.translate((i%4)*290,Math.floor(i/4)*290);d.drawImage(im,0,0,m.cell,im.height,0,0,288,288);
  for(let x=20;x<192;x+=20){d.strokeStyle='#fff6';d.lineWidth=.35;d.beginPath();d.moveTo(x*1.5,0);d.lineTo(x*1.5,288);d.moveTo(0,x*1.5);d.lineTo(288,x*1.5);d.stroke();
@@ -16,5 +19,5 @@ const info=[];
  d.restore()
 })
 return {png:c.toDataURL(),info}});
-save('contact/hair.png',png);console.log(info)
+fs.mkdirSync('../evidence/contact',{recursive:true});save('contact/hair.png',png);console.log(info)
 }finally{await b.close()}})()

@@ -23,7 +23,7 @@ class Port:
 display = StudioDisplay()
 display.start("test")
 seq = display.push(b"mock")["sequence"]
-actions = ["prev", "next", "pat", "praise", "feed", "knock"]
+actions = ["prev", "next", "pat", "praise", "feed", "rps", "cancel", "knock"]
 sent = []
 
 
@@ -41,7 +41,7 @@ with patch.object(usb_bridge, "urlopen", post):
     data += "".join(f"ACT {seq} {a}\n" for a in actions)
     for byte in data.encode():
         pending = usb_bridge.receive_touches(Port(bytes([byte])), pending, "http://localhost")
-assert len(sent) == 7 and [item["action"] for item in sent[1:]] == actions
+assert len(sent) == 9 and [item["action"] for item in sent[1:]] == actions
 assert display.push(b"mock")["touches"] == sent
 assert not display.push(b"mock")["touches"]
 for invalid in [None, [], {"action": "sleep"}, {"action": "next", "x": 11}, {"action": {}},
@@ -51,4 +51,4 @@ with patch("studio_display.time.monotonic", return_value=display.latest.received
     assert not display.tap(sent[1])
 display.start("new")
 assert not display.tap(sent[0])
-print("PASS fragmented USB, touch + six actions, FIFO, one-shot, stale/invalid rejection")
+print("PASS fragmented USB, touch + eight actions, FIFO, one-shot, stale/invalid rejection")
