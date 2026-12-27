@@ -25,6 +25,13 @@ function setResidentState(slot,state,message=null) {
 
 function elapsed(timestamp,now=Date.now()) {
   const seconds=Math.max(0,Math.floor((now-timestamp)/1000));
+  if(window.I18n?.lang==='en'){
+    if(seconds<10)return 'just now';
+    if(seconds<60)return seconds+'s';
+    const minutes=Math.floor(seconds/60);
+    if(minutes<60)return minutes+'m';
+    return Math.floor(minutes/60)+'h '+minutes%60+'m';
+  }
   if(seconds<10)return '刚刚';
   if(seconds<60)return seconds+' 秒';
   const minutes=Math.floor(seconds/60);
@@ -59,7 +66,7 @@ function residentLine(slot,state=slot.state) {
   const status=mode[0];
   const since=slot.since;
   if(state==='unknown')return status;
-  if(state==='waiting')return '等你确认 · '+elapsed(since||Date.now());
+  if(state==='waiting')return I18n.t('等你确认')+' · '+elapsed(since||Date.now());
   return since?status+' · '+elapsed(since):status;
 }
 

@@ -56,7 +56,7 @@ landscapes = ["data:image/png;base64," + base64.b64encode((ASSETS / "manjing" / 
               for atlas in ("reef", "flora", "skyport")]
 sources.append("const MANJING_ART = " + json.dumps(landscapes) + ";")
 sources.extend((ROOT / name).read_text(encoding="utf-8-sig") for name in (
-    "navigation.js", "stations.js", "cast.js", "character-standard.js", "resident-motion.js", "room.js", "furniture.js", "movement.js", "sofa-depth.js", "front-knees.js", "sprites.js", "dragon.js",
+    "i18n.js", "navigation.js", "stations.js", "cast.js", "character-standard.js", "resident-motion.js", "room.js", "furniture.js", "movement.js", "sofa-depth.js", "front-knees.js", "sprites.js", "dragon.js",
     "room-decor.js", "window-motion.js", "window-reels.js", "studio-layouts.js", "personal-homes.js", "atelier.js", "quad-study.js", "common-rooms.js", "commons-life.js", "common-actions.js", "home-light.js", "room-signatures.js", "resident-style-lock.js", "apartments.js", "shared-activities.js", "presence.js",
     "preview-actions.js", "panel-input.js", "display.js", "bay-driver.js", "bay-seat.js", "stool-motion.js", "bay-chair.js", "stable-motion.js", "personal-details.js", "tea.js", "front-pose.js", "companions.js", "profile-seat.js", "life.js", "quota-sofa.js", "interactions.js", "destinations.js", "reactions.js", "dialogue.js", "moments.js", "living-eggs.js", "rps-game.js", "affection.js", "living-plus.js", "local-roster.js", "manjing.js", "studio.js",
 ))

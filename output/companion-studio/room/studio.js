@@ -12,11 +12,11 @@ window.addEventListener('storage',e=>{
   if(e.key===THEME_KEY&&(e.newValue==='light'||e.newValue==='dark'))applyStudioTheme(e.newValue,false);
 });
 const modes={
-  busy:['处理中','#a7e4cd'],
-  idle:['待机休息','#ccafd8'],waiting:['等待确认','#ffd1a0'],coding:['写代码','#a7e4cd'],
-  compact:['压缩上下文','#c6bbff'],parallel:['并行任务','#ffc896'],
-  done:['已完成','#acf5c9'],error:['出错','#ffb4bb'],unknown:['未知','#b5b0c5'],
-  expired:['状态过期','#c0b6ad'],rest:['坐下休息','#ccafd8']
+  busy:[I18n.t('处理中'),'#a7e4cd'],
+  idle:[I18n.t('待机休息'),'#ccafd8'],waiting:[I18n.t('等待确认'),'#ffd1a0'],coding:[I18n.t('写代码'),'#a7e4cd'],
+  compact:[I18n.t('压缩上下文'),'#c6bbff'],parallel:[I18n.t('并行任务'),'#ffc896'],
+  done:[I18n.t('已完成'),'#acf5c9'],error:[I18n.t('出错'),'#ffb4bb'],unknown:[I18n.t('未知'),'#b5b0c5'],
+  expired:[I18n.t('状态过期'),'#c0b6ad'],rest:[I18n.t('坐下休息'),'#ccafd8']
 };
 WORK.add('busy'); // share working motion without claiming this task is writing code
 const demoStates=['idle','waiting','coding','compact','parallel','done','expired'];
@@ -145,7 +145,7 @@ function safeOverlay(x,top,width,height,occupied,kind){
   return best;
 }
 
-function paintBadge(x,y,name,state,text,occupied,key) {
+function paintBadge(x,y,name,state,text,occupied,key,age=Infinity) {
   const [,color]=modes[state];
   g.font='650 13px "Microsoft YaHei UI",sans-serif';
   const title=g.measureText(name).width;
@@ -162,6 +162,25 @@ function paintBadge(x,y,name,state,text,occupied,key) {
   y=pos.y;x=pos.x+contents/2;
   hitAreas.push({key,x:x-contents/2,y,width:contents,height:26});
   const needsAttention=state==='waiting'||state==='error';
+  const doneHot=state==='done'&&age<DONE_DISPLAY_MS/1000;
+  const busyHot=state==='busy'&&age<0.9;
+  const phase=performance.now()/165;
+  // The overhead status badge is the notification surface: urgent states keep
+  // a gentle pulse, a completed/busy transition pops once, and the same badge
+  // grows a glow instead of opening an OS notification.
+  const scale=needsAttention?1.07+0.035*Math.sin(phase)
+    :doneHot?1+0.16*Math.pow(1-age/(DONE_DISPLAY_MS/1000),2)
+      :busyHot?1+0.08*(1-age/0.9):1;
+  g.save();
+  g.translate(x,y+13);g.scale(scale,scale);g.translate(-x,-(y+13));
+  if(needsAttention||doneHot||busyHot){
+    g.save();
+    g.shadowColor=color;
+    g.shadowBlur=needsAttention?18:11;
+    g.globalAlpha=needsAttention?0.68+0.18*Math.sin(phase):0.62;
+    rect(g,x-contents/2-3,y-3,contents+6,32,11,color+'55',color);
+    g.restore();
+  }
   rect(g,x-contents/2,y,contents,26,8,needsAttention?'#372d27f4':'#232330ec',
     needsAttention?color:selectedResident===key?'#fff0cd':'#9d8da578');
   g.textBaseline='middle';
@@ -174,6 +193,7 @@ function paintBadge(x,y,name,state,text,occupied,key) {
     g.fillStyle=color;
     g.fillText(text,x-contents/2+title+27,y+13);
   }
+  g.restore();
 }
 
 function seatVerticalAnchor(seat){
@@ -400,6 +420,22 @@ function paintResidentCue(slot,state,t,now,occupied) {
   const pos=safeOverlay((slot.drawnX??a.x)+(sharedLine?0:41),centerY+13-height,width,height,occupied,'bubble');
   if(!pos){g.restore();return;}
   const x=pos.x+width/2,y=pos.y+height/2;
+  // Head-top cue: waiting/error keep a soft pulse+glow; a freshly completed
+  // task pops larger once. The bubble itself is the notification.
+  const cueAge=Math.max(0,(now-(slot.visualSince??now))/1000);
+  const urgent=state==='waiting'||state==='error';
+  const pop=state==='done'&&finished?1+0.22*Math.pow(1-cueAge/(DONE_DISPLAY_MS/1000),2):1;
+  const cueScale=urgent?1.1+0.04*Math.sin(now/165):pop;
+  g.save();
+  g.translate(x,y);g.scale(cueScale,cueScale);g.translate(-x,-y);
+  if(urgent||pop>1){
+    g.save();
+    g.shadowColor=accent;g.shadowBlur=urgent?28:16;
+    g.globalAlpha=urgent?0.86+0.12*Math.sin(now/165):0.68;
+    g.lineWidth=2;
+    rect(g,pos.x-3,pos.y-3,width+6,height+6,13,accent+'55',accent);
+    g.restore();
+  }
   rect(g,pos.x,pos.y,width,height,11,'#222026ee',accent);
   g.textAlign='center';g.textBaseline='middle';
   if(moment){
@@ -420,6 +456,7 @@ function paintResidentCue(slot,state,t,now,occupied) {
     const crop=Math.min(portrait.width,portrait.height)*.71;
     g.drawImage(portrait,(portrait.width-crop)/2,0,crop,crop,left,y-12,24,24);
   }
+  g.restore();
   g.restore();
   hitAreas.push({key,x:pos.x,y:pos.y,width,height});
 }
@@ -529,7 +566,8 @@ function renderAt(now) {
     const profileChair=fitted==='pearl-chair';
     const badgeY=profileChair?Math.max(actor.y,sy(785))+15:chairSeat?Math.max(actor.y,sy(744))+15:baySeatMode?slot.drawnBottom+14:atCardTable&&!shared.cardBackSeats.includes(actor.node)?slot.drawnTop-28:
       (fitted?slot.drawnBottom:Math.max(actor.y,slot.drawnBottom))+14;
-    paintBadge(slot.drawnX??actor.x,badgeY,nameOf(slot),state,label,occupied,rosterKey(slot));
+    paintBadge(slot.drawnX??actor.x,badgeY,nameOf(slot),state,I18n.t(label),occupied,rosterKey(slot),
+      Math.max(0,(now-(slot.visualSince??now))/1000));
   }
   stepMoments(now,states);
   living.cues();

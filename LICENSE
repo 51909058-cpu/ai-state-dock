@@ -19,3 +19,5 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+[许可提醒] 本许可证的 MIT 条款仅覆盖本项目原创代码及随附文档，不包括角色美术、角色设定或第三方素材；部分角色、造型、设定及相关衍生美术另按 CC BY-NC-SA 4.0 提供（须署名、非商业使用、相同方式共享），其余第三方素材与组件适用各自原许可。详见 THIRD_PARTY.md；请勿据代码许可推定整个成品可商用。本项目为非官方同人作品，与所提及品牌无隶属或背书关系。

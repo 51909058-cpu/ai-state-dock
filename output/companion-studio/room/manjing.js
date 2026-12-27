@@ -103,7 +103,9 @@ function navTime(){
  return btn('weather',icon(weatherIcons[weather],22)+'<time></time>'+icon('down',14),'切换窗景','time');
 }
 function tools(){
- return '<div class="toolsUI">'+navTime()+tool('pure','expand','纯画面')+tool('settings','gear','偏好设置')+'</div>'
+ const langLabel=I18n.lang==='en'?'中文':'EN';
+ const langTitle=I18n.lang==='en'?'切换到中文':'Switch to English';
+ return '<div class="toolsUI">'+navTime()+btn('lang','<span class="langMark">'+langLabel+'</span>',langTitle,'tool langTool')+tool('pure','expand','纯画面')+tool('settings','gear','偏好设置')+'</div>'
 }
 function peopleUI(){
  return '<div class="roster">'+(n===1?btn('earlier',icon('prev',18),'前一位住客','changeGuest'):'')+slots.filter(s=>s.id).map((s,i)=>btn('person'+i,
@@ -138,8 +140,9 @@ function frameUI(){
  qs('.screen').append(canvas,byId('error'));
  qs('.belowStatus').append(document.querySelector('.presence'));
  qs('.sourceLine').append(byId('life-mode'),byId('quota-note'));
- lobby=localRoster(qs('.localDesk'),qs('[data-do=staff]'),pic,()=>refresh(performance.now(),true));
- qs('.underDevice').append(byId('display-tools'));
+  lobby=localRoster(qs('.localDesk'),qs('[data-do=staff]'),pic,()=>refresh(performance.now(),true));
+  qs('.underDevice').append(byId('display-tools'));
+  if(typeof mountDisplayHint==='function')mountDisplayHint();
  const expand=qs('[data-do=pure].tool');
  expand.replaceWith(cinema);
  cinema.className='tool';cinema.title='放大画面';cinema.setAttribute('aria-label','放大画面');
@@ -256,12 +259,13 @@ function toggleTest(){
 function buildPrefs(){
  prefs=document.createElement('dialog');prefs.id='work-config';
  prefs.setAttribute('aria-label','工作室设置');
- const groups=[['staff','住客与工位','duo'],['appearance','外观与窗景','palette'],['routine','陪伴动作','cup'],['voices','互动台词','praise'],['debug','调试与测试','code'],['license','素材与许可','cube']];
+ const groups=[['staff','住客与工位','duo'],['appearance','外观与窗景','palette'],['routine','陪伴动作','cup'],['voices','互动台词','praise'],['language','语言 / Language','cube'],['debug','调试与测试','code'],['license','素材与许可','cube']];
  prefs.innerHTML='<div class="configTop"><h2>'+icon('gear',19)+' 工作室设置</h2>'+tool('close','close','关闭设置')+'</div>'+
   '<div class="configGrid"><nav>'+groups.map(([k,v,i])=>btn(k,icon(i,17)+v,v)).join('')+'</nav>'+
   '<div class="configBody"><section data-group="staff"><h3>房间与住客</h3><div id="peopleHost"><div id="deskPeople"></div></div><h3>状态来源</h3><div class="bindHost"></div></section>'+
   '<section data-group="appearance"><h3>外观与窗景</h3><div class="appHost"></div><label class="toggle"><input type="checkbox" id="useRim">住客专属画框</label><label class="toggle"><input type="checkbox" id="useDrift">外景动效</label><h3>电视</h3><div class="movieHost"></div></section>'+
   '<section data-group="routine"><h3>陪伴动作</h3><div class="routineHost"></div></section>'+
+  '<section data-group="language"><h3>语言 / Language</h3><p>界面文字切换后立即生效；剧情台词与角色语音保持原文。</p><div class="langChoices"><button type="button" data-do="lang-zh" aria-pressed="'+(I18n.lang!=='en')+'">中文</button><button type="button" data-do="lang-en" aria-pressed="'+(I18n.lang==='en')+'">English</button></div></section>'+
   '<section data-group="debug"><h3>调试与测试</h3><div class="debugHost"></div><p>测试时显示动作面板，退出后自动收起。</p><button id="toggleTest" type="button" data-do="test">进入测试</button></section>'+
   '<section data-group="license"><h3>素材与许可</h3><div class="legalHost"></div></section></div></div>';
  document.body.append(prefs);
@@ -289,10 +293,12 @@ function buildPrefs(){
  };
  prefs.onclick=e=>{
    const cmd=e.target.closest('[data-do]')?.dataset.do;
-   if(cmd==='close')prefs.close();
-   else if(cmd==='test')toggleTest();
-   else if(cmd==='voices'){prefs.close();byId('dialogue-open').click()}
-   else if(cmd)configure(cmd);
+    if(cmd==='close')prefs.close();
+    else if(cmd==='test')toggleTest();
+    else if(cmd==='voices'){prefs.close();byId('dialogue-open').click()}
+    else if(cmd==='lang-zh')I18n.set('zh');
+    else if(cmd==='lang-en')I18n.set('en');
+    else if(cmd)configure(cmd);
    else if(e.target.closest('[data-life],#quota-trial')){prefs.close();showPage('room')}
    else if(e.target===prefs){const b=prefs.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)prefs.close()}
  };
@@ -377,8 +383,9 @@ function run(cmd){
  if(modal.open)modal.close();
  if(cmd.startsWith('tab-')){showPage(cmd.slice(4));return}
  if(cmd.startsWith('inspect')){const item=roster()[+cmd.slice(7)];if(item)chooseResident(rosterKey(item),false);updateCards();return}
- if(cmd==='staff'){lobby.toggle();return}
- if(cmd==='settings'||cmd==='routine'){configure(cmd==='settings'?'staff':cmd);return}
+  if(cmd==='staff'){lobby.toggle();return}
+  if(cmd==='lang'){I18n.toggle();return}
+  if(cmd==='settings'||cmd==='routine'){configure(cmd==='settings'?'staff':cmd);return}
  if(cmd==='exitTest'){toggleTest();return}
  if(cmd==='pure'){cinema.click();return}
  if(cmd==='dismiss')return;

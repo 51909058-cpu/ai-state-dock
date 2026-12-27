@@ -1,5 +1,16 @@
 # 素材与第三方声明
 
+## 许可提醒
+
+> [!WARNING]
+> **整个成品并不适用单一的 MIT 许可。**
+>
+> - **代码**：本项目原创代码采用 [MIT](LICENSE) 许可；该许可不自动延伸到美术、设定、台词或第三方素材。
+> - **角色与美术**：部分角色、造型、设定及相关衍生画面按 **CC BY-NC-SA 4.0** 提供，必须署名、非商业使用并以相同方式共享；这些内容不得用于商业用途，也不属于代码的 MIT 授权范围。
+> - **第三方素材与组件**：各自保留原有许可与版权声明（见下表及对应目录内的授权文本），不因随本项目分发而改变。
+> - **商用前**：请逐项核对每一份角色、美术、字体、驱动和第三方组件的原许可与署名要求，并取得任何所需的额外授权。
+> - **项目性质**：本项目为非官方同人作品，与所提及的品牌、产品及公司无隶属、合作或背书关系。
+
 根目录 MIT 许可证仅覆盖本项目有权授权的原创代码。第三方内容保留原有授权及版权声明。未明确授权的美术、视频、台词和其他内容不因代码许可而取得额外授权。
 
 | 内容 | 来源与适用条款 |
@@ -9,6 +20,7 @@
 | 窗景和房间参考 | ZysinESP Studio v2，保留 [Apache 2.0 文本](output/companion-studio/room/assets/apartments/ZysinESP-LICENSE.txt)。工作室已调整场景、光影和布局。 |
 | 屏幕驱动和字体 | 见 [Waveshare 许可](firmware/hwayeh-p4-smoke/LICENSE.waveshare.txt) 与各源码文件头。8×8 字体保留原作者 Daniel Hepper 的公有领域声明。 |
 | Windows WebView2 | [Microsoft 许可文本](output/companion-studio/WebView2-LICENSE.txt)。运行库另行获取。 |
+| Windows 便携包内置 Python 运行时 | Python 3.12.10 embeddable（来源 python.org，经 SHA-256 校验），适用 Python Software Foundation License；许可文本随包位于 `python/LICENSE.txt`。内置的 `websockets` 17.4 与 `pyserial` 3.5 采用 BSD-3-Clause，许可文本分别随包位于 `python/Lib/site-packages/websockets-17.4.dist-info/licenses/LICENSE` 与 `python/Lib/site-packages/pyserial-3.5.dist-info/LICENSE.txt`。 |
 
 工作室和独立图鉴中均提供署名。随附的 CrossPet 授权原文中，`characters/`、`docs/prompts/` 和 `docs/images/` 是 [CrossPet 上游版本](https://github.com/lokicorvus/crosspet/tree/2b390b0eafc29553b075cba66bf3b3646f91d01e) 的路径。这里的衍生素材位于 [工作室素材目录](output/companion-studio/room/assets/)，其中 [guide](output/companion-studio/room/assets/guide/) 收录图鉴截图。
 

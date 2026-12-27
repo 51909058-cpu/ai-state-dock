@@ -7,6 +7,7 @@ import re
 import time
 
 from local_ai import load_deepseek_key, save_deepseek_key
+from usage_ledger import snapshot as ledger_snapshot
 
 
 AMOUNT = re.compile(r"[0-9]{1,16}(?:\.[0-9]{1,12})?")
@@ -98,7 +99,7 @@ class AccountUsage:
                 dict(window, remaining=None) if window["resets_at"] and window["resets_at"] <= now else window
                 for window in snapshot["windows"]
             ])
-        return {"codex": snapshot, "deepseek": self.balance}
+        return {"codex": snapshot, "deepseek": self.balance, "ledger": ledger_snapshot()}
 
     async def run(self) -> None:
         while True:

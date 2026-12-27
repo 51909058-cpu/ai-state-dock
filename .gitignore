@@ -52,6 +52,7 @@ node_modules/
 /output/companion-studio/*.mp4
 /output/companion-studio/room/AI-2.5D-工作间.html
 /output/companion-studio/room/*.build
+/output/companion-studio/tests/*.jpg
 /output/companion-studio/room/clipfig-*
 /output/companion-studio/room/motion-preview-frames/
 **/archive/

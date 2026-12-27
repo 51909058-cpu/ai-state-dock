@@ -20,7 +20,9 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
  const url=live==='server'?'http://127.0.0.1:8765/studio':pathToFileURL(process.argv[2]).href+(live?'?live=1':'');
  if(live==='server')await p.route('**/*',route=>route.request().url()===url?
    route.fulfill({path:process.argv[2],contentType:'text/html; charset=utf-8'}):route.fulfill({json:{}}));
- await p.goto(url);await p.waitForSelector('#stage[data-ready=true]',{timeout:20000});
+ // The single-file page is ~50 MB; loading it through an intercepted route can
+ // take longer than the short interaction timeout on a busy machine/CI runner.
+ await p.goto(url,{timeout:30000});await p.waitForSelector('#stage[data-ready=true]',{timeout:30000});
  const first=await p.evaluate(()=>samePage);
  const click=q=>p.locator(q).first().click();
  const staff='#demoUI [data-do=staff]',picker='#guestPicker',choice=k=>'[data-pick="'+k+'"]';

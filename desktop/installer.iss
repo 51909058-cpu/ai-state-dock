@@ -1,0 +1,50 @@
+#define MyAppName "栖光工作室 · AI State Dock"
+#define MyAppVersion "2026.12.27"
+#define MyAppPublisher "AI State Dock contributors"
+#define MyAppExeName "栖光实时陪伴.exe"
+#define MyAppId "{{B3D4A9C2-6F1A-4C2B-9C3E-7A1F2D3E4B5C}"
+
+[Setup]
+AppId={#MyAppId}
+AppName={#MyAppName}
+AppVersion={#MyAppVersion}
+AppPublisher={#MyAppPublisher}
+DefaultDirName={localappdata}\Programs\AI State Dock
+DefaultGroupName={#MyAppName}
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+OutputDir=..\output
+OutputBaseFilename=栖光工作室-Setup-x64
+SetupIconFile=StatusDock.ico
+UninstallDisplayIcon={app}\{#MyAppExeName}
+Compression=lzma2/ultra64
+SolidCompression=yes
+WizardStyle=modern
+LicenseFile=license-notice.txt
+InfoBeforeFile=..\THIRD_PARTY.md
+CloseApplications=yes
+RestartApplications=no
+SetupLogging=yes
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加任务："; Flags: unchecked
+
+[Files]
+Source: "..\output\installer\app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Icons]
+Name: "{autoprograms}\栖光工作室"; Filename: "{app}\{#MyAppExeName}"
+Name: "{autoprograms}\启动状态台（浏览器投送）"; Filename: "{app}\启动状态台.cmd"
+Name: "{autodesktop}\栖光工作室"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\{#MyAppExeName}"; Description: "启动栖光工作室"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\启动状态台.cmd"; Description: "启动本机状态台（浏览器投送）"; Flags: nowait postinstall skipifsilent unchecked
+
+[UninstallDelete]
+; User preferences, account credentials and logs stay in %LOCALAPPDATA%\ai-state-dock.

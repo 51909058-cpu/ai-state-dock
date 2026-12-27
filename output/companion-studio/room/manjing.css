@@ -328,6 +328,17 @@ body.cinema #manjing-return{display:none}
 #demoUI .underDevice{margin-top:18px;padding:18px 26px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
 #demoUI .signal{color:#3d695a;font-size:14px}
 #demoUI #display-tools{margin:0;width:100%;padding-top:8px}
+#demoUI .langTool{font-size:11px;font-weight:750;letter-spacing:.02em}
+#demoUI .displayHint{margin:0 0 12px;padding:13px 15px;border-radius:16px;border:1px solid var(--border);background:var(--panel-soft,#faf4e7);color:var(--ink);font-size:13px;line-height:1.65;text-align:left}
+#demoUI .displayHint[hidden]{display:none}
+#demoUI .displayHint strong{display:block;font-size:14px;margin-bottom:3px;color:var(--ink)}
+#demoUI .displayHint p{margin:0 0 5px;overflow-wrap:anywhere}
+#demoUI .displayHint .hintNote{color:var(--muted);font-size:12px}
+#demoUI .displayHint .hintActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+#demoUI .displayHint .hintLink,#demoUI .displayHint button{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:6px 12px;border-radius:11px;border:1px solid var(--border);background:var(--panel);color:var(--ink);font:inherit;font-weight:650;text-decoration:none;cursor:pointer}
+#demoUI .displayHint .hintLink{background:var(--sel);border-color:var(--sel);color:#fffdf3}
+#demoUI .displayHint button:disabled{opacity:.6;cursor:wait}
+#demoUI .langChoices{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #demoUI.testing:not(.pure) .wrap{display:grid;grid-template-columns:minmax(0,1fr) 309px;width:min(94vw,calc((100svh - 242px)*1.66 + 332px),1640px);gap:22px;align-items:center}
 #demoUI .testRail{padding:19px;max-height:calc(100svh - 135px);overflow:auto;min-width:0}
 #demoUI .testRail .paneTitle h2{font-size:17px}

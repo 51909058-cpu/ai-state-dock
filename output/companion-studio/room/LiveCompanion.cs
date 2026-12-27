@@ -95,10 +95,19 @@ sealed class LiveCompanion : Form
             e.Handled = true;
             Uri uri;
             if (!check && e.IsUserInitiated && Allowed(core.Source, false) &&
-                Uri.TryCreate(e.Uri, UriKind.Absolute, out uri) && uri.Scheme == "https")
+                Uri.TryCreate(e.Uri, UriKind.Absolute, out uri) &&
+                (uri.Scheme == "https" || (uri.Scheme == "http" && uri.IsLoopback)))
             {
                 try { Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }); }
                 catch (Exception) { MessageBox.Show("无法打开外部链接，请检查默认浏览器。"); }
+            }
+        };
+        core.WebMessageReceived += (sender, e) => {
+            if (check) return;
+            try {
+                if (e.TryGetWebMessageAsString() == "start-service") StartBundledService();
+            } catch (Exception) {
+                // Ignore unrelated page messages.
             }
         };
         core.NavigationCompleted += async (sender, e) => {
@@ -128,6 +137,28 @@ sealed class LiveCompanion : Form
             watchdog.Start();
         }
         Step("load");core.Navigate(page.AbsoluteUri + "?live=1");
+    }
+    void StartBundledService()
+    {
+        string python = Path.Combine(Root, "python", "python.exe");
+        string script = Path.Combine(Root, "start_service.py");
+        if (!File.Exists(python) || !File.Exists(script)) {
+            MessageBox.Show("当前目录没有内置状态服务。请使用包含 python 文件夹的便携版，或先运行源码目录的「启动状态台.cmd」。",
+                "栖光工作室");
+            return;
+        }
+        try {
+            var start = new ProcessStartInfo {
+                FileName = python,
+                Arguments = "-B \"" + script + "\"",
+                WorkingDirectory = Root,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            Process.Start(start);
+        } catch (Exception e) {
+            MessageBox.Show("无法启动本机状态服务：" + e.Message, "栖光工作室");
+        }
     }
     async Task<bool> WaitFor(string condition, int attempts)
     {
@@ -279,4 +310,3 @@ sealed class LiveCompanion : Form
         }
     }
 }
-

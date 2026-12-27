@@ -262,6 +262,52 @@ function mountDisplay() {
   },displayPeriod);
 }
 
+// The cast button only exists on the loopback HTTP studio. Offline HTML and the
+// EXE's embedded file:// page explain why casting is unavailable here and offer
+// the working route instead of leaving the user with a silently hidden button.
+function mountDisplayHint() {
+  const host=document.querySelector('.underDevice');
+  if(!host)return;
+  let hint=document.querySelector('#display-mode-hint');
+  if(!hint){
+    hint=document.createElement('div');
+    hint.id='display-mode-hint';hint.className='displayHint';hint.setAttribute('role','note');
+    const tools=document.querySelector('#display-tools');
+    if(tools&&tools.parentNode===host)host.insertBefore(hint,tools);else host.append(hint);
+  }
+  const local=socketsAvailable&&['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  const en=I18n.lang==='en';
+  const webview=window.chrome?.webview;
+  const href='http://127.0.0.1:8765/studio';
+  if(local&&!previewOnly){hint.hidden=true;hint.replaceChildren();return;}
+  hint.hidden=false;
+  if(local&&previewOnly){
+    hint.innerHTML='<strong>'+(en?'Preview page':'预览页面')+'</strong><p>'+
+      (en?'Casting is disabled on preview and rehearsal pages. Open the live studio to cast.'
+        :'预览和预演页面不会投送。请回到实时工作室再投送。')+
+      '</p><div class="hintActions"><a class="hintLink" href="'+href+'" target="_blank" rel="noopener">'+
+      (en?'Open live studio':'打开实时工作室')+'</a></div>';
+    return;
+  }
+  const title=en?'Casting is only available from the local service page':'当前页面不能直接投送';
+  const body=en
+    ?'This is the offline / embedded EXE page. Start the local status service, then open the casting page in your browser (http://127.0.0.1:8765/studio), switch to <b>Panel</b> and press <b>Cast to device</b>.'
+    :'当前是离线或 EXE 内嵌页面。请先启动本机状态服务，再用浏览器打开投送页（http://127.0.0.1:8765/studio），切到顶部「单片机」后点击「投送到实体屏」。';
+  const guide=webview
+    ?(en?'With the bundled runtime, “Start local service” opens the browser for you.':'带内置运行时时，可以直接点「启动本机服务」，服务启动后会自动打开浏览器。')
+    :(en?'Offline HTML cannot start a process: double-click “启动状态台.cmd” next to the EXE first.':'离线打开的 HTML 不能自行启动进程：请先双击同目录的「启动状态台.cmd」，再打开投送页。');
+  hint.innerHTML='<strong>'+title+'</strong><p>'+body+'</p><p class="hintNote">'+guide+'</p><div class="hintActions">'+
+    (webview?'<button type="button" id="display-start-service">'+(en?'Start local service':'启动本机服务')+'</button>':'')+
+    '<a class="hintLink" href="'+href+'" target="_blank" rel="noopener">'+(en?'Open casting page in browser':'在浏览器打开投送页')+'</a></div>';
+  const start=hint.querySelector('#display-start-service');
+  if(start)start.addEventListener('click',()=>{
+    if(!webview)return;
+    start.disabled=true;start.textContent=en?'Starting…':'正在启动…';
+    try{webview.postMessage('start-service');}catch{}
+    window.setTimeout(()=>{if(start.isConnected){start.disabled=false;start.textContent=en?'Start local service':'启动本机服务';}},5000);
+  });
+}
+
 function previewSettings() {
   const occupied=slots.filter(slot=>slot.id);
   return {layout:soloLayout,sky:skyControl.value,ids:occupied.map(rosterKey),

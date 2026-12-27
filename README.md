@@ -2,7 +2,9 @@
 
 一个会陪你工作的 2.5D 桌宠工作间。住客会在工位写代码，忙完了给自己倒杯茶，也可能端起一碗白饭。可以让他们独住，或在双人间、四人间一起看电视、玩游戏、打牌。
 
-> 2026-12-27 · 漫境工作台、Windows 本机 AI 检测、最多四人入住、全员坐姿调整和猜拳互动。
+> 2026-12-27 · 漫境工作台、Windows 本机 AI 检测、最多四人入住、全员坐姿调整和猜拳互动；补充投送引导、一键状态服务、Claude Code/Gemini/hooks 来源、用量账本、头顶状态高亮、英文界面、Windows 安装器和 CI。
+
+本次增强的范围、验证与限制见 [2026-12-27 增强说明](docs/release-2026-12-27.md)。
 
 **[中文使用说明](使用说明.md)** · [本机 AI 入住](#本机-ai-入住) · [数据与隐私](PRIVACY.md) · [参与开发](CONTRIBUTING.md)
 
@@ -10,7 +12,7 @@
 
 | 我想做什么 | 从这里开始 |
 | --- | --- |
-| 直接运行 Windows 便携版 | 完整解压后双击 `栖光实时陪伴.exe` |
+| 直接运行 Windows 便携版 | 完整解压后双击 `栖光实时陪伴.exe`；真实状态与浏览器投送用同目录 `启动状态台.cmd` |
 | 从 GitHub 源码体验 | 安装 Python，双击 `打开工作室.cmd` |
 | 自动检测本机 AI | 运行 Windows EXE，在状态栏选 1～4 位住客 |
 | 用模拟数据看彩蛋 | 双击 `打开彩蛋试映室.cmd`，不会读取真实账号 |
@@ -37,11 +39,27 @@ python -B build.py --studio
 
 工作室与试映室默认开启彩蛋。在地址末尾加 `?eggs=0` 可以关闭彩蛋和房间动态装饰。已有参数时追加 `&eggs=0`。去掉该参数后刷新即可恢复。试映室的钟随所选场景走时，普通工作室使用本机时间。
 
+![工作室互动演示](docs/demo.gif)
+
+## 一键状态服务与实体屏投送（Windows）
+
+Windows 便携包已内置 Python 运行时、`server.py` 和启动脚本，不需要另装 Python。
+
+1. 完整解压便携包后双击 **`启动状态台.cmd`**。它会用内置运行时在 `127.0.0.1:8765` 启动状态服务，并自动打开实时工作室。服务已在运行时只打开页面。
+2. 打开顶部 **「单片机」** 页，在 800×480 预览下方的卡片里点 **「投送到实体屏」**。这就是画面传入 ESP32-P4 的入口。
+3. 也可以在 EXE 的「单片机」页点 **「启动本机服务」**，服务启动后会自动打开浏览器。该按钮需要便携包内的 `python` 文件夹。
+
+投送按钮只存在于本机 HTTP 页面 `http://127.0.0.1:8765/studio`。直接双击 HTML 或 EXE 内嵌的 `file://` 页面时，页面现在会明确说明原因，并提供 **「在浏览器打开投送页」** 按钮；不会再只显示一个空预览。局域网触摸屏与 USB 固件配置见 [P4 实体屏互动](#p4-实体屏互动)。
+
+Windows 安装器由 `desktop/installer.iss` 生成，安装到当前用户目录并创建开始菜单快捷方式。当前默认**未签名**，SmartScreen 可能提示；正式发布应使用自己的代码签名证书为 EXE 和安装器签名。设置 `AI_STATE_DOCK_CERT_THUMBPRINT`（可选 `AI_STATE_DOCK_TIMESTAMP_URL`）后，`pack_windows.py` 与 `build_installer.ps1` 会调用 `desktop/sign_artifacts.ps1` 通过 `signtool` 签名；证书需先安装到当前用户证书存储，仓库不保存证书或密钥。升级安装不会删除 `%LOCALAPPDATA%\ai-state-dock` 中的设置、用量与凭据。
+
 ## 怎么玩
 
 - **摸头**　在空闲住客头部按住 0.6 秒，移动不超过 10 像素。Grok 连摸三次有不同的反应。
 - **指派**　点一次查看近况，再点一下选择家具。点空地或按 Esc 取消。正在打牌的住客会先抗议一次。
 - **工作**　真实任务优先。工作气泡来自本地剧本，不读取模型隐藏思考。右上角可以编辑情境台词。
+- **头顶状态**　收到「等待确认」「出错」或刚完成时，住客头顶的对话气泡会高亮并放大脉冲，底部状态徽标同步放大发光；不会弹出系统通知。
+- **英文界面**　工作间右上角 `EN / 中文`，或齿轮 →「语言 / Language」切换界面；状态台在设置里切换。控件和状态已双语，剧情台词与自定义台词保持原文。选择保存在本机。
 - **试映室**　按「互动」「日常」「同住」「时令」挑选，按「重播」重复体验。试试点一下 DeepSeek 嘴边的米粒，在家具场景里点击金圈，或在「双人小剧场」里切换 18 组剧本。遇到有 DeepSeek 的 6 组剧本，还能现场换上 DSH 装扮。试映室会跳过部分等待时间，用预设场景复现彩蛋，不接入实际账号或实体屏。
 - **形象与装扮**　右上角「设置 → 住客与工位」里的装扮按工位保存，不按角色共享。DSH 来源默认使用黑发 DSH 装扮；Coopanion 自选 DeepSeek 形象时保持普通蓝发。给一个工位换装或改回普通装扮，不会改到同角色的另一个工位；浏览器和 Windows 陪伴程序分别在本地保存偏好。
 
@@ -67,9 +85,10 @@ python -B build.py --studio
 
 只体验桌宠无须执行这一节。下列组件与离线试映室分开运行。
 
-- **状态服务**　安装 `python -m pip install -r requirements.txt` 后运行 `python server.py --host 127.0.0.1 --port 8765`。浏览器打开 `http://127.0.0.1:8765/` 查看状态台，`/studio` 进入工作室。只使用本机时保持回环地址。启用前请查阅 [数据说明](PRIVACY.md)。
-- **状态来源**　内置 Codex、DeepSeek Harness、Coopanion、Antigravity。适配器见 `state_sources/`、`integrations/`、`mcp_bridge.py`。Antigravity 来源只读它的本地会话库，按 `IDLE/BUSY/RUNNING` 显示空闲或运行中，运行期间约每 2 秒检查一次；状态台的形象别名把 Antigravity 对应到 Gemini。适配器只在服务启动时扫描，改完或新增适配器要重启服务；`/local-ai` 的“本机发现”列表每 30 秒自动刷新。DSH 插件需要已有的 DeepSeek Harness 配置，安装脚本会修改所选配置，请先阅读脚本。
-- **Windows 启动器**　需要 x64 Windows、.NET Framework 编译器和 WebView2。运行 `desktop/build.ps1` 会按需下载 WebView2 SDK，再运行 `python output/companion-studio/room/build_live.py` 编译实时陪伴。仓库不附带运行库或已编译程序。备好 SDK 后也可直接运行 `python -B pack_windows.py`，构建便携 ZIP 和 SHA-256 校验文件。
+- **状态服务**　Windows 便携包用 `启动状态台.cmd` 即可；源码环境安装 `python -m pip install -r requirements.txt` 后运行 `python -B start_service.py`，或 `python server.py --host 127.0.0.1 --port 8765`。浏览器打开 `http://127.0.0.1:8765/` 查看状态台，`/studio` 进入工作室。只使用本机时保持回环地址。启用前请查阅 [数据说明](PRIVACY.md)。
+- **状态来源**　内置 Codex、DeepSeek Harness、Coopanion、Antigravity，并新增 **Claude Code（`claude`）**、**Gemini CLI（`gemini`）** 与 **通用 hooks（`hooks`）**。适配器见 `state_sources/`、`integrations/`、`mcp_bridge.py`；接入 CLI、hook 示例、字段与局限见 [docs/adapters.md](docs/adapters.md)。Claude Code 优先用 hook 事件，否则只读扫描最近会话文件尾部推断；Gemini 没有 hook 时按会话修改时间推断；两者都可能延迟或误判，hook 更准确。Antigravity 来源只读它的本地会话库，按 `IDLE/BUSY/RUNNING` 显示空闲或运行中，运行期间约每 2 秒检查一次；状态台的形象别名把 Antigravity 对应到 Gemini。适配器只在服务启动时扫描，改完或新增适配器要重启服务；`/local-ai` 的“本机发现”列表每 30 秒自动刷新。DSH 插件需要已有的 DeepSeek Harness 配置，安装脚本会修改所选配置，请先阅读脚本。
+- **用量账本**　状态台「额度与余额」显示 Codex 额度、DeepSeek 余额，以及本机 `%LOCALAPPDATA%\ai-state-dock\usage-ledger\` 中经 `integrations/report_agent.py` 上报的今日 token/成本、上下文占用、限额与告警（上下文达到 80%/95%、限额达到 90%/100% 时高亮）。只保存聚合数字，不保存原始对话；详见 [docs/adapters.md](docs/adapters.md)。
+- **Windows 启动器与分发包**　需要 x64 Windows、.NET Framework 编译器和 WebView2。运行 `desktop/build.ps1` 会按需下载 WebView2 SDK，再运行 `python output/companion-studio/room/build_live.py` 编译实时陪伴。`python -B pack_windows.py` 默认先通过 `prepare_runtime.py` 下载并校验 Python 3.12.10 嵌入式运行时，安装 `websockets`/`pyserial` 到包里，生成 `output/栖光工作室-Windows-x64.zip` 和 `.sha256`；只想要离线版可加 `--without-runtime`。备好 Inno Setup 6 后运行 `.\desktop\build_installer.ps1` 生成 `output/栖光工作室-Setup-x64.exe`。仓库不附带已编译程序或签名证书。
 - **扩展屏**　`firmware/hwayeh-p4-smoke/` 包含 ESP-IDF 5.5.3 工程和可选串口桥。按板卡版本选择配置，使用本地环境变量 `IDF_PATH`、`IDF_TOOLS_PATH` 指定工具路径。网络、配对和服务地址留给使用者在本地配置。无需为软件体验执行烧录、开机自启或防火墙脚本。
 
 ## P4 实体屏互动
@@ -92,14 +111,20 @@ npm test
 npm run test:panel
 ```
 
-`npm run test:panel` 需要先运行 `python -B build.py --panel` 生成 P4 互动预演页。
+`npm run test:panel` 需要先运行 `python -B build.py --panel` 生成 P4 互动预演页；但 `--panel` 会提前退出，不生成主回归使用的彩蛋试映室，所以顺序是：先运行 `python -B build.py` 构建主页面并通过 `npm test`，之后再运行 `python -B build.py --panel`。
 
 安装状态服务依赖后，可用 `python -B lab/check_interfaces.py` 验证模拟 Codex 状态和额度数据。Windows 还需要上文的 WebView2 SDK，可把 DLL 所在目录作为参数传入。测试只编译并执行数据转换，不启动陪伴窗口或请求账号。
+
+新增来源与用量账本使用离线合成数据验证，不读取真实会话：`python -B lab/check_agent_sources.py`。Windows 便携运行时可用 `output\runtime\python\python.exe start_service.py --no-browser --port 8791` 配合临时 `LOCALAPPDATA` 做冒烟测试。示例演示 GIF 由 `scripts/demo/capture.cjs` 与 `scripts/demo/make_demo.py` 生成，用法与依赖见 [scripts/demo/README.md](scripts/demo/README.md)。
 
 Windows 编译后可运行 `栖光实时陪伴.exe --check-discovery`，它使用独立的 WebView2 测试配置检查进程识别和名单显示，禁用真实状态及额度请求。`tests/process-roster.cjs` 通过模拟进程和状态源验证入住、接管与断线恢复。
 
 更多回归脚本位于 `output/companion-studio/tests/`。从 `room/` 运行时，先创建同级目录 `../evidence/atelier` 与 `../evidence/layout`，例如运行 `node ../tests/living-plus.cjs ./AI-2.5D-工作间.html`。旧版 `portable.py`、历史录制和对比脚本依赖另行生成的验证报告、媒体或二进制文件，不属于离线页面构建步骤。
 
+仓库提供 `.github/workflows/ci.yml`（Windows 构建与回归）和 `release.yml`（推送 `v*` 标签时构建 ZIP/安装器并发布 Release 附件）。CI 使用 runner 自带的 Edge 作为 `CHROMIUM`，不包含任何签名证书或账号密钥。
+
 ## 许可
+
+> **许可提醒：** MIT 仅覆盖本项目原创代码，不覆盖角色美术、设定和第三方素材；部分角色与相关衍生美术按 CC BY-NC-SA 4.0 提供（须署名、非商业使用、相同方式共享），不能据代码许可推定整个成品可商用，商用前请逐项核对 [素材与第三方声明](THIRD_PARTY.md)。
 
 原创代码采用 [MIT](LICENSE)。**角色美术、设定、第三方素材和组件各自适用原许可，不能据代码许可推定整个成品可商用。** 详见 [素材与第三方声明](THIRD_PARTY.md)。本项目为非官方同人作品，与所提及的品牌无隶属或背书关系。
