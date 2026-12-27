@@ -19,13 +19,14 @@
 
 1. 用数据线把核心板靠近 BOOT/RST 的 USB-C 接到电脑，确认出现 CH343 串口（例如 `COM3`）。
 2. 先关闭占用串口的程序（`usb_bridge.py`、串口监视器等）。首次使用建议先备份原 Flash，方法见 [接线、设置与单片机注意事项](../../WIRING-AND-CAUTIONS.md)。
-3. 安装 Python 3.11+ 与 `esptool`（例如在 ESP-IDF 终端中，或 `python -m pip install esptool`），然后在 PowerShell 运行：
+3. 先运行 `.\flash.ps1 -CheckOnly` 核对三个镜像。此命令完全离线，不打开串口。正式写入需要显式指定端口，也会在写入前核验三份 SHA-256。
+4. 安装 Python 3.11+ 与 `esptool`（例如在 ESP-IDF 终端中，或 `python -m pip install esptool`），然后在 PowerShell 运行：
 
 ```powershell
 .\flash.ps1 -Port COM3
 ```
 
-也可以直接执行等价命令（把 `<COM3>` 换成实际串口）：
+如果手动调用 esptool，请先校验镜像，再将 COM3 换成实际设备端口。以下命令会写入所列分区。
 
 ```powershell
 python -m esptool --chip esp32p4 --port COM3 --baud 460800 write_flash `
@@ -44,7 +45,7 @@ python -m esptool --chip esp32p4 --port COM3 --baud 460800 write_flash 0x10000 h
 烧录后断开烧录工具并重新上电/复位。在电脑上用带 `pyserial`、`websockets` 的 Python 运行：
 
 ```powershell
-python usb_bridge.py --port COM3 --studio
+python ..\..\usb_bridge.py --port COM3 --studio
 ```
 
 保持桥接程序运行，然后在工作室页面 `http://127.0.0.1:8765/studio` 连接实时状态，切到「单片机」并点击「投送到实体屏」。USB 桥接与串口监视器不能同时占用同一个 COM 口。

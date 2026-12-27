@@ -98,7 +98,7 @@ def _context_snapshot(raw) -> tuple[dict, list[dict]]:
     return {"used_tokens": used, "limit_tokens": limit, "percent": percent}, [alert] if alert else []
 
 
-def _limits_snapshot(raw) -> tuple[list[dict], list[dict]]:
+def _limits_snapshot(raw, now_ms: int) -> tuple[list[dict], list[dict]]:
     limits: list[dict] = []
     alerts: list[dict] = []
     if not isinstance(raw, list):
@@ -116,6 +116,9 @@ def _limits_snapshot(raw) -> tuple[list[dict], list[dict]]:
         reset = item.get("resets_at")
         if type(reset) is not int or not 0 <= reset <= MAX_RESET_SECONDS:
             reset = None
+        if reset is not None and reset * 1000 <= now_ms:
+            # The old percentage says nothing about the new window.
+            continue
         limits.append({"name": name, "used_percent": used, "resets_at": reset})
         if used >= 100:
             level = "critical"
@@ -154,6 +157,8 @@ def _load_source(path: Path, now_ms: int) -> dict | None:
         return None
 
     today_raw = payload.get("today") if isinstance(payload.get("today"), dict) else {}
+    if time.localtime(observed // 1000)[:3] != time.localtime(now_ms // 1000)[:3]:
+        today_raw = {}
     today = {
         "input_tokens": _count(today_raw.get("input_tokens")),
         "output_tokens": _count(today_raw.get("output_tokens")),
@@ -162,7 +167,7 @@ def _load_source(path: Path, now_ms: int) -> dict | None:
         "cost_usd": _cost(today_raw.get("cost_usd")),
     }
     context, context_alerts = _context_snapshot(payload.get("context"))
-    limits, limit_alerts = _limits_snapshot(payload.get("limits"))
+    limits, limit_alerts = _limits_snapshot(payload.get("limits"), now_ms)
     alerts: list[dict] = []
     for alert in (*context_alerts, *limit_alerts):
         if alert not in alerts:

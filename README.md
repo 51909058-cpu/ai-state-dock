@@ -8,6 +8,8 @@
 
 一个会陪你工作的 2.5D 桌宠工作间。住客会在工位写代码，忙完了给自己倒杯茶，也可能端起一碗白饭。可以让他们独住，或在双人间、四人间一起看电视、玩游戏、打牌。
 
+**[下载 Windows 安装版](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Setup-x64.exe)** · **[便携版 ZIP](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Windows-x64.zip)** · [版本记录与校验文件](https://github.com/51909058-cpu/ai-state-dock/releases/latest)
+
 > **English TL;DR** — AI State Dock is a local-first, hand-drawn 2.5D **AI desktop companion and workroom** for Windows. It watches the status of local AI coding agents (Codex, Claude Code, Gemini CLI, DeepSeek Harness, Coopanion, Antigravity, and generic hooks) and turns their tasks into animated residents in a four-person room. Optional **ESP32-P4 Wi-Fi display casting**, one-click portable Windows runtime, offline demo scenes, usage ledger, and English UI are included. [Read the English guide](README_EN.md).
 
 > 2026-12-27 · 漫境工作台、Windows 本机 AI 检测、最多四人入住、全员坐姿调整和猜拳互动；补充投送引导、一键状态服务、Claude Code/Gemini/hooks 来源、用量账本、头顶状态高亮、英文界面、Windows 安装器和 CI。
@@ -54,7 +56,7 @@ python -B build.py --studio
 
 Windows 便携包已内置 Python 运行时、`server.py` 和启动脚本，不需要另装 Python。
 
-1. 完整解压便携包后双击 **`启动状态台.cmd`**。它会用内置运行时在 `127.0.0.1:8765` 启动状态服务，并自动打开实时工作室。服务已在运行时只打开页面。
+1. 完整解压便携包后双击 **`启动状态台.cmd`**。它会用内置运行时在 `127.0.0.1:8765` 启动状态服务，并自动打开实时工作室。重复启动时会核对服务和工作室版本。如果端口被旧服务或其他程序占用，请先退出旧服务或使用其他空闲端口。
 2. 打开顶部 **「单片机」** 页，在 800×480 预览下方的卡片里点 **「投送到实体屏」**。这就是画面传入 ESP32-P4 的入口。
 3. 也可以在 EXE 的「单片机」页点 **「启动本机服务」**，服务启动后会自动打开浏览器。该按钮需要便携包内的 `python` 文件夹。
 
@@ -96,8 +98,8 @@ Windows 安装器由 `desktop/installer.iss` 生成，安装到当前用户目�
 
 - **状态服务**　Windows 便携包用 `启动状态台.cmd` 即可；源码环境安装 `python -m pip install -r requirements.txt` 后运行 `python -B start_service.py`，或 `python server.py --host 127.0.0.1 --port 8765`。浏览器打开 `http://127.0.0.1:8765/` 查看状态台，`/studio` 进入工作室。只使用本机时保持回环地址。启用前请查阅 [数据说明](PRIVACY.md)。
 - **状态来源**　内置 Codex、DeepSeek Harness、Coopanion、Antigravity，并新增 **Claude Code（`claude`）**、**Gemini CLI（`gemini`）** 与 **通用 hooks（`hooks`）**。适配器见 `state_sources/`、`integrations/`、`mcp_bridge.py`；接入 CLI、hook 示例、字段与局限见 [docs/adapters.md](docs/adapters.md)。Claude Code 优先用 hook 事件，否则只读扫描最近会话文件尾部推断；Gemini 没有 hook 时按会话修改时间推断；两者都可能延迟或误判，hook 更准确。Antigravity 来源只读它的本地会话库，按 `IDLE/BUSY/RUNNING` 显示空闲或运行中，运行期间约每 2 秒检查一次；状态台的形象别名把 Antigravity 对应到 Gemini。适配器只在服务启动时扫描，改完或新增适配器要重启服务；`/local-ai` 的“本机发现”列表每 30 秒自动刷新。DSH 插件需要已有的 DeepSeek Harness 配置，安装脚本会修改所选配置，请先阅读脚本。
-- **用量账本**　状态台「额度与余额」显示 Codex 额度、DeepSeek 余额，以及本机 `%LOCALAPPDATA%\ai-state-dock\usage-ledger\` 中经 `integrations/report_agent.py` 上报的今日 token/成本、上下文占用、限额与告警（上下文达到 80%/95%、限额达到 90%/100% 时高亮）。只保存聚合数字，不保存原始对话；详见 [docs/adapters.md](docs/adapters.md)。
-- **Windows 启动器与分发包**　需要 x64 Windows、.NET Framework 编译器和 WebView2。运行 `desktop/build.ps1` 会按需下载 WebView2 SDK，再运行 `python output/companion-studio/room/build_live.py` 编译实时陪伴。`python -B pack_windows.py` 默认先通过 `prepare_runtime.py` 下载并校验 Python 3.12.10 嵌入式运行时，安装 `websockets`/`pyserial` 到包里，生成 `output/栖光工作室-Windows-x64.zip` 和 `.sha256`；只想要离线版可加 `--without-runtime`。备好 Inno Setup 6 后运行 `.\desktop\build_installer.ps1` 生成 `output/栖光工作室-Setup-x64.exe`。仓库不附带已编译程序或签名证书。
+- **用量账本**　状态台「额度与余额」显示 Codex 额度、DeepSeek 余额，以及本机 `%LOCALAPPDATA%\ai-state-dock\usage-ledger\` 中经 `integrations/report_agent.py` 上报的今日 token/成本、上下文占用、限额与告警（上下文达到 80%/95%、限额达到 90%/100% 时高亮）。账本会保留自填账号别名和模型标签，不保存原始对话。请使用匿名别名。详见 [docs/adapters.md](docs/adapters.md)。
+- **Windows 启动器与分发包**　需要 x64 Windows、.NET Framework 编译器和 WebView2。运行 `desktop/build.ps1` 会按需下载 WebView2 SDK，再运行 `python output/companion-studio/room/build_live.py` 编译实时陪伴。`python -B pack_windows.py` 默认先通过 `prepare_runtime.py` 下载并校验 Python 3.12.10 嵌入式运行时，安装 `websockets`/`pyserial` 到包里，生成 `output/Qiguang-Windows-x64.zip` 和 `.sha256`；只想要离线版可加 `--without-runtime`。备好 Inno Setup 6 后运行 `.\desktop\build_installer.ps1` 生成 `output/Qiguang-Setup-x64.exe`。仓库不附带已编译程序或签名证书。
 - **扩展屏**　`firmware/hwayeh-p4-smoke/` 包含 ESP-IDF 5.5.3 工程和可选串口桥。按板卡版本选择配置，使用本地环境变量 `IDF_PATH`、`IDF_TOOLS_PATH` 指定工具路径。网络、配对和服务地址留给使用者在本地配置。无需为软件体验执行烧录、开机自启或防火墙脚本。接线、外接 5V、共地、烧录与故障排查请看 [接线、供电与单片机注意事项](firmware/hwayeh-p4-smoke/WIRING-AND-CAUTIONS.md)；不想自己配置 Wi-Fi 时可先烧录 [通用 USB 工作室固件](firmware/hwayeh-p4-smoke/prebuilt/usb-studio-rev1/README.md) 并用 `usb_bridge.py --studio` 接入。
 
 ## P4 实体屏互动

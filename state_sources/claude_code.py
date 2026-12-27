@@ -108,7 +108,7 @@ class ClaudeCodeSource(StateSource):
         self.root = Path(override).expanduser() if override else Path.home() / ".claude"
         self.event_file = data_dir() / "agent-events" / "claude.json"
 
-    def _infer(self, now: float) -> str | None:
+    def _infer(self, now: float, after_ms: int = 0) -> str | None:
         candidates = recent_files(
             self.root / "projects",
             suffixes=(".jsonl",),
@@ -121,11 +121,15 @@ class ClaudeCodeSource(StateSource):
             budget_seconds=CLAUDE_SCAN_BUDGET_SECONDS,
             now=now,
         )
-        for path, _mtime in candidates:
+        for path, candidate_mtime in candidates:
+            if int(candidate_mtime * 1000) <= after_ms:
+                continue
             tail = read_tail(path, CLAUDE_TAIL_BYTES)
             if tail is None:
                 continue
             data, mtime = tail
+            if int(mtime * 1000) <= after_ms:
+                continue
             state = infer_state_from_tail(data, mtime, now)
             if state is not None:
                 return state
@@ -133,10 +137,11 @@ class ClaudeCodeSource(StateSource):
 
     def poll(self) -> dict | None:
         try:
-            state = read_event_state(self.event_file, self.name)
-            if state is not None:
-                return {"state": state, "text": TEXT[state]}
-            state = self._infer(time.time())
+            now = time.time()
+            state = read_event_state(self.event_file, self.name, now_ms=int(now * 1000),
+                                     newer_state=lambda after: self._infer(now, after))
+            if state is None:
+                state = self._infer(now)
             if state is not None:
                 return {"state": state, "text": TEXT[state]}
         except Exception:

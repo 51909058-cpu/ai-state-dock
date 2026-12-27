@@ -24,10 +24,10 @@ jobs:
       PYTHONIOENCODING: utf-8
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -35,7 +35,7 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '22'
 
@@ -64,6 +64,25 @@ jobs:
 
       - name: Run offline source and usage-ledger checks
         run: python -B lab/check_agent_sources.py
+
+      - name: Check startup, display ownership and input forwarding
+        run: |
+          python -B lab/check_service.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B lab/check_display.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node lab/check-display.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B firmware/hwayeh-p4-smoke/tests/relay_test.py
+
+      - name: Check firmware images and flashing commands offline
+        run: ./firmware/hwayeh-p4-smoke/tests/flash_test.ps1
+
+      - name: Check standalone guide in settings
+        working-directory: output/companion-studio/room
+        run: |
+          New-Item -Force -ItemType Directory ../evidence | Out-Null
+          node ../tests/guide-check.cjs ./AI-2.5D-工作间.html
 
       - name: Build P4 panel preview
         run: python -B build.py --panel

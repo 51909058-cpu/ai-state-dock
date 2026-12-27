@@ -1,9 +1,9 @@
 # 本机 AI 状态源与用量账本接入说明
 
-本文档说明新增的三个状态来源（`claude`、`gemini`、`hooks`）、上报 CLI `integrations/report_agent.py`，以及本机用量账本 `usage_ledger.py`。
+状态服务已接入 `claude`、`gemini`、`hooks` 和用量账本。可以用 `integrations/report_agent.py` 上报状态与汇总数字，在本机状态台的「额度与余额」查看。
 
 - 适配器在服务启动时自动发现，默认每 2 秒轮询一次；适配器只返回 `state`、`text` 等允许字段，`source` 由服务端填写。
-- 不使用网络，不上传数据，不自动修改任何 AI 工具的配置文件。
+- 这三个状态适配器、上报脚本和账本读取器在本机运行，无需联网，也不会自动修改任何 AI 工具的配置文件。独立的账号额度查询与数据范围见 [数据与隐私](../PRIVACY.md)。
 - 状态文本是固定通用短语，例如「Claude Code 正在工作」。适配器不会把事件文件里的自定义 `text` 原样透传给界面，也不会读取提示词、工具命令、文件内容或模型隐藏思考用于显示。
 
 ## 数据目录与文件
@@ -49,12 +49,16 @@
 
 | 事件状态 | 保持原状态 | 之后 | 再之后 |
 | --- | --- | --- | --- |
-| `busy` | 30 秒 | 上报 `idle`，最多到第 10 分钟 | 事件失效（`None`） |
-| `waiting` | 30 分钟 | 上报 `idle`，最多到第 60 分钟 | 事件失效（`None`） |
-| `done` / `error` | 90 秒 | 上报 `idle`，最多到第 10 分钟 | 事件失效（`None`） |
+| `busy` | 30 秒 | 暂按 `idle` 处理，最多到第 10 分钟 | 事件失效（`None`） |
+| `waiting` | 30 分钟 | 暂按 `idle` 处理，最多到第 60 分钟 | 事件失效（`None`） |
+| `done` / `error` | 90 秒 | 暂按 `idle` 处理，最多到第 10 分钟 | 事件失效（`None`） |
 | `idle` | 24 小时 | — | 事件失效（`None`） |
 
-事件失效或文件不存在时，Claude 和 Gemini 会继续尝试本机会话推断；`hooks` 没有后备来源，直接返回 `None`。服务端会把未刷新的来源显示为「等待上报/暂不可用」。这样不会永久停留在 `busy`。
+在表中「暂按 `idle` 处理」的时间段，Claude 和 Gemini 若发现比事件更新的会话证据，会优先使用该证据。仍有效的事件（包括明确上报的 `idle`、`waiting` 和 `error`）保持优先。事件完全失效或文件缺失时，两者尝试本机会话推断，通用 `hooks` 返回 `None`。
+
+### Codex 的状态与额度
+
+优先采用所绑对话的实时状态。没有实时状态时，未绑定对话、日志缺失、没有有效回合事件，或日志已静默至少 120 秒，适配器都会返回 `None`。服务会让旧状态过期。仅含额度记录的日志仍可更新额度，不会让工作室误判 Codex 正在空闲。
 
 ### Claude Code（`claude`）
 
@@ -248,25 +252,25 @@ python integrations/report_agent.py --source hooks --state error
 --no-transcript-usage
 ```
 
-- `--today-*` 和 `--cost-usd` 是调用方给出的今日**累计值**。CLI 不会自动按自然日清零；需要重置时显式传 `0` 或新的累计值。
+- `--today-*` 和 `--cost-usd` 是调用方给出的今日**累计值**。按本机自然日统计。跨日后读取和合并写入都会清零旧的 `today`，新一天的首次上报只填入本次提供的数值。
 - `--limit` 每次出现都会替换整个 `limits` 列表；名称和百分比用 `=` 分隔，可选的 `:RESET_UNIX` 是 Unix **秒**时间戳（不是毫秒）。可重复传入多个额度。
-- 写入采用**按字段合并**：不传的字段保留已有用量文件里的值；显式传 `0` 才会清零；`--limit` 出现时替换整个额度列表。`--usage-json` 的字段覆盖旧值，显式命令行字段再覆盖 `--usage-json`。
+- 写入采用**按字段合并**。未传字段保留原有有效值，显式传 `0` 可以清零。`--usage-json` 的字段覆盖旧值，显式命令行字段再覆盖 `--usage-json`。超过 48 小时未更新的记录只继承显示名称、账号标签、模型名和上下文上限。
 - 事件文件和用量文件都采用临时文件 + 原子替换，但没有跨进程锁；同一来源的多个进程同时上报时，最后一次替换者生效，需要严格累计的调用方应自行串行化。
 - `observed_at` 总是由 CLI 写入当前时间（毫秒），`source` 取 `--source`，`label` 在未提供时按来源使用 `Claude Code`、`Gemini CLI`、`外部工具` 或来源名本身。
-- `--context-limit` 未提供且没有旧值时，只要写入了上下文已用值（包括从 transcript 推断），默认按 `200000` 处理；显式传 `0` 会保留为 0（此时无法计算百分比）。已有非零上限在没有新参数时保留。
+- `--context-limit` 未提供且没有旧值时，只要写入了上下文已用值（包括从 transcript 推断），默认按 `200000` 处理；显式传 `0` 会保留为 0（此时无法计算百分比）。后续只更新已用值时会保留原上限，包括显式设定的 `0`。
 - 上下文用量或额度只写调用方给的数字；`usage_ledger.py` 负责计算百分比和告警。
 
 PowerShell 下可以用变量传 JSON，避免引号转义问题：
 
 ```powershell
-$usage = '{"label":"我的工具","model":"example-model","today":{"input_tokens":1200,"output_tokens":300,"cache_read_tokens":40000,"cache_write_tokens":2000,"cost_usd":0.0123},"context":{"used_tokens":48000,"limit_tokens":200000},"limits":[{"name":"5h","used_percent":42.5,"resets_at":1767225600}]}'
+$usage = '{"label":"我的工具","model":"example-model","today":{"input_tokens":1200,"output_tokens":300,"cache_read_tokens":40000,"cache_write_tokens":2000,"cost_usd":0.0123},"context":{"used_tokens":48000,"limit_tokens":200000},"limits":[{"name":"5h","used_percent":42.5,"resets_at":null}]}'
 & "C:\Python312\python.exe" -B "<仓库目录>\integrations\report_agent.py" --source hooks --state busy --usage-json $usage
 ```
 
 或者使用逐项参数：
 
 ```powershell
-& "C:\Python312\python.exe" -B "<仓库目录>\integrations\report_agent.py" --source hooks --state busy --today-input 1200 --today-output 300 --today-cache-read 40000 --today-cache-write 2000 --cost-usd 0.0123 --context-used 48000 --context-limit 200000 --limit "5h=42.5:1767225600"
+& "C:\Python312\python.exe" -B "<仓库目录>\integrations\report_agent.py" --source hooks --state busy --today-input 1200 --today-output 300 --today-cache-read 40000 --today-cache-write 2000 --cost-usd 0.0123 --context-used 48000 --context-limit 200000 --limit "5h=42.5"
 ```
 
 在 `cmd.exe` 中，`--usage-json` 后面的 JSON 需要用双引号包住，并把内部双引号写成 `\"`；PowerShell 示例更省事。路径含中文或空格时，Python 解释器和脚本路径都必须加引号。
@@ -278,7 +282,7 @@ $usage = '{"label":"我的工具","model":"example-model","today":{"input_tokens
 - 从后往前查找最后一条带有 `message.usage` 的主会话 assistant 记录，忽略 `isSidechain` 子代理记录。
 - `context.used_tokens = input_tokens + cache_read_input_tokens + cache_creation_input_tokens + output_tokens`。
 - `model` 取该条记录的 `message.model`（缺失时尝试记录级 `model`）。
-- 上限优先使用 `--context-limit`，否则保留旧的非零上限，否则默认 `200000`。
+- 上限优先使用 `--context-limit`，否则保留已设置的上限（包括 `0`）。首次写入上下文用量且上限从未设置时才默认取 `200000`。
 - 只更新 `context` 和 `model`，**不会把最后一条消息的 token 数当作「今日累计」写入 `today`**；`today` 仍需要由明确的累计上报提供，避免生成误导性的日用量。
 - transcript 缺失、被占用、截断、没有 assistant usage 等情况直接跳过，不报错，也不清除已有用量记录。
 - 加 `--no-transcript-usage` 可完全关闭该读取。
@@ -306,7 +310,7 @@ $usage = '{"label":"我的工具","model":"example-model","today":{"input_tokens
     "limit_tokens": 200000
   },
   "limits": [
-    {"name": "5h", "used_percent": 42.5, "resets_at": 1767225600}
+    {"name": "5h", "used_percent": 42.5, "resets_at": null}
   ]
 }
 ```
@@ -314,7 +318,7 @@ $usage = '{"label":"我的工具","model":"example-model","today":{"input_tokens
 - 文件名 `<source>.json` 必须与 JSON 里的 `source` 一致；文件改名或来源不一致时账本会忽略该文件。
 - `observed_at` 是毫秒时间戳；超过 48 小时或比当前时间晚超过 5 分钟的记录会被忽略。缺失 `observed_at` 也视为损坏并忽略。
 - 其他缺失字段有默认值：`label` 回退为来源名，`account`/`model` 为空字符串，`today` 计数为 0，`context` 为 0，`limits` 为空；账本会重新计算百分比和告警，不信任文件中的这些派生值。
-- `resets_at` 是 Unix 秒时间戳；无效时写成 `null`。
+- `resets_at` 是 Unix 秒时间戳。达到重置时刻的旧窗口会从快照和后续上报中剔除，避免把上一次的告警延续到新窗口。未知重置时间请传 `null` 或省略。
 - `today.cost_usd` 只显示，不设任何阈值告警。
 - `--usage-json` 支持上述嵌套结构；也接受顶层 `input_tokens`/`output_tokens`/`cache_read_tokens`/`cache_write_tokens`/`cost_usd`、`context_used`/`context_limit` 这类简写（`cache_read_input_tokens`、`cache_creation_input_tokens` 作为别名也可识别）。`source` 字段若存在必须与 `--source` 一致，否则整个 `--usage-json` 会被忽略并打印警告。
 
@@ -384,7 +388,8 @@ ledger = usage_ledger.snapshot()
 ## 隐私与数据边界
 
 - 事件文件只存 `source`、`state`、`observed_at` 和固定通用短语 `text`；不存 prompt、`cwd`、`session_id`、工具命令、命令行或输出。
-- `usage-ledger` 只存聚合 token 计数、费用、上下文用量、额度百分比、模型名、显示标签和账号标签；不上传任何一条记录。
+- `usage-ledger` 在本机存储聚合 token 计数、费用、上下文用量、额度百分比、模型名、显示标签和可选账号标签。标签会显示在本机状态台，建议只填匿名别名。
+- 状态台从本机 `/usage` 读取账本，`/local-ai` 也包含这份本机快照。启用 MCP 后，`read_ai_snapshot` 向调用方提供客户端、状态、Codex 额度和 DeepSeek 余额。无论是否指定来源，都不会把用量账本转发给 MCP 客户端。
 - `report_agent.py` 在 hook 模式下会从 stdin 接收完整 JSON（其中可能含提示词），但内存中只取 `hook_event_name` 和 `transcript_path`；其余字段不解析、不落盘、不打印。
 - Claude 会话推断只读记录结构和用量计数；不会把消息正文或 `thinking` 内容作为状态文本，也不读取模型隐藏思考。`report_agent.py` 的 transcript 用量提取只读取最后一条 assistant 的 `usage` 和 `model`。
 - 所有读取都有字节数、文件数或时间预算限制；文件被其他程序占用、损坏或不可读时返回 `None` 或跳过，不阻塞服务轮询。
@@ -400,6 +405,7 @@ ledger = usage_ledger.snapshot()
 - Gemini 合成 `chats/*.json`：最近写入 → `busy`，1 分钟前或 2 小时前 → `idle`，7 小时前/缺失 → `None`；内容损坏不影响 mtime 探测。
 - 通用 `hooks` 桥及 `report_agent.py` 的 Claude stdin 事件映射；事件/用量文件不包含测试用提示词、cwd、会话 ID 或 transcript 路径。
 - 用量账本的缺失字段默认值、上下文百分比 clamp、上下文/额度阈值与告警文案、坏文件/超大文件/过期/未来记录忽略、来源数上限和告警条数上限。
+- 无绑定及缺失日志的 Codex、只有额度的日志、过期事件与新会话的优先级、跨年和过期额度窗口、显式为零的上下文上限以及 MCP 输出范围。
 - 路径包含中文和空格的临时目录。
 
 测试命令（不会读取真实用户会话）：
@@ -413,4 +419,3 @@ python -B lab/check_agent_sources.py
 - **没有在真实 Claude Code、Gemini CLI 或任何 Cursor/Windsurf/Trae 安装上实测**。真实工具版本可能改变会话文件位置、JSONL 字段、hooks 配置格式或 shell 环境；本仓库的测试使用合成数据，只验证本实现的解析和防御行为。
 - Claude transcript 推断和 Gemini mtime 探测都是启发式，不能替代 hook。强烈建议为 Claude Code 配置 hooks；Gemini CLI 是否提供可用的命令 hook 需按其本机版本自行确认。
 - 通用 `hooks` 桥只有一份共享状态；它不知道具体是哪一个外部工具，显示文本也是通用短语。
-- 未修改 `server.py`、`usage.py`、`ui.html`、`output/` 或 `README.md`；`usage_ledger.snapshot()` 以及适配器/CLI 的接入由调用方按现有服务流程合并。

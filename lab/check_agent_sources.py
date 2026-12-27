@@ -28,8 +28,11 @@ if str(ROOT) not in sys.path:
 
 from state_sources import StateSource  # noqa: E402
 from state_sources.claude_code import ClaudeCodeSource  # noqa: E402
+from state_sources.codex import CodexSource  # noqa: E402
 from state_sources.gemini_cli import GeminiCliSource  # noqa: E402
 from state_sources.hook_bridge import HookBridgeSource  # noqa: E402
+from integrations import report_agent  # noqa: E402
+import mcp_bridge  # noqa: E402
 import usage_ledger  # noqa: E402
 
 
@@ -89,6 +92,9 @@ class IsolatedCase(unittest.TestCase):
             "USERPROFILE": str(self.home),
             "AI_STATE_CLAUDE_HOME": str(self.home / ".claude"),
             "AI_STATE_GEMINI_HOME": str(self.home / ".gemini"),
+            "CODEX_HOME": str(self.home / ".codex"),
+            "CODEX_THREAD_ID": "",
+            "AI_STATE_CODEX_THREAD_ID": "",
             "PYTHONDONTWRITEBYTECODE": "1",
         })
         if os.name == "nt" and self.home.drive:
@@ -171,6 +177,45 @@ class IsolatedCase(unittest.TestCase):
 
 
 class TestEventSources(IsolatedCase):
+    def test_unbound_missing_or_quota_only_codex_is_not_idle(self):
+        self.assertIsNone(self.poll_checked(CodexSource()))
+        thread = "00000000-0000-0000-0000-000000000001"
+        with patch.dict(os.environ, {"AI_STATE_CODEX_THREAD_ID": thread}):
+            source = CodexSource()
+        self.assertTrue(source.sessions.is_relative_to(self.home))
+        self.assertIsNone(self.poll_checked(source))
+        path = source.sessions / f"rollout-test-{thread}.jsonl"
+        self.write_jsonl(path, [{"type": "event_msg", "payload": {
+            "type": "token_count", "rate_limits": {
+                "primary": {"window_minutes": 300, "used_percent": 25}}}}])
+        self.assertIsNone(self.poll_checked(source))
+        self.assertEqual(source.usage_snapshot["windows"][0]["remaining"], 75)
+        self.write_jsonl(path, [{"type": "event_msg", "payload": {
+            "type": "task_started", "turn_id": "demo"}}], mode="ab")
+        self.assertEqual(self.poll_checked(source)["state"], "busy")
+        old = time.time() - 180
+        os.utime(path, (old, old))
+        self.assertIsNone(self.poll_checked(source))
+        path.unlink()
+        self.assertIsNone(self.poll_checked(source))
+
+    def test_only_newer_evidence_overrides_inferred_idle(self):
+        now = int(time.time())
+        for source, path in (
+            (ClaudeCodeSource(), self.home / ".claude/projects/p/sample.jsonl"),
+            (GeminiCliSource(), self.home / ".gemini/tmp/p/chats/sample.json"),
+        ):
+            with self.subTest(source=source.name), patch("time.time", return_value=now):
+                self.write_json(path, claude_record("user", "demo"))
+                self.write_event(source.name, "busy", observed_at=(now - 40) * 1000)
+                os.utime(path, (now - 50, now - 50))
+                self.assertEqual(self.poll_checked(source)["state"], "idle")
+                os.utime(path, (now - 1, now - 1))
+                self.assertEqual(self.poll_checked(source)["state"], "busy")
+                for state in ("waiting", "error", "done", "idle"):
+                    self.write_event(source.name, state, observed_at=(now - 10) * 1000)
+                    self.assertEqual(self.poll_checked(source)["state"], state)
+
     def test_event_lifetimes(self):
         claude = ClaudeCodeSource()
         self.assertEqual(claude.name, "claude")
@@ -463,11 +508,12 @@ class TestUsageLedger(IsolatedCase):
 
     def test_snapshot_contract_and_alert_aggregation(self):
         now = now_ms()
+        reset = now // 1000 + 3600
         self.put_usage("claude", {
             "source": "claude",
             "label": "Claude Code",
             "account": "acct",
-            "observed_at": now - 1000,
+            "observed_at": now,
             "model": "claude-x",
             "today": {
                 "input_tokens": 1000,
@@ -478,7 +524,7 @@ class TestUsageLedger(IsolatedCase):
             },
             "context": {"used_tokens": 164000, "limit_tokens": 200000},
             "limits": [
-                {"name": "5h", "used_percent": 92.0, "resets_at": 1767225600},
+                {"name": "5h", "used_percent": 92.0, "resets_at": reset},
                 {"name": "week", "used_percent": 100.0, "resets_at": None},
             ],
         })
@@ -489,7 +535,7 @@ class TestUsageLedger(IsolatedCase):
             "today": {"cost_usd": 999999.0},
             "context": {"used_tokens": 300, "limit_tokens": 100},
             "limits": [
-                {"name": "a", "used_percent": 90.0, "resets_at": 0},
+                {"name": "a", "used_percent": 90.0, "resets_at": None},
                 {"name": "b", "used_percent": 89.9, "resets_at": "bad"},
             ],
         })
@@ -507,7 +553,7 @@ class TestUsageLedger(IsolatedCase):
         claude = by_source["claude"]
         self.assertEqual(set(claude), LEDGER_SOURCE_KEYS)
         self.assertEqual(set(claude["today"]), LEDGER_TODAY_KEYS)
-        self.assertEqual(claude["observed_at"], now - 1000)
+        self.assertEqual(claude["observed_at"], now)
         self.assertEqual(claude["label"], "Claude Code")
         self.assertEqual(claude["account"], "acct")
         self.assertEqual(claude["model"], "claude-x")
@@ -522,7 +568,7 @@ class TestUsageLedger(IsolatedCase):
             "used_tokens": 164000, "limit_tokens": 200000, "percent": 82.0,
         })
         self.assertEqual(claude["limits"], [
-            {"name": "5h", "used_percent": 92.0, "resets_at": 1767225600},
+            {"name": "5h", "used_percent": 92.0, "resets_at": reset},
             {"name": "week", "used_percent": 100.0, "resets_at": None},
         ])
         self.assertEqual(claude["alerts"], [
@@ -536,7 +582,7 @@ class TestUsageLedger(IsolatedCase):
             "used_tokens": 300, "limit_tokens": 100, "percent": 100.0,
         })
         self.assertEqual(hooks["limits"], [
-            {"name": "a", "used_percent": 90.0, "resets_at": 0},
+            {"name": "a", "used_percent": 90.0, "resets_at": None},
             {"name": "b", "used_percent": 89.9, "resets_at": None},
         ])
         self.assertEqual(hooks["alerts"], [
@@ -782,6 +828,7 @@ class TestReportAgent(IsolatedCase):
         })
 
     def test_usage_flags_merge_and_usage_json(self):
+        reset = int(time.time()) + 3600
         self.run_report([
             "--source", "hooks",
             "--state", "busy",
@@ -792,7 +839,7 @@ class TestReportAgent(IsolatedCase):
             "--cost-usd", "0.5",
             "--context-used", "85",
             "--context-limit", "100",
-            "--limit", "周 额度=95:1767225600",
+            "--limit", f"周 额度=95:{reset}",
             "--label", "测试 工具",
             "--account", "acct-1",
         ])
@@ -807,7 +854,7 @@ class TestReportAgent(IsolatedCase):
         })
         self.assertEqual(usage["context"], {"used_tokens": 85, "limit_tokens": 100})
         self.assertEqual(usage["limits"], [
-            {"name": "周 额度", "used_percent": 95.0, "resets_at": 1767225600},
+            {"name": "周 额度", "used_percent": 95.0, "resets_at": reset},
         ])
         self.assertEqual(usage["label"], "测试 工具")
         self.assertEqual(usage["account"], "acct-1")
@@ -836,7 +883,7 @@ class TestReportAgent(IsolatedCase):
         })
         self.assertEqual(usage["context"], {"used_tokens": 85, "limit_tokens": 100})
         self.assertEqual(usage["limits"], [
-            {"name": "周 额度", "used_percent": 95.0, "resets_at": 1767225600},
+            {"name": "周 额度", "used_percent": 95.0, "resets_at": reset},
         ])
         self.assertEqual(usage["label"], "测试 工具")
         self.assertEqual(usage["account"], "acct-1")
@@ -885,6 +932,44 @@ class TestReportAgent(IsolatedCase):
         self.assertEqual(usage["today"]["cost_usd"], 0.5)
         self.assertEqual((self.events / "hooks.json").read_bytes(), event_before)
 
+    def test_midnight_reset_expiry_and_partial_updates(self):
+        midnight = int(time.mktime((2027, 1, 1, 0, 0, 0, 0, 0, -1)))
+        parser = report_agent._build_parser()
+
+        def update(at, *flags):
+            report_agent._process_usage(parser.parse_args(flags), "hooks", at * 1000, None)
+
+        update(midnight - 1, "--today-input", "1234", "--cost-usd", "2.75",
+               "--context-used", "194000", "--context-limit", "0",
+               "--limit", f"expired=100:{midnight}", "--limit", f"valid=25:{midnight + 3600}")
+        with patch("time.time", return_value=midnight):
+            entry = usage_ledger.snapshot()["sources"][0]
+            self.assertEqual(entry["today"]["input_tokens"], 0)
+            self.assertEqual(entry["today"]["cost_usd"], 0)
+            self.assertEqual([item["name"] for item in entry["limits"]], ["valid"])
+            self.assertFalse(entry["alerts"])
+            update(midnight, "--context-used", "194001")
+            entry = usage_ledger.snapshot()["sources"][0]
+            self.assertFalse(entry["alerts"])
+            self.assertEqual(entry["context"]["limit_tokens"], 0)
+            self.assertEqual(entry["today"]["input_tokens"], 0)
+            self.assertEqual(entry["today"]["cost_usd"], 0)
+        update(midnight + 1, "--today-input", "100", "--context-limit", "200000", "--limit", "weekly=100")
+        later = midnight + 3 * 86400
+        with patch("time.time", return_value=later):
+            self.assertFalse(usage_ledger.snapshot()["sources"])
+            update(later, "--model", "demo")
+            entry = usage_ledger.snapshot()["sources"][0]
+            self.assertFalse(entry["limits"])
+            self.assertFalse(entry["alerts"])
+            self.assertEqual(entry["today"]["input_tokens"], 0)
+            self.assertEqual(entry["context"]["used_tokens"], 0)
+
+    def test_missing_limit_still_gets_default_on_first_context_sample(self):
+        self.run_report(["--source", "hooks", "--label", "demo"])
+        self.run_report(["--source", "hooks", "--context-used", "21000"])
+        self.assertEqual(usage_ledger.snapshot()["sources"][0]["context"]["limit_tokens"], 200000)
+
     def test_bad_inputs_preserve_existing_records(self):
         self.run_report(["--source", "hooks", "--state", "busy", "--today-input", "7"])
         event_path = self.events / "hooks.json"
@@ -919,6 +1004,19 @@ class TestReportAgent(IsolatedCase):
 
 
 class TestSourceContract(IsolatedCase):
+    def test_mcp_excludes_private_ledger_and_unknown_fields(self):
+        sample = {"clients": [{"source": "codex"}], "states": {"codex": {"state": "idle"}},
+                  "usage": {"codex": {"windows": []}, "deepseek": {"status": "unconfigured"},
+                            "ledger": {"sources": [{"account": SECRET}]}, "extra": SECRET},
+                  "extra": SECRET}
+        with patch.object(mcp_bridge, "read_local_json", return_value=sample):
+            for args in ({}, {"source": "codex"}):
+                result = mcp_bridge.call_tool(1, {"name": "read_ai_snapshot", "arguments": args})
+                text = result["content"][0]["text"]
+                self.assertNotIn(SECRET, text)
+                self.assertNotIn("ledger", text)
+                self.assertIn("windows", text)
+
     def test_classes_are_importable_and_names_are_unique(self):
         classes = (ClaudeCodeSource, GeminiCliSource, HookBridgeSource)
         names = []

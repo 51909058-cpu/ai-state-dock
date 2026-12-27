@@ -13,7 +13,7 @@ TOOLS = [
     {"name": "list_ai_clients", "description": "List recognized local AI clients.",
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
      "annotations": {"readOnlyHint": True, "openWorldHint": False}},
-    {"name": "read_ai_snapshot", "description": "Read current local AI status, quota and balance.",
+    {"name": "read_ai_snapshot", "description": "Read local AI status, Codex quota and DeepSeek balance. Excludes the usage ledger.",
      "inputSchema": {"type": "object", "properties": {
          "source": {"type": "string", "description": "Optional client ID from list_ai_clients."}},
          "additionalProperties": False},
@@ -49,7 +49,10 @@ def call_tool(port: int, params: dict) -> dict:
         return tool_content({"clients": data["clients"]})
     source = args.get("source")
     if source is None:
-        return tool_content(data)
+        # The local UI also receives a ledger with user-supplied names and
+        # costs. Never forward it (or future UI-only fields) to MCP clients.
+        return tool_content({"clients": data["clients"], "states": data["states"],
+                             "usage": {key: data["usage"].get(key) for key in ("codex", "deepseek")}})
     if source not in data["states"]:
         return tool_content({"error": "unknown AI client"}, error=True)
     usage = {"codex": "codex", "dsh": "deepseek"}.get(source)

@@ -21,6 +21,38 @@ RUNTIME = OUTPUT / "runtime" / "python"
 VERSION = "3.12.10"
 URL = f"https://www.python.org/ftp/python/{VERSION}/python-{VERSION}-embed-amd64.zip"
 SHA256 = "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3"
+REQUIREMENTS = ROOT / "requirements.txt"
+PYTHON_PATH = "python312.zip\n.\nLib\\site-packages\n..\n"
+
+
+def verify_runtime(runtime: Path) -> None:
+    """Check fresh and cached runtimes without launching the service or opening a port."""
+    for name in ("python.exe", "pythonw.exe", "python312._pth", "python312.zip", "LICENSE.txt"):
+        if not (runtime / name).is_file():
+            raise FileNotFoundError(runtime / name)
+    pins = dict(line.strip().split("==") for line in REQUIREMENTS.read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.lstrip().startswith("#"))
+    packages = runtime / "Lib/site-packages"
+    for path in (packages / f"websockets-{pins['websockets']}.dist-info/licenses/LICENSE",
+                 packages / f"pyserial-{pins['pyserial']}.dist-info/LICENSE.txt"):
+        if not path.is_file() or not path.stat().st_size:
+            raise FileNotFoundError(path)
+    probe = """
+from pathlib import Path
+import sys, platform, serial, websockets
+from websockets.asyncio.client import connect
+from websockets.server import ServerProtocol
+expected = tuple(sys.argv[1:])
+actual = (platform.python_version(), websockets.__version__, serial.__version__)
+if actual != expected or sys.maxsize <= 2**32:
+    raise SystemExit(f'Wrong runtime versions: {actual}, expected {expected} on x64')
+packages = Path(sys.executable).parent / 'Lib/site-packages'
+if not all(Path(module.__file__).is_relative_to(packages) for module in (websockets, serial)):
+    raise SystemExit('Runtime packages must be bundled, not installed on the host.')
+print('Bundled Python, websockets, pyserial OK:', *actual)
+"""
+    subprocess.run([str(runtime / "python.exe"), "-B", "-I", "-c", probe,
+                    VERSION, pins["websockets"], pins["pyserial"]], cwd=runtime, check=True)
 
 
 def download() -> Path:
@@ -46,21 +78,15 @@ def main() -> None:
     RUNTIME.mkdir(parents=True)
     with zipfile.ZipFile(archive) as bundle:
         bundle.extractall(RUNTIME)
-    pth = next(RUNTIME.glob("python*._pth"))
-    lines = [line.strip() for line in pth.read_text(encoding="utf-8").splitlines()]
-    # ".." is the portable package root (python/ sits beside server.py). The
-    # longer relative entry keeps the developer build under output/runtime usable
-    # for a smoke test before packaging.
-    for entry in ("python312.zip", ".", r"Lib\site-packages", "..", r"..\..\.."):
-        if entry not in lines:
-            lines.append(entry)
-    pth.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # ".." is the application root after packaging. Don't import from its ancestors.
+    (RUNTIME / "python312._pth").write_text(PYTHON_PATH, encoding="ascii")
     site_packages = RUNTIME / "Lib" / "site-packages"
     site_packages.mkdir(parents=True, exist_ok=True)
     subprocess.run([
         sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
         "--no-compile", "--only-binary=:all:", "--target", str(site_packages),
-        "websockets>=14,<18", "pyserial>=3.5,<4",
+        "--python-version", "3.12", "--platform", "win_amd64", "--implementation", "cp",
+        "--abi", "cp312", "-r", str(REQUIREMENTS),
     ], check=True)
     # The pyserial wheel ships metadata without its BSD licence text. Fetch the
     # matching source distribution once and keep the licence beside the package.
@@ -78,10 +104,7 @@ def main() -> None:
                            if item.name.endswith("/LICENSE.txt")), None)
             if member is not None:
                 (dist / "LICENSE.txt").write_bytes(source.extractfile(member).read())
-    python = RUNTIME / "python.exe"
-    subprocess.run([str(python), "-B", "-c",
-                    "import websockets, serial; print('runtime OK', websockets.__version__, serial.__version__)"],
-                   check=True)
+    verify_runtime(RUNTIME)
     print(RUNTIME)
 
 

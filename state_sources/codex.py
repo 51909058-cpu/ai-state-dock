@@ -31,7 +31,7 @@ class CodexSource(StateSource):
         self.log_path: Path | None = None
         self.reset()
 
-    def poll(self) -> dict:
+    def poll(self) -> dict | None:
         # State and quota are independent. An active status alone must not
         # starve the incremental token_count fallback when limits are absent.
         official = self.live.thread_state if self.live else None
@@ -44,13 +44,13 @@ class CodexSource(StateSource):
                 pass  # Unreadable fallback data cannot invalidate a live status.
         return official
 
-    def poll_log(self) -> dict:
+    def poll_log(self) -> dict | None:
         if self.thread is None:
-            return {"state": "idle", "text": "尚未绑定 Codex 对话"}
+            return None
         if self.log_path is None:
             self.log_path = next(self.sessions.rglob(f"rollout-*-{self.thread}.jsonl"), None)
             if self.log_path is None:
-                return self.latest
+                return None
 
         try:
             with self.log_path.open("rb") as log:
@@ -65,8 +65,10 @@ class CodexSource(StateSource):
                     if b'"event_msg"' not in line or not any(marker in line for marker in EVENT_MARKERS):
                         continue
                     self.read_event(line)
-                if self.latest["state"] != "idle" and time.time() - info.st_mtime >= ACTIVITY_TIMEOUT:
-                    return {"state": "idle", "text": "暂无新的 Codex 活动"}
+                if time.time() - info.st_mtime >= ACTIVITY_TIMEOUT:
+                    # Silence is not an idle observation. Let the server expire
+                    # the last turn while keeping quota telemetry independent.
+                    self.latest = None
         except FileNotFoundError:
             self.log_path = None
             self.reset()
@@ -75,7 +77,7 @@ class CodexSource(StateSource):
     def reset(self) -> None:
         self.offset = 0
         self.active_turn = None
-        self.latest = {"state": "idle", "text": "等待 Codex 对话活动"}
+        self.latest = None
         self.usage_snapshot = None
 
     def read_event(self, line: bytes) -> None:

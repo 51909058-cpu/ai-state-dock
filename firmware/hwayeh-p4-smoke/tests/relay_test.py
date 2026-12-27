@@ -42,13 +42,17 @@ with patch.object(usb_bridge, "urlopen", post):
     for byte in data.encode():
         pending = usb_bridge.receive_touches(Port(bytes([byte])), pending, "http://localhost")
 assert len(sent) == 9 and [item["action"] for item in sent[1:]] == actions
-assert display.push(b"mock")["touches"] == sent
+events = display.push(b"mock")["touches"]
+assert len({event["event_id"] for event in events}) == len(sent)
+assert [{k: v for k, v in event.items() if k != "event_id"} for event in events] == sent
 assert not display.push(b"mock")["touches"]
 for invalid in [None, [], {"action": "sleep"}, {"action": "next", "x": 11}, {"action": {}},
                 {"action": "next", "sequence": False}, {"x": 800, "y": 300}, {"x": True, "y": 30}]:
     assert not display.tap(dict({"sequence": seq}, **invalid) if isinstance(invalid, dict) else invalid)
 with patch("studio_display.time.monotonic", return_value=display.latest.received+8):
     assert not display.tap(sent[1])
-display.start("new")
+assert display.start("new") is None
+display.stop()
+assert display.start("new")
 assert not display.tap(sent[0])
 print("PASS fragmented USB, touch + eight actions, FIFO, one-shot, stale/invalid rejection")

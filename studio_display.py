@@ -26,8 +26,10 @@ class Frame:
 class StudioDisplay:
     def __init__(self):
         self.publisher = ""
+        self.lease_until = 0.0
         self.key = ""
         self.sequence = randbelow(1 << 31)
+        self.input_id = 0
         self.latest = None
         self.recent = deque(maxlen=72)
         self.touches = deque(maxlen=16)
@@ -46,28 +48,37 @@ class StudioDisplay:
         self.subscribers.discard(queue)
 
     def start(self, key):
+        """Claim an idle display. The first frame has the same deadline as subsequent frames."""
+        now = time.monotonic()
+        if self.publisher and now < self.lease_until:
+            return None
+        self.stop()
         self.publisher = token_urlsafe(24)
+        self.lease_until = now + FRAME_TTL
         self.key = key
-        self.latest = None
-        self.recent.clear()
-        self.touches.clear()
         return {"publisher": self.publisher, "key": key}
 
     def owns(self, value):
-        return bool(self.publisher) and hmac.compare_digest(self.publisher, value)
+        return (bool(self.publisher) and time.monotonic() < self.lease_until
+                and hmac.compare_digest(self.publisher, value))
 
     def paired(self, value):
         return bool(self.key) and hmac.compare_digest(self.key, value)
 
     def stop(self):
         self.publisher = ""
+        self.lease_until = 0.0
         self.latest = None
         self.recent.clear()
         self.touches.clear()
+        for queue in self.subscribers:
+            if not queue.empty():
+                queue.get_nowait()
 
     def push(self, jpeg):
         self.sequence = (self.sequence + 1) % 0xFFFFFFFF or 1
         now = time.monotonic()
+        self.lease_until = now + FRAME_TTL
         header = FRAME_HEADER.pack(b"AD25", self.sequence, len(jpeg), zlib.crc32(jpeg))
         self.latest = Frame(self.sequence, header + jpeg, now)
         self.recent.append((self.sequence, now))
@@ -107,5 +118,9 @@ class StudioDisplay:
                 return False
         else:
             return False
-        self.touches.append(payload.copy())
-        return True
+        # A frame can stay on the device for several distinct, identical presses.
+        # Only the two delivery paths for a single input should share an ID.
+        self.input_id += 1
+        event = dict(payload, event_id=self.input_id)
+        self.touches.append(event)
+        return event

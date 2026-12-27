@@ -123,7 +123,10 @@ function handleDisplayInput(input,shown){
   if(!input||!shown)return false;
   const now=performance.now();
   for(const [key,expires] of handledDisplayInputs)if(expires<=now)handledDisplayInputs.delete(key);
-  const key=[input.sequence,input.action??'',input.x??'',input.y??''].join('|');
+  // Current services label each press once across WebSocket and frame replies.
+  // Older services lack that ID, so keep their frame-based fallback.
+  const key=Number.isSafeInteger(input.event_id)?input.event_id:
+    [input.sequence,input.action??'',input.x??'',input.y??''].join('|');
   if(handledDisplayInputs.has(key))return false;
   if(!panelInput.receive(input,shown))return false;
   handledDisplayInputs.set(key,now+7000);
@@ -133,6 +136,7 @@ function handleDisplayInput(input,shown){
 }
 
 function queueDisplayInput(input){
+  if(!displaySession)return false;
   const shown=displayFrameAreas.get(input?.sequence);
   if(shown)return handleDisplayInput(input,shown);
   // The server can push an input before this page has processed the upload

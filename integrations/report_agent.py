@@ -26,6 +26,8 @@ SOURCE_PATTERN = re.compile(r"[a-z0-9][a-z0-9._-]{0,47}\Z")
 
 MAX_STDIN_BYTES = 1024 * 1024
 MAX_USAGE_FILE_BYTES = 64 * 1024
+MAX_USAGE_AGE_MS = 48 * 60 * 60 * 1000
+FUTURE_TOLERANCE_MS = 5 * 60 * 1000
 MAX_USAGE_JSON_CHARS = 64 * 1024
 MAX_TRANSCRIPT_TAIL_BYTES = 256 * 1024
 MAX_TRANSCRIPT_RECORDS = 400
@@ -463,13 +465,28 @@ def _process_usage(args: argparse.Namespace, source: str, now_ms: int, payload: 
             "cache_write_tokens": 0,
             "cost_usd": 0.0,
         },
-        "context": {"used_tokens": 0, "limit_tokens": 0},
+        # No value yet is distinct from an explicit zero (unknown limit).
+        "context": {"used_tokens": 0},
         "limits": [],
     }
     existing = _load_existing_usage(usage_path)
     if isinstance(existing, dict):
         declared = existing.get("source")
         if declared is None or declared == source:
+            observed = existing.get("observed_at")
+            fresh = (type(observed) is int and observed > 0
+                     and -FUTURE_TOLERANCE_MS <= now_ms - observed <= MAX_USAGE_AGE_MS)
+            if not fresh:
+                # An unrelated update must not revive stale usage or alerts.
+                # Preserve names and a configured context ceiling, not counters.
+                context = existing.get("context")
+                existing = {k: existing[k] for k in ("label", "account", "model") if k in existing}
+                if isinstance(context, dict) and "limit_tokens" in context:
+                    existing["context"] = {"limit_tokens": context["limit_tokens"]}
+            elif time.localtime(observed // 1000)[:3] != time.localtime(now_ms // 1000)[:3]:
+                # Also exclude flat input_tokens/cost_usd aliases from old snapshots.
+                existing = {k: existing[k] for k in ("label", "account", "model", "context", "limits")
+                            if k in existing}
             _apply_fields(base, existing, source)
 
     touched: set[str] = set()
@@ -490,9 +507,7 @@ def _process_usage(args: argparse.Namespace, source: str, now_ms: int, payload: 
     touched.update(flag_touched)
     changed = changed or bool(flag_touched)
 
-    if ("context.limit_tokens" not in touched
-            and base["context"]["limit_tokens"] <= 0
-            and "context.used_tokens" in touched):
+    if "limit_tokens" not in base["context"] and "context.used_tokens" in touched:
         base["context"]["limit_tokens"] = DEFAULT_CONTEXT_LIMIT
         touched.add("context.limit_tokens")
         changed = True
@@ -506,11 +521,9 @@ def _process_usage(args: argparse.Namespace, source: str, now_ms: int, payload: 
         "observed_at": now_ms,
         "model": base["model"],
         "today": {key: base["today"][key] for key in TODAY_CANONICAL},
-        "context": {
-            "used_tokens": base["context"]["used_tokens"],
-            "limit_tokens": base["context"]["limit_tokens"],
-        },
-        "limits": _normalize_limits(base["limits"]),
+        "context": base["context"],
+        "limits": [limit for limit in _normalize_limits(base["limits"])
+                   if limit["resets_at"] is None or limit["resets_at"] * 1000 > now_ms],
     }
     try:
         _atomic_write_json(usage_path, record)
@@ -525,8 +538,8 @@ def _build_parser() -> argparse.ArgumentParser:
         "  python integrations/report_agent.py --source claude",
         "  # 手动/通用 hook 上报状态",
         "  python integrations/report_agent.py --source hooks --state busy",
-        "  # 上报累计计数、上下文与额度（未写的字段保留旧值，0 表示显式清零）",
-        "  python integrations/report_agent.py --source hooks --today-input 1200 --today-output 300 --cost-usd 0.012 --context-used 48000 --limit \"每周=42:1767225600\"",
+        "  # 今日累计按本机自然日清零。已过重置时间的额度窗口自动移除。",
+        "  python integrations/report_agent.py --source hooks --today-input 1200 --today-output 300 --cost-usd 0.012 --context-used 48000 --limit \"每周=42\"",
         "  # Claude hook stdin 带 transcript_path 时默认只读解析最后一条 assistant usage；",
         "  # 用 --context-limit 覆盖默认 200000，或用 --no-transcript-usage 关闭。",
     ))
@@ -545,13 +558,13 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--cost-usd", type=_parse_cost_arg, metavar="X", help="今日费用（美元，仅显示）")
     parser.add_argument("--context-used", type=_parse_count_arg, metavar="N", help="当前上下文已用 tokens")
     parser.add_argument("--context-limit", type=_parse_count_arg, metavar="N",
-                        help="当前上下文上限 tokens；从 transcript 推断且未指定时默认 200000")
+                        help="上下文上限 tokens，首次记录用量时默认 200000，设为 0 后保持未知")
     parser.add_argument("--limit", dest="limits", action="append", type=_parse_limit_arg,
                         metavar="NAME=USED[:RESET_UNIX]",
                         help="额度名称=已用百分比[:重置 Unix 秒]；可重复，每次出现会替换整个额度列表")
     parser.add_argument("--usage-json", metavar="JSON", help="用一个 JSON 对象合并写入用量字段")
     parser.add_argument("--label", help="显示名称（如 Claude Code）")
-    parser.add_argument("--account", help="账号标签（可选）")
+    parser.add_argument("--account", help="本机保存和显示的账号标签（可选，请使用匿名别名）")
     parser.add_argument("--model", help="模型名（可选）")
     parser.add_argument("--no-transcript-usage", action="store_true",
                         help="不读取 Claude hook stdin 中的 transcript_path")

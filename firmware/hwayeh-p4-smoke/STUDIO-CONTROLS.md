@@ -63,6 +63,8 @@
 python usb_bridge.py --port COMx --studio
 ```
 
+上述编译命令供源码目录使用。便携版中如需 USB 投送，在包根目录执行 `.\python\python.exe -B .\firmware\hwayeh-p4-smoke\usb_bridge.py --port COM3 --studio`，把 COM3 换成实际串口号。
+
 USB 模式要求 Wi-Fi SSID 留空。串口桥使用 921600 波特，与 ASRPRO 的 UART1 独立。已配置 Wi-Fi 配对的设备可直接走原有 Wi-Fi 投送，不用 USB 串口桥。打开 Windows 的工作室，连接实时状态后选择「投送到实体屏」。切勿将本地配网配置、设备备份或含配对信息的固件提交到仓库。
 
 Wi-Fi 工作室的帧和按键/触摸走同一条经 display key 校验的 WebSocket：服务器把最新一帧直接推给 P4，P4 也立即在这条连接上回传输入，不再由 P4 轮询整帧。投送时页面默认按 20 fps 绘制、编码和上传（可调 `display.js` 的 `displayFps`）；收到输入会马上补一帧，不再等下一轮上传回执。新的服务端和固件都要更新，然后刷新 `/studio` 页面并重新点「投送到实体屏」。

@@ -30,6 +30,7 @@ import state_sources
 from state_sources import StateSource
 from studio_display import MAX_JPEG, StudioDisplay
 from usage import AccountUsage
+from start_service import HEALTH_PATH, service_identity, studio_page
 
 
 STATES = frozenset(("idle", "busy", "waiting", "done", "error"))
@@ -45,14 +46,7 @@ DEFAULT_STATE_TTL = 60.0
 CLIENT_QUEUE = 128
 BOARD_SOURCE_LIMIT = 3
 UI_PAGE = Path(__file__).with_name("ui.html")
-STUDIO_PAGE = next((
-    candidate for candidate in (
-        UI_PAGE.parent / "output" / "companion-studio" / "room" / "AI-2.5D-工作间.html",
-        UI_PAGE.parent / "output" / "room-25d" / "AI-2.5D-工作间.html",
-        # Portable package: the EXE, HTML and status service share one folder.
-        UI_PAGE.with_name("AI-2.5D-工作间.html"),
-    ) if candidate.is_file()
-), UI_PAGE.parent / "output" / "companion-studio" / "room" / "AI-2.5D-工作间.html")
+STUDIO_PAGE = studio_page(UI_PAGE.parent)
 MASCOT_DIR = Path(__file__).with_name("mascots")
 MASCOT_NAMES = frozenset(("deepseek", "dsh", "gpt", "claude", "gemini", "grok", "kimi", "qwen", "zhipu"))
 MASCOT_FILES = {
@@ -545,6 +539,15 @@ def require_local_request(writer: asyncio.StreamWriter, headers: Headers) -> Non
         raise HttpError(HTTPStatus.FORBIDDEN, "account data is available on the local dashboard only")
 
 
+def relay_display_input(display, bus, payload):
+    """Share the queued input's event ID with the immediate dashboard update."""
+    event = display.tap(payload)
+    if not event:
+        return False
+    bus.send_to(bus.dashboards, {"display_input": event})
+    return True
+
+
 async def handle_display(display, bus, key_path, reader, writer, method, path, headers, head):
     def header(name):
         values = headers.get_all(name)
@@ -568,9 +571,14 @@ async def handle_display(display, bus, key_path, reader, writer, method, path, h
             if not isinstance(key, str) or not re.fullmatch(r"[0-9a-f]{24}", key):
                 key = token_hex(12)
                 save_json_settings(key_path, key)
-            await send_json(writer, HTTPStatus.OK, display.start(key))
+            session = display.start(key)
+            if session is None:
+                raise HttpError(HTTPStatus.CONFLICT, "another workroom owns the display")
+            await send_json(writer, HTTPStatus.OK, session)
             return
-        if method == "DELETE" and display.owns(header("X-Dock-Publisher")):
+        if method == "DELETE":
+            if not display.owns(header("X-Dock-Publisher")):
+                raise HttpError(HTTPStatus.CONFLICT, "display publisher changed")
             display.stop()
             await send_response(writer, HTTPStatus.NO_CONTENT, b"", content_type="application/octet-stream")
             return
@@ -602,9 +610,8 @@ async def handle_display(display, bus, key_path, reader, writer, method, path, h
                             content_type="application/octet-stream")
     elif route == "touch" and method == "POST":
         payload = await read_json_body(reader, writer, headers)
-        if not display.tap(payload):
+        if not relay_display_input(display, bus, payload):
             raise HttpError(HTTPStatus.CONFLICT, "touch refers to an unavailable frame")
-        bus.send_to(bus.dashboards, {"display_input": payload})
         await send_response(writer, HTTPStatus.NO_CONTENT, b"", content_type="application/octet-stream")
     else:
         raise HttpError(HTTPStatus.NOT_FOUND, "unknown display endpoint")
@@ -806,10 +813,7 @@ async def serve_display_websocket(display, bus: StateBus, reader: asyncio.Stream
                         payload = json.loads(text)
                     except (ValueError, UnicodeDecodeError, AttributeError):
                         continue
-                    # Keep the old queued-touch path as a fallback; the page
-                    # de-duplicates this immediate copy against the next frame.
-                    if isinstance(payload, dict) and display.tap(payload):
-                        bus.send_to(bus.dashboards, {"display_input": payload})
+                    relay_display_input(display, bus, payload)
             await flush()
         return "peer closed"
 
@@ -913,6 +917,7 @@ def validate_preview_action(action: dict) -> dict:
 
 
 async def run(args: argparse.Namespace) -> None:
+    identity = None if args.studio_preview else service_identity(UI_PAGE.parent)
     sources = [] if args.studio_preview else discover_sources()
     codex = next((source for source in sources if source.name == "codex"
                   and hasattr(source, "usage_snapshot")), None)
@@ -1017,6 +1022,9 @@ async def run(args: argparse.Namespace) -> None:
                     raise HttpError(HTTPStatus.NOT_FOUND, "only simulated workroom routes are available")
                 elif method == "GET" and path in ("/", "/ws", "/ui/ws") and "Upgrade" in headers:
                     await serve_websocket(bus, reader, writer, head, dashboard=path == "/ui/ws")
+                elif method == "GET" and path == HEALTH_PATH:
+                    require_local_request(writer, headers)
+                    await send_json(writer, HTTPStatus.OK, identity)
                 elif method == "GET" and path in ("/", "/studio"):
                     page_path = STUDIO_PAGE if path == "/studio" else UI_PAGE
                     try:
@@ -1098,7 +1106,7 @@ async def run(args: argparse.Namespace) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--host", default="0.0.0.0", help="listen address (default: all IPv4 interfaces)")
+    parser.add_argument("--host", default="127.0.0.1", help="listen address (default: loopback, use 0.0.0.0 for a trusted board LAN)")
     parser.add_argument("--port", type=int, default=8765, help="HTTP and WebSocket port (default: 8765)")
     parser.add_argument("--poll", type=float, default=2.0, help="adapter poll interval in seconds (default: 2)")
     parser.add_argument("--state-ttl", type=float, default=DEFAULT_STATE_TTL,

@@ -1,5 +1,7 @@
 # Qiguang Studio · AI State Dock
 
+[Windows installer](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Setup-x64.exe) · [Portable ZIP](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Windows-x64.zip) · [Releases and checksums](https://github.com/51909058-cpu/ai-state-dock/releases/latest)
+
 [![License: code MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)](README.md)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](README.md)
@@ -60,7 +62,7 @@ No API key, account, external display, or network service is needed for the offl
 | Gemini CLI (`gemini`) | Hook events first; otherwise session file update-time heuristic |
 | Hooks (`hooks`) | Generic state bridge written by `integrations/report_agent.py` |
 
-Claude/Gemini heuristics can lag or misclassify; hooks are preferred. Setup, examples, and limitations are documented in [docs/adapters.md](docs/adapters.md). A local usage ledger can show today's tokens, cost, context usage, quotas, and warnings in the dashboard.
+Claude/Gemini heuristics can lag or misclassify; hooks are preferred. Setup, examples, and limitations are documented in [docs/adapters.md](docs/adapters.md). A local usage ledger can show today's tokens, cost, context usage, quotas, and warnings in the dashboard. Use an anonymous alias for account labels. Default MCP snapshots omit this ledger.
 
 A running local status service is optional. With the Windows portable package, double-click `启动状态台.cmd`; it starts the bundled local service and opens the browser. Source users can run:
 
@@ -68,6 +70,8 @@ A running local status service is optional. With the Windows portable package, d
 python -m pip install -r requirements.txt
 python server.py --host 127.0.0.1 --port 8765
 ```
+
+The launcher checks for a matching version before it reuses a local service. For Wi-Fi casting use a trusted LAN and explicitly enable LAN access as described in [the wiring guide](firmware/hwayeh-p4-smoke/WIRING-AND-CAUTIONS.md).
 
 Then open `http://127.0.0.1:8765/` for the dashboard or `http://127.0.0.1:8765/studio` for the live workroom. Keep the service on loopback unless you intentionally need LAN casting.
 

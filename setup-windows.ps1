@@ -26,7 +26,8 @@ if ([IO.Path]::GetFileName($pythonPath) -ine 'pythonw.exe') {
 }
 $serverPath = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'server.py')).Path
 $logPath = Join-Path $env:LOCALAPPDATA 'ai-state-dock\server.log'
-$taskArgs = '-B "{0}" --host 0.0.0.0 --port 8765 --log-file "{1}"' -f $serverPath, $logPath
+$listenAddress = if ($AllowLan) { '0.0.0.0' } else { '127.0.0.1' }
+$taskArgs = '-B "{0}" --host {2} --port 8765 --log-file "{1}"' -f $serverPath, $logPath, $listenAddress
 if (-not $CodexThread) {
     $existingTask = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
     if ($existingTask -and $existingTask.Actions[0].Arguments -match '--codex-thread ([0-9a-f-]{36})(\s|$)') {

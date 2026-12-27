@@ -40,6 +40,7 @@ assert.equal(await p.locator('#guide-open,#guide-book,#resident-guide').count(),
 assert(!await p.evaluate(()=>document.documentElement.innerHTML.includes('住客图鉴')));
 report.detached=true;
 await p.evaluate(()=>applyRoster(['gpt'],true));
+await p.locator('[data-do=settings]:visible').first().click();
 for(const id of await p.evaluate(()=>Object.keys(CAST))){
  await p.selectOption('select[aria-label="工位 1 角色"]',id);
  const state=await p.evaluate(()=>{renderAt(performance.now());return {id:slots[0].id,room:roomPlan().name,mode:apartment}});

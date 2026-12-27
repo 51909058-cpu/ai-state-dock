@@ -91,9 +91,9 @@ class GeminiCliSource(StateSource):
         self.root = Path(override).expanduser() if override else Path.home() / ".gemini"
         self.event_file = data_dir() / "agent-events" / "gemini.json"
 
-    def _infer(self, now: float) -> str | None:
+    def _infer(self, now: float, after_ms: int = 0) -> str | None:
         mtime = latest_chat_mtime(self.root, now)
-        if mtime is None:
+        if mtime is None or int(mtime * 1000) <= after_ms:
             return None
         age = max(0.0, now - mtime)
         if age <= GEMINI_ACTIVE_SECONDS:
@@ -104,10 +104,11 @@ class GeminiCliSource(StateSource):
 
     def poll(self) -> dict | None:
         try:
-            state = read_event_state(self.event_file, self.name)
-            if state is not None:
-                return {"state": state, "text": TEXT[state]}
-            state = self._infer(time.time())
+            now = time.time()
+            state = read_event_state(self.event_file, self.name, now_ms=int(now * 1000),
+                                     newer_state=lambda after: self._infer(now, after))
+            if state is None:
+                state = self._infer(now)
             if state is not None:
                 return {"state": state, "text": TEXT[state]}
         except Exception:

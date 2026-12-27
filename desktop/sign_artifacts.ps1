@@ -21,5 +21,7 @@ foreach ($file in $Path) {
     if (-not (Test-Path -LiteralPath $file)) { throw "Missing signing target: $file" }
     & $signtool sign /sha1 $Thumbprint /fd SHA256 /tr $TimestampUrl /td SHA256 $file
     if ($LASTEXITCODE -ne 0) { throw "signtool failed for $file ($LASTEXITCODE)." }
+    & $signtool verify /pa $file
+    if ($LASTEXITCODE -ne 0) { throw "signtool verify failed for $file ($LASTEXITCODE)." }
     Write-Output "Signed $file"
 }

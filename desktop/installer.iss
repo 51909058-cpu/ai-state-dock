@@ -1,5 +1,7 @@
 #define MyAppName "栖光工作室 · AI State Dock"
-#define MyAppVersion "2026.12.27"
+#ifndef MyAppVersion
+  #error Use desktop/build_installer.ps1 to supply the packaged EXE version.
+#endif
 #define MyAppPublisher "AI State Dock contributors"
 #define MyAppExeName "栖光实时陪伴.exe"
 #define MyAppId "{{B3D4A9C2-6F1A-4C2B-9C3E-7A1F2D3E4B5C}"
@@ -8,6 +10,8 @@
 AppId={#MyAppId}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+VersionInfoVersion={#MyAppVersion}
+VersionInfoProductVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 DefaultDirName={localappdata}\Programs\AI State Dock
 DefaultGroupName={#MyAppName}
@@ -16,7 +20,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\output
-OutputBaseFilename=栖光工作室-Setup-x64
+OutputBaseFilename=Qiguang-Setup-x64
 SetupIconFile=StatusDock.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/ultra64
