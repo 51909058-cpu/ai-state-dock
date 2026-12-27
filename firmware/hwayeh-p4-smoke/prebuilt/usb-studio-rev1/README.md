@@ -13,6 +13,7 @@
 | `hwayeh_p4_smoke.bin` | `0x10000` | 应用固件（ESP-IDF 5.5.3，Studio 显示模式，USB 921600 波特） |
 | `flash.ps1` | - | PowerShell 烧录脚本，需要 Python 和 `esptool` |
 | `SHA256SUMS.txt` | - | 三个镜像的 SHA-256 校验值 |
+| `licenses/` | - | ESP-IDF 与所用 Espressif 托管组件的许可文本（Apache 2.0） |
 
 ## 烧录
 
@@ -60,3 +61,4 @@ Get-Content .\SHA256SUMS.txt
 - 本镜像只适用于 **ESP32-P4 rev1 系列**；rev3 芯片不要使用。
 - 烧录和接线前先读 [接线、设置与单片机注意事项](../../WIRING-AND-CAUTIONS.md)。屏幕供电、共地、极性错误都可能损坏硬件。
 - 不要把任何含 Wi-Fi 密码、配对码、备份镜像或本机配置的文件上传到仓库或 Issue。
+- 预编译镜像由 ESP-IDF 5.5.3 构建，内含 Espressif 组件；对应许可文本随目录附在 `licenses/`，请与镜像一并保留。

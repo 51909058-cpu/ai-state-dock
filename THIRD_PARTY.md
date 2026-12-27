@@ -21,6 +21,7 @@
 | 屏幕驱动和字体 | 见 [Waveshare 许可](firmware/hwayeh-p4-smoke/LICENSE.waveshare.txt) 与各源码文件头。8×8 字体保留原作者 Daniel Hepper 的公有领域声明。 |
 | Windows WebView2 | [Microsoft 许可文本](output/companion-studio/WebView2-LICENSE.txt)。运行库另行获取。 |
 | Windows 便携包内置 Python 运行时 | Python 3.12.10 embeddable（来源 python.org，经 SHA-256 校验），适用 Python Software Foundation License；许可文本随包位于 `python/LICENSE.txt`。内置的 `websockets` 17.4 与 `pyserial` 3.5 采用 BSD-3-Clause，许可文本分别随包位于 `python/Lib/site-packages/websockets-17.4.dist-info/licenses/LICENSE` 与 `python/Lib/site-packages/pyserial-3.5.dist-info/LICENSE.txt`。 |
+| ESP32-P4 预编译烧录镜像 | `firmware/hwayeh-p4-smoke/prebuilt/usb-studio-rev1/` 由 ESP-IDF 5.5.3 构建，内含 ESP-IDF 与 Espressif 托管组件（Apache 2.0）。许可文本随目录附在 `licenses/`；Waveshare 面板/屏幕相关条款见 [LICENSE.waveshare.txt](firmware/hwayeh-p4-smoke/LICENSE.waveshare.txt)。 |
 
 工作室和独立图鉴中均提供署名。随附的 CrossPet 授权原文中，`characters/`、`docs/prompts/` 和 `docs/images/` 是 [CrossPet 上游版本](https://github.com/lokicorvus/crosspet/tree/2b390b0eafc29553b075cba66bf3b3646f91d01e) 的路径。这里的衍生素材位于 [工作室素材目录](output/companion-studio/room/assets/)，其中 [guide](output/companion-studio/room/assets/guide/) 收录图鉴截图。
 
