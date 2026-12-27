@@ -1,12 +1,20 @@
 # 栖光工作室 · AI State Dock
 
+![License: code MIT](https://img.shields.io/badge/code-MIT-blue.svg)
+![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)
+![Hardware: ESP32-P4](https://img.shields.io/badge/hardware-ESP32--P4-E7352C)
+![GitHub stars](https://img.shields.io/github/stars/51909058-cpu/ai-state-dock?style=social)
+
 一个会陪你工作的 2.5D 桌宠工作间。住客会在工位写代码，忙完了给自己倒杯茶，也可能端起一碗白饭。可以让他们独住，或在双人间、四人间一起看电视、玩游戏、打牌。
+
+> **English TL;DR** — AI State Dock is a local-first, hand-drawn 2.5D **AI desktop companion and workroom** for Windows. It watches the status of local AI coding agents (Codex, Claude Code, Gemini CLI, DeepSeek Harness, Coopanion, Antigravity, and generic hooks) and turns their tasks into animated residents in a four-person room. Optional **ESP32-P4 Wi-Fi display casting**, one-click portable Windows runtime, offline demo scenes, usage ledger, and English UI are included. [Read the English guide](README_EN.md).
 
 > 2026-12-27 · 漫境工作台、Windows 本机 AI 检测、最多四人入住、全员坐姿调整和猜拳互动；补充投送引导、一键状态服务、Claude Code/Gemini/hooks 来源、用量账本、头顶状态高亮、英文界面、Windows 安装器和 CI。
 
 本次增强的范围、验证与限制见 [2026-12-27 增强说明](docs/release-2026-12-27.md)。
 
-**[中文使用说明](使用说明.md)** · [本机 AI 入住](#本机-ai-入住) · [数据与隐私](PRIVACY.md) · [参与开发](CONTRIBUTING.md)
+**[中文使用说明](使用说明.md)** · **[English README](README_EN.md)** · [本机 AI 入住](#本机-ai-入住) · [数据与隐私](PRIVACY.md) · [参与开发](CONTRIBUTING.md)
 
 ![漫境工作台中的 DeepSeek 单人间](docs/studio.jpg)
 
@@ -125,6 +133,14 @@ Windows 编译后可运行 `栖光实时陪伴.exe --check-discovery`，它使�
 更多回归脚本位于 `output/companion-studio/tests/`。从 `room/` 运行时，先创建同级目录 `../evidence/atelier` 与 `../evidence/layout`，例如运行 `node ../tests/living-plus.cjs ./AI-2.5D-工作间.html`。旧版 `portable.py`、历史录制和对比脚本依赖另行生成的验证报告、媒体或二进制文件，不属于离线页面构建步骤。
 
 仓库提供 `.github/workflows/ci.yml`（Windows 构建与回归）和 `release.yml`（推送 `v*` 标签时构建 ZIP/安装器并发布 Release 附件）。CI 使用 runner 自带的 Edge 作为 `CHROMIUM`，不包含任何签名证书或账号密钥。
+
+## 支持这个项目
+
+如果这个项目让 AI 的工作状态变得更有趣，欢迎在 GitHub 右上角点一个 **⭐ Star**，或分享给玩 AI 编程、桌宠和 ESP32 的朋友。Star 能帮助项目被更多开发者看到；也欢迎在 Issues 里告诉我你接入了哪些 AI 工具、希望看到哪些新互动。
+
+## 关键词
+
+**AI desktop pet · AI companion · AI agent status monitor · 2.5D workroom · 桌宠 · AI 桌宠 · 本地 AI 状态 · Codex · Claude Code · Gemini CLI · DeepSeek Harness · Coopanion · Antigravity · MCP · ESP32-P4 · ESP-IDF · Wi-Fi display casting · 实体屏投送 · local-first · Windows · Python · 离线可运行**
 
 ## 许可
 
