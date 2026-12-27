@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102728">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>栖光工作室 · AI State Dock | 看看哪个 AI 在等你</title>
+<meta name="description" content="让 Codex、Claude Code、Gemini CLI 的工作状态变成一个 2.5D 桌宠房间。试试五个模拟场景，无需安装、登录或 API Key。">
+<meta property="og:title" content="栖光工作室 · AI State Dock">
+<meta property="og:description" content="三个在写代码，一个在等你。打开这间 2.5D 小屋，看看谁需要你回到终端。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://raw.githubusercontent.com/51909058-cpu/ai-state-dock/main/showcase/media/waiting.jpg">
+<meta property="og:image:alt" content="Claude 等待输入，三位室友还在写代码。模拟画面。">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="23" cy="23" r="17"/><path d="M23 1l4 18 18 4-18 4-4 18-4-18-18-4 18-4z" fill="#173537"/><path d="M7 7l10 9m12 14 10 9M7 39l10-9m12-14L39 7"/><circle cx="23" cy="23" r="3" fill="currentColor"/></svg>
+    <div><b>栖光工作室</b><small>QIGUANG STUDIO</small></div>
+  </div>
+  <nav>
+    <a class="windows" href="https://github.com/51909058-cpu/ai-state-dock/releases/latest" id="windows">Windows 下载 ↗</a>
+    <button type="button" id="lang" lang="en">English</button>
+    <a class="star" href="https://github.com/51909058-cpu/ai-state-dock" aria-label="在 GitHub 查看项目并点 Star" id="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1Z"/></svg>Star on GitHub</a>
+  </nav>
+</header>
+<main>
+  <section class="hero" id="hero" aria-labelledby="headline">
+    <div class="intro">
+      <div class="eyebrow">AI STATE DOCK <span>✦</span> <span id="category">2.5D 桌宠</span></div>
+      <h1 id="headline"><span id="first">三个在写代码，</span><br><em id="last">一个在等你。</em></h1>
+      <p id="intro">点一下画面里等你确认的住客。Windows 版可以接入 Codex、Claude Code 和 Gemini CLI，把各个终端的工作状态放进同一个房间。</p>
+      <div class="actions">
+        <div class="buttons">
+          <a class="primary" id="play" href="studio.html#waiting">进房间试玩</a>
+          <button type="button" id="watch"><span id="watchText">看 15 秒实录</span></button>
+        </div>
+        <p id="hint">完整房间约 49 MB · 模拟状态 · 无需账号或 API Key</p>
+      </div>
+    </div>
+    <figure>
+      <div class="frame">
+        <div id="still">
+          <img id="photo" width="800" height="480" fetchpriority="high" src="media/waiting.jpg" alt="四位 AI 住客中有一位正等你确认">
+          <div id="targets" hidden></div>
+        </div>
+        <video id="movie" width="800" height="480" hidden controls muted playsinline preload="none" aria-label="栖光工作室，15 秒模拟演示"></video>
+      </div>
+      <figcaption class="reel">
+        <span class="caption"><span class="number" id="order">01 / 05</span><span id="home" aria-live="polite">云港飞艇公会</span></span>
+        <button id="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6m-4-2 2-2a4.25 4.25 0 1 1 6 6l-3 3m-3 3-2 2a4.25 4.25 0 1 1-6-6l3-3"/></svg><span id="copyText">复制这一幕的链接</span></button>
+      </figcaption>
+      <div id="manual" hidden><input id="url" type="text" readonly aria-label="场景链接"></div>
+    </figure>
+  </section>
+  <section class="tour" aria-labelledby="pick">
+    <div class="label"><h2 id="pick">选一幕，看看他们在忙什么</h2><span id="tag">本地模拟 · 未连接真实账号</span></div>
+    <div class="scenes" id="scenes"></div>
+    <noscript>请开启 JavaScript 体验互动。<a href="https://github.com/51909058-cpu/ai-state-dock">在 GitHub 查看源码与演示</a></noscript>
+  </section>
+  <section class="install" aria-labelledby="connect">
+    <div><h2 id="connect">让自己的 AI 入住</h2>
+      <p id="connectBody">Windows 版支持最多四位住客。下载便携包，完整解压后运行「启动状态台.cmd」，再按接入说明配置工具。可选 ESP32-P4 触屏投送。</p>
+    </div>
+    <div class="filelinks">
+      <a href="https://github.com/51909058-cpu/ai-state-dock/releases/latest" id="release">下载 Windows 版 ↗</a>
+      <a href="https://github.com/51909058-cpu/ai-state-dock/blob/main/docs/adapters.md" id="adapters">接入指南 ↗</a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="filelinks">
+    <a href="https://github.com/51909058-cpu/ai-state-dock" id="source">GitHub 源码</a>
+    <a id="save" href="studio.html" download="Qiguang.html">离线保存房间</a>
+    <a href="guide.html" id="who">住客图鉴</a>
+  </div>
+  <p><span id="credit">非官方同人项目。形象与动作改编自 CrossPet、上善无形、ZipZipPipe 及社区创作。相关角色与衍生画面适用</span>
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · <a id="license" href="credits.txt">署名与改动说明</a></p>
+</footer>
+</div>
+</body>
+</html>
