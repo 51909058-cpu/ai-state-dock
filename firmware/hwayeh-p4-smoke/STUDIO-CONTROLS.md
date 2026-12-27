@@ -2,6 +2,8 @@
 
 本版使用 `-Studio` 固件。GT911 负责触摸，P4 负责按键、摇杆、背光和音量档位，ASRPRO 识别语音并用自己连接的喇叭播放。Windows 工作室负责角色、台词和寻路。板子离线时仍能熄屏、唤醒和调音，住客互动需要持续收到工作室画面。
 
+> 上电前请先阅读 [接线、供电与单片机注意事项](WIRING-AND-CAUTIONS.md)：P4 IO 是 3.3V，屏幕单独供 5V 并与核心板共地；5V 反接/插错针或电源不足可能让屏幕亮一下后整机掉电。公开通用烧录镜像见 [prebuilt/usb-studio-rev1](prebuilt/usb-studio-rev1/README.md)。
+
 ## 接线
 
 | 部件 | P4 GPIO | 说明 |

@@ -16,6 +16,7 @@
 | 从 GitHub 源码体验 | 安装 Python，双击 `打开工作室.cmd` |
 | 自动检测本机 AI | 运行 Windows EXE，在状态栏选 1～4 位住客 |
 | 用模拟数据看彩蛋 | 双击 `打开彩蛋试映室.cmd`，不会读取真实账号 |
+| 烧录单片机和接线 | [接线、供电与单片机注意事项](firmware/hwayeh-p4-smoke/WIRING-AND-CAUTIONS.md)（含[通用 USB 预编译固件](firmware/hwayeh-p4-smoke/prebuilt/usb-studio-rev1/README.md)） |
 
 ## 先试一下
 
@@ -89,13 +90,15 @@ Windows 安装器由 `desktop/installer.iss` 生成，安装到当前用户目�
 - **状态来源**　内置 Codex、DeepSeek Harness、Coopanion、Antigravity，并新增 **Claude Code（`claude`）**、**Gemini CLI（`gemini`）** 与 **通用 hooks（`hooks`）**。适配器见 `state_sources/`、`integrations/`、`mcp_bridge.py`；接入 CLI、hook 示例、字段与局限见 [docs/adapters.md](docs/adapters.md)。Claude Code 优先用 hook 事件，否则只读扫描最近会话文件尾部推断；Gemini 没有 hook 时按会话修改时间推断；两者都可能延迟或误判，hook 更准确。Antigravity 来源只读它的本地会话库，按 `IDLE/BUSY/RUNNING` 显示空闲或运行中，运行期间约每 2 秒检查一次；状态台的形象别名把 Antigravity 对应到 Gemini。适配器只在服务启动时扫描，改完或新增适配器要重启服务；`/local-ai` 的“本机发现”列表每 30 秒自动刷新。DSH 插件需要已有的 DeepSeek Harness 配置，安装脚本会修改所选配置，请先阅读脚本。
 - **用量账本**　状态台「额度与余额」显示 Codex 额度、DeepSeek 余额，以及本机 `%LOCALAPPDATA%\ai-state-dock\usage-ledger\` 中经 `integrations/report_agent.py` 上报的今日 token/成本、上下文占用、限额与告警（上下文达到 80%/95%、限额达到 90%/100% 时高亮）。只保存聚合数字，不保存原始对话；详见 [docs/adapters.md](docs/adapters.md)。
 - **Windows 启动器与分发包**　需要 x64 Windows、.NET Framework 编译器和 WebView2。运行 `desktop/build.ps1` 会按需下载 WebView2 SDK，再运行 `python output/companion-studio/room/build_live.py` 编译实时陪伴。`python -B pack_windows.py` 默认先通过 `prepare_runtime.py` 下载并校验 Python 3.12.10 嵌入式运行时，安装 `websockets`/`pyserial` 到包里，生成 `output/栖光工作室-Windows-x64.zip` 和 `.sha256`；只想要离线版可加 `--without-runtime`。备好 Inno Setup 6 后运行 `.\desktop\build_installer.ps1` 生成 `output/栖光工作室-Setup-x64.exe`。仓库不附带已编译程序或签名证书。
-- **扩展屏**　`firmware/hwayeh-p4-smoke/` 包含 ESP-IDF 5.5.3 工程和可选串口桥。按板卡版本选择配置，使用本地环境变量 `IDF_PATH`、`IDF_TOOLS_PATH` 指定工具路径。网络、配对和服务地址留给使用者在本地配置。无需为软件体验执行烧录、开机自启或防火墙脚本。
+- **扩展屏**　`firmware/hwayeh-p4-smoke/` 包含 ESP-IDF 5.5.3 工程和可选串口桥。按板卡版本选择配置，使用本地环境变量 `IDF_PATH`、`IDF_TOOLS_PATH` 指定工具路径。网络、配对和服务地址留给使用者在本地配置。无需为软件体验执行烧录、开机自启或防火墙脚本。接线、外接 5V、共地、烧录与故障排查请看 [接线、供电与单片机注意事项](firmware/hwayeh-p4-smoke/WIRING-AND-CAUTIONS.md)；不想自己配置 Wi-Fi 时可先烧录 [通用 USB 工作室固件](firmware/hwayeh-p4-smoke/prebuilt/usb-studio-rev1/README.md) 并用 `usb_bridge.py --studio` 接入。
 
 ## P4 实体屏互动
 
 运行 `python -B build.py --panel`，打开生成的 `output/companion-studio/P4-互动预演.html`，即可用鼠标和键盘预演，不需要实体屏或串口。
 
 使用工作室固件时，触屏选人后可直接点家具。左右推摇杆按画面里的位置切换住客，按下敲门。四键依次为摸头、夸奖、猜拳、静音。空闲时按 K3 发起猜拳，8 秒内用 K1 石头、K2 剪刀、K3 布出拳，K4 取消。局外长按第四键两秒打烊。音量和提示音经 UART1 交给 ASRPRO。Wi-Fi 投送时画面和输入走同一条 WebSocket；投送状态下按 20 fps 绘制与上传，输入事件会立即触发补帧。请先按 [接线与天问配置表](firmware/hwayeh-p4-smoke/STUDIO-CONTROLS.md) 配置两端固件；改完电脑地址或固件后，刷新 `/studio` 页面并重新点「投送到实体屏」。
+
+**上电前必读**：P4 的 IO 是 3.3V；屏幕单独供 5V 并与核心板共地；不要把 5V 接到 3.3V/GPIO，也不要反接或热插拔杜邦线。完整说明和“亮一下就灭”的排查步骤见 [接线、供电与单片机注意事项](firmware/hwayeh-p4-smoke/WIRING-AND-CAUTIONS.md)。仓库附带的 [USB 预编译固件](firmware/hwayeh-p4-smoke/prebuilt/usb-studio-rev1/README.md) 不含个人 Wi-Fi 配置；Wi-Fi 固件需要在本地填写自己的 SSID、密码、局域网地址和配对码后构建，切勿上传这些本地配置或备份镜像。
 
 ## 开发与验证
 

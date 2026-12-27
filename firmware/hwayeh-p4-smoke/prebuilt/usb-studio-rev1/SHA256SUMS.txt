@@ -1,0 +1,3 @@
+a61cea92802fac81a85d000b30d45f1bac9a677b190aeac0cd436dad35b23e27  bootloader.bin
+7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820  partition-table.bin
+a6d5679b07a11e8cec2b2b79ae63a814d786fdc4e896ee043fc3f0da3240e7bc  hwayeh_p4_smoke.bin
