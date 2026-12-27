@@ -41,5 +41,6 @@ if ($env:AI_STATE_DOCK_CERT_THUMBPRINT) {
     if ($LASTEXITCODE -ne 0) { throw "Signing the installer failed ($LASTEXITCODE)." }
 }
 $digest = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
-Set-Content -LiteralPath "$setup.sha256" -Value "$digest  栖光工作室-Setup-x64.exe" -Encoding ASCII
+# Keep the Chinese file name intact: ASCII encoding would replace it with '?'.
+[IO.File]::WriteAllText("$setup.sha256", "$digest  栖光工作室-Setup-x64.exe`n", [Text.UTF8Encoding]::new($false))
 Write-Output $setup
