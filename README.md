@@ -112,6 +112,8 @@ Windows 安装器由 `desktop/installer.iss` 生成，安装到当前用户目�
 
 [播放早期原型实拍](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#hardware) · 留意第 4 秒左右，点到 DeepSeek 后，左上角的状态牌随之切换。视频记录的是早期样机，当前版本的配置与限制请以下方文档为准。
 
+**实拍用的设备**为 HWAYEH ESP32-P4-WIFI6 核心板和外接的微雪 [4.3-DSI-TOUCH-A](https://docs.waveshare.com/4.3-DSI-TOUCH-A)。电脑负责绘制房间，P4 显示画面并回传触摸操作。视频只展示这个组合的早期交互。准备复现时，请先核对[接线和供电](firmware/hwayeh-p4-smoke/WIRING-AND-CAUTIONS.md)，再查看 [USB 固件支持的芯片版本及烧录步骤](firmware/hwayeh-p4-smoke/prebuilt/usb-studio-rev1/README.md)。
+
 运行 `python -B build.py --panel`，打开生成的 `output/companion-studio/P4-互动预演.html`，即可用鼠标和键盘预演，不需要实体屏或串口。
 
 使用工作室固件时，触屏选人后可直接点家具。左右推摇杆按画面里的位置切换住客，按下敲门。四键依次为摸头、夸奖、猜拳、静音。空闲时按 K3 发起猜拳，8 秒内用 K1 石头、K2 剪刀、K3 布出拳，K4 取消。局外长按第四键两秒打烊。音量和提示音经 UART1 交给 ASRPRO。Wi-Fi 投送时画面和输入走同一条 WebSocket；投送状态下按 20 fps 绘制与上传，输入事件会立即触发补帧。请先按 [接线与天问配置表](firmware/hwayeh-p4-smoke/STUDIO-CONTROLS.md) 配置两端固件；改完电脑地址或固件后，刷新 `/studio` 页面并重新点「投送到实体屏」。

@@ -88,6 +88,10 @@ Then open `http://127.0.0.1:8765/` for the dashboard or `http://127.0.0.1:8765/s
 
 ## ESP32-P4 display
 
+[Watch the 10-second prototype clip](https://51909058-cpu.github.io/ai-state-dock/media/prototype.mp4). The setup in the video uses a **HWAYEH ESP32-P4-WIFI6** board and a separate [Waveshare 4.3-DSI-TOUCH-A](https://docs.waveshare.com/4.3-DSI-TOUCH-A). Watch the top-left label change as the user taps DeepSeek. Windows renders the room. The P4 displays the frames and sends touch input back to the PC.
+
+The footage shows an early build. The current prebuilt USB image targets ESP32-P4 rev1 with 16 MB of flash and the 4.3-inch DSI panel. Check the board revision and wiring first. In the [firmware directory](firmware/hwayeh-p4-smoke/prebuilt/usb-studio-rev1/README.md), `.\flash.ps1 -CheckOnly` verifies the three image checksums without opening the serial port. Follow the flashing and USB bridge instructions there for a matching board.
+
 - [Wiring, power and MCU safety guide](firmware/hwayeh-p4-smoke/WIRING-AND-CAUTIONS.md) — read this before powering the board. The P4 IO is 3.3V; the display takes a separate 5V/GND supply and must share ground with the core board.
 - [Prebuilt USB-mode firmware](firmware/hwayeh-p4-smoke/prebuilt/usb-studio-rev1/README.md) — includes `bootloader.bin`, `partition-table.bin`, `hwayeh_p4_smoke.bin`, a flashing script, SHA-256 checksums, and third-party notices. It contains **no personal Wi-Fi credentials**.
 - Wi-Fi casting requires building locally with your own 2.4 GHz SSID, password, PC LAN URL, and the 24-character pairing key from the studio page. Never commit `sdkconfig.rev1-studio`, backups, or device configuration.
