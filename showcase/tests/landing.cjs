@@ -1,0 +1,80 @@
+// Exercise the built public website offline under a project subpath, including touch and keyboard input.
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const fs=require('node:fs');
+const root=path.resolve(process.argv[2] || path.join(__dirname,'../dist/pages'));
+const base='https://example.invalid/ai-state-dock/';
+const ext={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.jpg':'image/jpeg','.mp4':'video/mp4'};
+const sizes=[[1440,900],[1280,720],[1024,768],[820,1080],[390,844],[360,740],[320,640]];
+async function test(browser,lang) {
+  const p=await browser.newPage({offline:true,locale:lang==='zh'?'zh-CN':'en-US',hasTouch:true,viewport:{width:1440,height:900}});
+  const errors=[],loads=[];
+  p.on('pageerror',err=>errors.push(err.message));
+  p.on('console',msg=>{if(msg.type()==='error') errors.push(msg.text().slice(0,200));});
+  await p.routeWebSocket('**/*',w=>{errors.push(w.url());w.close();});
+  await p.route('**/*',async r=>{
+    const u=r.request().url();
+    const file=u.split(/[?#]/)[0].slice(base.length)||'index.html';
+    if(!u.startsWith(base)||file.includes('..')||!fs.existsSync(path.join(root,file))) {
+      errors.push(u); return r.abort();
+    }
+    loads.push(file);
+    return r.fulfill({path:path.join(root,file),contentType:ext[path.extname(file)]});
+  });
+  p.setDefaultTimeout(7500);
+  const snap=async key=>{if(process.env.REVIEW_SHOTS)await p.screenshot({path:path.join(process.env.REVIEW_SHOTS,lang+'-'+key+'.jpg'),quality:90,fullPage:true});};
+  await p.goto(base+'?lang='+lang+'#waiting');
+  assert.deepEqual(errors,[]);
+  assert.equal(await p.locator('#targets button').count(),4);
+  assert.equal(await p.locator('#star').getAttribute('href'),(await p.locator('#source').getAttribute('href')));
+  assert(/github\.com\/[a-z0-9_-]+\/[a-z0-9_.-]+$/i.test(await p.locator('#star').getAttribute('href')));
+  assert(!loads.some(t=>/\.mp4$|studio.html|guide.html/.test(t)), 'Unexpected eager request for the large scene or video');
+  for(const [width,height] of sizes){
+    await p.setViewportSize({width,height});
+    assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth+1),'horizontal overflow '+width);
+    if([1440,390,320].includes(width))await snap('waiting-'+width);
+  }
+  await p.setViewportSize({width:390,height:844});
+  for(const name of ['GPT','Gemini','DeepSeek','Claude']){
+    await p.getByRole('button',{name,exact:true}).tap();
+    assert((await p.locator('.response').innerText()).includes(name));
+  }
+  await snap('found');
+  await p.locator('#copy').click();
+  if(await p.locator('#url').isVisible())assert.equal(await p.locator('#url').inputValue(),base+'?lang='+lang+'#waiting');
+  for(const [i,key] of ['waiting','hardware','quota','rice','mail','stars'].entries()){
+    await p.locator('#scenes button').nth(i).tap();
+    assert.equal(new URL(p.url()).hash,'#'+key);
+    assert.equal(await p.locator('#play').getAttribute('href'),key==='hardware'?'media/prototype.mp4':'studio.html?lang='+lang+'#'+key);
+    await p.locator('#photo').evaluate(img=>img.decode());
+    assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth+1),'overflow on '+key);
+    assert.equal(await p.locator('#scenes button[aria-pressed=true]').count(),1);
+    if(key==='hardware'||key==='waiting'){
+      if(key==='hardware')await snap('hardware');
+      await p.locator(key==='hardware'?'#play':'#watch').click();
+      await p.waitForFunction(()=>document.getElementById('movie').readyState>=2);
+      const v=await p.locator('video').evaluate(m=>[m.duration,m.muted,m.videoWidth]);
+      assert(Math.abs(v[0]-(key==='hardware'?10:15))<.3 && v[1] && v[2]>0,'unexpected video: '+v);
+      if(key==='waiting')await p.locator('#watch').click();
+    }
+  }
+  await p.locator('#lang').click();
+  assert.equal(await p.locator('html').getAttribute('lang'),lang==='zh'?'en':'zh-CN');
+  assert.equal(new URL(p.url()).hash,'#stars');
+  await p.goto(base+'?lang='+lang+'#unknown');
+  assert((await p.locator('#play').getAttribute('href')).endsWith('#waiting'));
+  await p.goto(base+'?lang='+lang+'#hardware');
+  assert((await p.locator('#play').getAttribute('href')).endsWith('prototype.mp4'));
+  await p.goto(base+'studio.html?lang='+lang+'#waiting',{timeout:45000});
+  await p.waitForFunction(()=>document.querySelector('#stage')?.dataset.ready==='true',{},{timeout:30000});
+  await p.waitForFunction(()=>slots[2]?.state==='waiting');
+  assert.equal(await p.locator('#peek').innerText(),lang==='zh'?'结束模拟':'End scene');
+  assert.deepEqual(errors,[]);
+  await p.close();
+  console.log('PASS',lang,'screen sizes, resident taps, both videos, 6 scene links, language and isolated room');
+}
+(async()=>{
+ const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM});
+ try{ for(const lang of ['zh','en']) await test(b,lang); }finally{ await b.close(); }
+})();

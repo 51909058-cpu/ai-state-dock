@@ -6,19 +6,21 @@
 ![Hardware: ESP32-P4](https://img.shields.io/badge/hardware-ESP32--P4-E7352C)
 ![GitHub stars](https://img.shields.io/github/stars/51909058-cpu/ai-state-dock?style=social)
 
-一个会陪你工作的 2.5D 桌宠工作间。住客会在工位写代码，忙完了给自己倒杯茶，也可能端起一碗白饭。可以让他们独住，或在双人间、四人间一起看电视、玩游戏、打牌。
+**三个 AI 在写代码，一个在等你确认。你能一眼找到它吗？**
 
-**[下载 Windows 安装版](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Setup-x64.exe)** · **[便携版 ZIP](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Windows-x64.zip)** · [版本记录与校验文件](https://github.com/51909058-cpu/ai-state-dock/releases/latest)
+栖光把 Codex、Claude Code、Gemini CLI 等工具的本机状态放进同一间 2.5D 小屋。最多四位住客一起工作，等你回复时会亮起气泡，空闲时也会倒茶、吃饭或打牌。只用 Windows 就能运行，还可以把房间投到 ESP32-P4 触屏。
 
-> **English TL;DR** — AI State Dock is a local-first, hand-drawn 2.5D **AI desktop companion and workroom** for Windows. It watches the status of local AI coding agents (Codex, Claude Code, Gemini CLI, DeepSeek Harness, Coopanion, Antigravity, and generic hooks) and turns their tasks into animated residents in a four-person room. Optional **ESP32-P4 Wi-Fi display casting**, one-click portable Windows runtime, offline demo scenes, usage ledger, and English UI are included. [Read the English guide](README_EN.md).
+**[在线试玩](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#waiting)** · [10 秒触屏实拍](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#hardware) · **[Windows 安装版](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Setup-x64.exe)** · [便携 ZIP](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Windows-x64.zip) · [版本与校验文件](https://github.com/51909058-cpu/ai-state-dock/releases/latest)
 
-> 2026-12-27 · 漫境工作台、Windows 本机 AI 检测、最多四人入住、全员坐姿调整和猜拳互动；补充投送引导、一键状态服务、Claude Code/Gemini/hooks 来源、用量账本、头顶状态高亮、英文界面、Windows 安装器和 CI。
+**[English](README_EN.md)** · See which coding agent needs you in a shared desktop workroom. [Try it in your browser](https://51909058-cpu.github.io/ai-state-dock/?lang=en#waiting).
 
-本次增强的范围、验证与限制见 [2026-12-27 增强说明](docs/release-2026-12-27.md)。
+[![点击试玩，找出正在等待输入的住客。四人间模拟画面](showcase/media/waiting.jpg)](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#waiting)
 
-**[中文使用说明](使用说明.md)** · **[English README](README_EN.md)** · [本机 AI 入住](#本机-ai-入住) · [数据与隐私](PRIVACY.md) · [参与开发](CONTRIBUTING.md)
+先在网页里点一下等你确认的住客，或看 [GPT 额度用完](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#quota) 和 [DeepSeek 开饭](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#rice)。五幕试玩均为**模拟状态**，无需安装、登录或 API Key。点「进房间试玩」才会加载约 49 MB 的完整房间。触屏短片是早期原型记录。
 
-![漫境工作台中的 DeepSeek 单人间](docs/studio.jpg)
+喜欢这间小屋，欢迎点右上角的 **☆ Star**。如果有哪个工具你希望接进来，可以在 [Issues](https://github.com/51909058-cpu/ai-state-dock/issues) 告诉我。
+
+[使用说明](使用说明.md) · [本机 AI 入住](#本机-ai-入住) · [数据与隐私](PRIVACY.md) · [参与开发](CONTRIBUTING.md) · [试玩页构建与验证](showcase/README.md) · [2026-12-27 增强说明](docs/release-2026-12-27.md)
 
 | 我想做什么 | 从这里开始 |
 | --- | --- |
@@ -28,7 +30,7 @@
 | 用模拟数据看彩蛋 | 双击 `打开彩蛋试映室.cmd`，不会读取真实账号 |
 | 烧录单片机和接线 | [接线、供电与单片机注意事项](firmware/hwayeh-p4-smoke/WIRING-AND-CAUTIONS.md)（含[通用 USB 预编译固件](firmware/hwayeh-p4-smoke/prebuilt/usb-studio-rev1/README.md)） |
 
-## 先试一下
+## 从源码体验
 
 下载并解压整个仓库，安装 Python 3.11 或更新版本，确认终端可以运行 `python`。Windows 下双击 **打开彩蛋试映室.cmd** 或 **打开工作室.cmd**。也可以在仓库根目录执行以下任一命令。
 
@@ -77,6 +79,8 @@ Windows 安装器由 `desktop/installer.iss` 生成，安装到当前用户目�
 <details>
 <summary>查看试映室与双人小剧场</summary>
 
+![漫境工作台中的 DeepSeek 单人间](docs/studio.jpg)
+
 ![在独立试映室里摸摸 Gemini 的头](docs/playroom.jpg)
 
 ![Kimi 和 GLM 的双人小剧场](docs/duet.jpg)
@@ -103,6 +107,10 @@ Windows 安装器由 `desktop/installer.iss` 生成，安装到当前用户目�
 - **扩展屏**　`firmware/hwayeh-p4-smoke/` 包含 ESP-IDF 5.5.3 工程和可选串口桥。按板卡版本选择配置，使用本地环境变量 `IDF_PATH`、`IDF_TOOLS_PATH` 指定工具路径。网络、配对和服务地址留给使用者在本地配置。无需为软件体验执行烧录、开机自启或防火墙脚本。接线、外接 5V、共地、烧录与故障排查请看 [接线、供电与单片机注意事项](firmware/hwayeh-p4-smoke/WIRING-AND-CAUTIONS.md)；不想自己配置 Wi-Fi 时可先烧录 [通用 USB 工作室固件](firmware/hwayeh-p4-smoke/prebuilt/usb-studio-rev1/README.md) 并用 `usb_bridge.py --studio` 接入。
 
 ## P4 实体屏互动
+
+[![早期原型实拍，单片机与桌面触屏，点击观看 10 秒视频](showcase/media/prototype.jpg)](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#hardware)
+
+[播放早期原型实拍](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#hardware) · 留意第 4 秒左右，点到 DeepSeek 后，左上角的状态牌随之切换。视频记录的是早期样机，当前版本的配置与限制请以下方文档为准。
 
 运行 `python -B build.py --panel`，打开生成的 `output/companion-studio/P4-互动预演.html`，即可用鼠标和键盘预演，不需要实体屏或串口。
 
@@ -138,7 +146,7 @@ Windows 编译后可运行 `栖光实时陪伴.exe --check-discovery`，它使�
 
 ## 支持这个项目
 
-如果这个项目让 AI 的工作状态变得更有趣，欢迎在 GitHub 右上角点一个 **⭐ Star**，或分享给玩 AI 编程、桌宠和 ESP32 的朋友。Star 能帮助项目被更多开发者看到；也欢迎在 Issues 里告诉我你接入了哪些 AI 工具、希望看到哪些新互动。
+可以在[试玩页](https://51909058-cpu.github.io/ai-state-dock/?lang=zh)选一幕，点「复制这一幕的链接」发给朋友。分享链接只包含语言和场景名。反馈时请隐藏账号、路径、余额与对话内容。
 
 ## 关键词
 

@@ -1,35 +1,46 @@
 # Qiguang Studio · AI State Dock
 
-[Windows installer](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Setup-x64.exe) · [Portable ZIP](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Windows-x64.zip) · [Releases and checksums](https://github.com/51909058-cpu/ai-state-dock/releases/latest)
-
 [![License: code MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)](README.md)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](README.md)
 [![Hardware: ESP32-P4](https://img.shields.io/badge/hardware-ESP32--P4-E7352C)](firmware/hwayeh-p4-smoke/WIRING-AND-CAUTIONS.md)
 [![GitHub stars](https://img.shields.io/github/stars/51909058-cpu/ai-state-dock?style=social)](https://github.com/51909058-cpu/ai-state-dock/stargazers)
 
-**A local-first, hand-drawn 2.5D AI companion and workroom for Windows.**
+**Three agents are coding. One needs your input. Can you spot which one?**
 
-AI coding agents have status, but usually no life. AI State Dock turns local agent activity into animated residents who work at desks, take tea breaks, sit on the sofa, play rock-paper-scissors, and react when a task finishes — all inside a hand-drawn workroom. Up to four residents can live together; an optional **ESP32-P4 touchscreen** mirrors the room over Wi-Fi and sends touches and buttons back.
+AI State Dock brings Codex, Claude Code, Gemini CLI and other local tools into a shared 2.5D room on Windows. Up to four residents work at their desks, signal when they need a reply and take breaks together. An optional ESP32-P4 touchscreen puts the room next to your keyboard.
 
-[中文 README](README.md) · [Chinese manual](使用说明.md) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md)
+**[Try the browser demo](https://51909058-cpu.github.io/ai-state-dock/?lang=en#waiting)** · [10s touchscreen clip](https://51909058-cpu.github.io/ai-state-dock/?lang=en#hardware) · [Windows installer](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Setup-x64.exe) · [Portable ZIP](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Windows-x64.zip) · [Checksums](https://github.com/51909058-cpu/ai-state-dock/releases/latest) · [中文](README.md)
 
-![DeepSeek solo workroom](docs/studio.jpg)
+[![Four simulated residents in the airship room. Click to find the one waiting for input.](showcase/media/waiting.jpg)](https://51909058-cpu.github.io/ai-state-dock/?lang=en#waiting)
 
-![Offline interaction demo](docs/demo.gif)
+Tap the resident waiting for a reply, see [GPT run out of quota](https://51909058-cpu.github.io/ai-state-dock/?lang=en#quota), or join [DeepSeek for lunch](https://51909058-cpu.github.io/ai-state-dock/?lang=en#rice). All five browser scenes use simulated events. No login, hardware or API key is required. The full room (~49 MB) loads only when you choose **Try this scene**. The hardware clip shows an early prototype.
+
+If this helps you keep track of your agents, **star the repository** to save it. [Tell us which tool you use](https://github.com/51909058-cpu/ai-state-dock/issues).
+
+[Chinese manual](使用说明.md) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md) · [Build the demo](showcase/README.md)
 
 ## Why this project?
 
-- **Real local AI status, not a random fake widget.** Built-in sources include Codex, DeepSeek Harness, Coopanion, Antigravity, **Claude Code**, **Gemini CLI**, and a generic hooks bridge. Status expires or disconnects are never presented as “done”.
-- **A hand-drawn 2.5D world with real content.** 32 Easter-egg scenes, 18 script groups, 11 prop owners, 42 seats across 12 rooms, up to four residents, outfits, affection, rock-paper-scissors, and head-top status cues.
+- **Local agent status.** Built-in sources include Codex, DeepSeek Harness, Coopanion, Antigravity, **Claude Code**, **Gemini CLI**, and a generic hooks bridge. Status expires or disconnects are never presented as “done”.
+- **Room interactions.** 32 Easter-egg scenes, 18 script groups, 11 prop owners, 42 seats across 12 rooms, up to four residents, outfits, affection, rock-paper-scissors, and head-top status cues.
 - **Local-first and private by design.** Works offline for the room and demo; the local status service keeps state and usage data on your own PC. No model hidden reasoning is read or displayed.
 - **Physical screen casting.** The repository includes ESP-IDF 5.5.3 firmware for ESP32-P4 + Waveshare DSI touchscreens, a non-personal USB-mode prebuilt image, wiring/safety notes, and a Wi-Fi display key pairing flow.
-- **Actually packaged.** Windows portable runtime with a one-click local status service, optional Inno Setup installer, SHA-256 checksums, GitHub Actions CI, and a no-account offline demo.
+- **Windows downloads.** Windows portable runtime with a one-click local status service, optional Inno Setup installer, SHA-256 checksums, GitHub Actions CI, and a no-account offline demo.
 - **English UI + Chinese docs.** Interface controls and status labels switch between English and Chinese; story lines and character voices remain in their original language.
 
-## Try it in 30 seconds
+<details>
+<summary>Watch the simulated desktop demo and see the touchscreen prototype</summary>
 
-Requirements: Windows 10/11, Python 3.11+ (standard library only for the offline build), or use the portable package.
+![Offline interaction demo](docs/demo.gif)
+
+[![Early prototype showing the board and touchscreen. Click to watch the clip.](showcase/media/prototype.jpg)](https://51909058-cpu.github.io/ai-state-dock/?lang=en#hardware)
+
+</details>
+
+## Build the offline room
+
+Use Python 3.11+ and the standard library to build the offline room. The packaged Windows app includes its own runtime.
 
 ```powershell
 # From the repository root
@@ -122,4 +133,4 @@ AI desktop pet · AI companion · AI coding agent status · agent monitor · 2.5
 
 ## Support
 
-If this project makes your AI workday a little more alive, please **⭐ Star** the repository and share it with people interested in AI coding tools, desktop pets, or ESP32-P4 displays. Stars help more developers discover the project. Issues with your setup and AI tools are welcome.
+Open the [demo](https://51909058-cpu.github.io/ai-state-dock/?lang=en), choose a scene and select **Copy scene link** to share it. Links include only a language and a scene name. Keep private paths, account information and conversations out of public bug reports.
