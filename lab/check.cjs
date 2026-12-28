@@ -12,6 +12,22 @@ const path=require('node:path');
    page.on('request',r=>{if(/^https?:|^wss?:/.test(r.url()))errors.push('unexpected request')});
    await page.goto(pathToFileURL(path.join(__dirname,'../栖光工作室-彩蛋试映室.html')).href);
    await page.waitForSelector('#choices button',{timeout:10000});
+   // The quota expression is an overlay on the normal 400 px seated sprite.
+   // A transparent test layer catches any drawing on the mouth or below it.
+   assert(await page.evaluate(()=>{
+     const layer=document.createElement('canvas');
+     layer.width=layer.height=400;
+     const ctx=layer.getContext('2d');
+     drawSpentEyes(ctx,0,0,400,400);
+     const pixels=ctx.getImageData(0,0,400,400).data;
+     const eyes=[[160,174],[220,171]];
+     for(let i=3;i<pixels.length;i+=4){
+       if(!pixels[i])continue;
+       const x=(i>>2)%400,y=Math.floor(i/1600);
+       if(!eyes.some(([cx,cy])=>Math.abs(x-cx)<=21&&Math.abs(y-cy)<=16))return false;
+     }
+     return eyes.every(([x,y])=>pixels.slice((y*400+x)*4,(y*400+x+1)*4).every(v=>v>=245));
+   }),'Both eyes must be white and the rest of the seated portrait unchanged');
    const checks=[
      ()=>livingPlus.current?.kind==='pat',()=>livingPlus.current?.variant,()=>living.prop,
      ()=>atStation(slots[0].position,'pet'),()=>reply?.message.includes('米粒'),()=>slots[0].scrollAt!=null,

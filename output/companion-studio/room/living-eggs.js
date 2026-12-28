@@ -249,17 +249,13 @@ const living=(()=>{
    }
    g.restore();
    if(quiet)for(const s of people){
-     const e=s.after;if(!e)continue;
-     const u=(now-e.start)/(e.kind==='recover'?600:1200);
+     const e=s.after;if(e?.kind!=='spoon')continue;
+     const u=(now-e.start)/1200;
      if(u>=1)continue;
      const h=standardCharacterHeight(s,s.position.y),x=s.drawnX+h*.32,y=s.drawnTop+h*.28;
      g.save();g.globalAlpha=Math.sin(u*Math.PI);
-     if(e.kind==='recover'){
-       g.translate(x,y+8*u);g.fillStyle='#adf5ff';g.beginPath();g.moveTo(0,-8);g.bezierCurveTo(14,11,-14,11,0,-8);g.fill();
-     }else if(e.kind==='spoon'){
-       g.translate(x+h*.12*(1-u),y+h*.27);g.rotate(-.6*u);
-       line(g,0,0,0,18,'#ffdda3',3);ellipse(g,0,-4,5,7,'#ffefd1')
-     }
+     g.translate(x+h*.12*(1-u),y+h*.27);g.rotate(-.6*u);
+     line(g,0,0,0,18,'#ffdda3',3);ellipse(g,0,-4,5,7,'#ffefd1')
      g.restore();
    }
  }

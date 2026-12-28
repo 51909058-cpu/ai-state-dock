@@ -149,8 +149,8 @@ function quotaSeatView(a,seat){
   return ['front',seat[1],seat[2],.758];
 }
 
-// Draw only facial features, in the original 400-square seated master.
-// Hair, horns, dress, wings, tail and shoes all retain their normal pixels.
+// Replace just the eyes on the 400-square seated master. The mouth and
+// cheeks retain the ordinary seated expression.
 function drawSpentEyes(g,x,y,w,h){
   g.save();g.translate(x,y);g.scale(w/400,h/400);
   const face=g.createLinearGradient(0,158,0,192);
@@ -160,9 +160,6 @@ function drawSpentEyes(g,x,y,w,h){
     g.beginPath();g.moveTo(-17,-8);g.quadraticCurveTo(-4,-16,14,-9);
     g.lineTo(17,-1);g.quadraticCurveTo(17,11,8,14);g.lineTo(-5,15);
     g.quadraticCurveTo(-16,11,-17,-8);g.fillStyle=face;g.fill();
-    const blush=g.createRadialGradient(0,11,0,0,11,15);
-    blush.addColorStop(0,'#ed9a929c');blush.addColorStop(1,'#f0939700');
-    g.fillStyle=blush;g.fillRect(-16,0,32,17);
     g.beginPath();g.moveTo(-15,-3);g.bezierCurveTo(-16,-10,12,-10,15,-5);
     g.bezierCurveTo(17,5,11,9,-1,8.2);g.bezierCurveTo(-12,8,-16,5,-15,-3);
     g.fillStyle='#fffefa';g.fill();g.strokeStyle='#795352';g.lineWidth=2.4;g.stroke();
@@ -170,20 +167,7 @@ function drawSpentEyes(g,x,y,w,h){
     g.strokeStyle='#462933';g.lineWidth=3.6;g.stroke();
     line(g,side*14,-5,side*18,-6,'#472c35',2.5);g.restore();
   }
-  g.save();g.translate(191,193);g.rotate(-.045);
-  g.beginPath();g.moveTo(-11,1);g.bezierCurveTo(-13,-5,-8,-4,0,-4);
-  g.bezierCurveTo(10,-6,14,-5,11,2);g.quadraticCurveTo(4,6,-9,4);g.closePath();
-  g.fillStyle='#b75c67';g.fill();g.strokeStyle='#764553';g.lineWidth=1.45;g.stroke();
-  ellipse(g,1,2,8,2.1,'#f49ca6');
-  for(const [i,dx] of [-7,8].entries()){
-    const length=i?10:13;
-    g.beginPath();g.moveTo(dx-2.6,2);g.quadraticCurveTo(dx-1,6,dx-1.8,length);
-    g.quadraticCurveTo(dx,length+3,dx+1.6,length);
-    g.lineTo(dx+2,5);g.quadraticCurveTo(dx+4,1,dx-2.6,2);
-    g.fillStyle='#aaf4fa';g.fill();g.strokeStyle='#669eaf';g.lineWidth=.9;g.stroke();
-    line(g,dx-.6,4,dx-.8,length-1,'#faffff',.88);
-  }
-  g.restore();g.restore();
+  g.restore();
 }
 
 // Cache the soft contact shadow with its alpha. A freshly composited
