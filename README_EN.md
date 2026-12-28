@@ -20,6 +20,12 @@ If this helps you keep track of your agents, **star the repository** to save it.
 
 [Chinese manual](使用说明.md) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md) · [Build the demo](showcase/README.md)
 
+## Tide handheld
+
+![The Tide handheld with DeepSeek at home](docs/studio.jpg)
+
+Choose up to four residents in **Status** and press **Enter**. Scroll or swipe the portrait dial to change rooms in solo mode or select a companion in shared rooms. Press **P** to photograph the room. The album keeps the last 12 shots in memory until the page reloads. Save a PNG to keep it.
+
 ## Why this project?
 
 - **Local agent status.** Built-in sources include Codex, DeepSeek Harness, Coopanion, Antigravity, **Claude Code**, **Gemini CLI**, and a generic hooks bridge. Status expires or disconnects are never presented as “done”.
@@ -96,7 +102,7 @@ The footage shows an early build. The current prebuilt USB image targets ESP32-P
 - [Prebuilt USB-mode firmware](firmware/hwayeh-p4-smoke/prebuilt/usb-studio-rev1/README.md) — includes `bootloader.bin`, `partition-table.bin`, `hwayeh_p4_smoke.bin`, a flashing script, SHA-256 checksums, and third-party notices. It contains **no personal Wi-Fi credentials**.
 - Wi-Fi casting requires building locally with your own 2.4 GHz SSID, password, PC LAN URL, and the 24-character pairing key from the studio page. Never commit `sdkconfig.rev1-studio`, backups, or device configuration.
 
-The display entry point is in the browser studio: open `http://127.0.0.1:8765/studio`, connect live status, switch to **Panel**, and press **Cast to device**. Offline HTML and the embedded EXE page explain that casting needs the local HTTP studio and provide a button to open it.
+The display entry point is in the browser studio: open `http://127.0.0.1:8765/studio`, connect live status, switch to **Panel**, and press **Cast to device**. In the offline HTML or desktop window, expand **Casting help** to open the local casting page. The P4 gets only the 800 × 480 room. The coastal background, dial and album stay on the computer.
 
 ## Development
 

@@ -52,16 +52,32 @@ for actor, scenes in bank.items():
 sources.append("const ROOM_VOICES = " + json.dumps(bank, ensure_ascii=False) + ";")
 eggs = json.loads((ROOT / "part-b-data.json").read_text(encoding="utf-8"))
 sources.append("const LIVING_DATA = " + json.dumps(eggs, ensure_ascii=False).replace("<", r"\u003c") + ";")
-landscapes = ["data:image/png;base64," + base64.b64encode((ASSETS / "manjing" / (atlas + ".png")).read_bytes()).decode("ascii")
-              for atlas in ("reef", "flora", "skyport")]
-sources.append("const MANJING_ART = " + json.dumps(landscapes) + ";")
-sources.extend((ROOT / name).read_text(encoding="utf-8-sig") for name in (
+def bundle_script(name):
+    text = (ROOT / name).read_text(encoding="utf-8-sig")
+    if name == "manjing.js":
+        # Share the existing room controller's scope without creating browser globals.
+        parts = [(ROOT / f).read_text(encoding="utf-8") for f in ("tide.js", "tide-controls.js")]
+        guides = {file.stem: webp(file) for file in sorted((ASSETS / "guide").glob("*.webp"))
+                  if file.stem not in {"duo", "quad"}}
+        if text.count("// __TIDE_SHELL__") != 1 or parts[1].count("__TIDE_GUIDES__") != 1:
+            raise ValueError("Missing Tide shell or room thumbnail marker")
+        parts[1] = parts[1].replace("__TIDE_GUIDES__", json.dumps(guides))
+        text = text.replace("// __TIDE_SHELL__", "\n".join(parts))
+    return text
+
+
+tide = (ROOT / "tide.css").read_text(encoding="utf-8")
+for marker, filename in (("@coast", "shore.png"), ("@midnight", "night.png")):
+    image = base64.b64encode((ASSETS / "tide" / filename).read_bytes()).decode("ascii")
+    tide = tide.replace(marker, "data:image/png;base64," + image)
+
+sources.extend(bundle_script(name) for name in (
     "i18n.js", "navigation.js", "stations.js", "cast.js", "character-standard.js", "resident-motion.js", "room.js", "furniture.js", "movement.js", "sofa-depth.js", "front-knees.js", "sprites.js", "dragon.js",
     "room-decor.js", "window-motion.js", "window-reels.js", "studio-layouts.js", "personal-homes.js", "atelier.js", "quad-study.js", "common-rooms.js", "commons-life.js", "common-actions.js", "home-light.js", "room-signatures.js", "resident-style-lock.js", "apartments.js", "shared-activities.js", "presence.js",
     "preview-actions.js", "panel-input.js", "display.js", "bay-driver.js", "bay-seat.js", "stool-motion.js", "bay-chair.js", "stable-motion.js", "personal-details.js", "tea.js", "front-pose.js", "companions.js", "profile-seat.js", "life.js", "quota-sofa.js", "interactions.js", "destinations.js", "reactions.js", "dialogue.js", "moments.js", "living-eggs.js", "rps-game.js", "affection.js", "living-plus.js", "local-roster.js", "manjing.js", "studio.js",
 ))
 template = (ROOT / "studio.html").read_text(encoding="utf-8-sig")
-template = template.replace("</style>", (ROOT / "manjing.css").read_text(encoding="utf-8") + "\n</style>")
+template = template.replace("</style>", (ROOT / "manjing.css").read_text(encoding="utf-8") + "\n" + tide + "\n</style>")
 if "--room-only" not in sys.argv:
     make_guide(anchors, webp)
 template = template.replace("<!-- Upstream license -->", escape((ASSETS / "apartments/ZysinESP-LICENSE.txt").read_text(encoding="utf-8")))

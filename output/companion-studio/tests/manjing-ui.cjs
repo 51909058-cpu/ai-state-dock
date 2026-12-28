@@ -7,7 +7,12 @@ await p.waitForFunction(()=>canvas.dataset.ready==='true',null,{polling:100,time
 
 const assert=require('node:assert/strict');
 p.setDefaultTimeout(3800);
-const ck=k=>p.locator('[data-do="'+k+'"]:visible').first().click();
+const ck=async k=>{
+ // Room-size shortcuts also exist on the shell beneath the modal.
+ const dialog=p.locator('dialog[open]');
+ const scope=await dialog.count()?dialog:p;
+ await scope.locator('[data-do="'+k+'"]:visible').first().click();
+};
 const check=async selector=>await p.waitForSelector(selector,{timeout:4200});
 await check('#demoUI #stage');
 await ck('guests');await ck('visitdeepseek');await check('[data-room=deepseek] #stage');

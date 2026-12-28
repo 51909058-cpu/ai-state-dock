@@ -17,6 +17,7 @@
 | --- | --- |
 | 工作室角色、造型和设定及相关衍生画面 | 参考 [CrossPet](https://github.com/lokicorvus/crosspet)、上善无形、ZipZipPipe 与社区创作。基于署名素材重新绘制并调整动作、服装和座姿。相关衍生素材按 CC BY-NC-SA 4.0 提供，须署名、非商业使用、相同方式共享。详见[角色来源与作者清单](output/companion-studio/room/assets/CROSSPET-LICENSE.md)。 |
 | 当前状态台与历史桌宠 | 当前角色同上，按 CC BY-NC-SA 4.0 提供。旧版图集未随包分发，保留 [mascots/NOTICE.md](mascots/NOTICE.md) 与 [CC BY-NC 4.0 许可文本](mascots/LICENSE)供追溯。 |
+| 潮汐掌机外景和界面 | 日间和星夜海岸背景为本项目使用生成式 AI 制作的美术素材。界面代码采用 MIT，角色头像、房间缩略图和截图沿用各自的素材条款。 |
 | 窗景和房间参考 | ZysinESP Studio v2，保留 [Apache 2.0 文本](output/companion-studio/room/assets/apartments/ZysinESP-LICENSE.txt)。工作室已调整场景、光影和布局。 |
 | 屏幕驱动和字体 | 见 [Waveshare 许可](firmware/hwayeh-p4-smoke/LICENSE.waveshare.txt) 与各源码文件头。8×8 字体保留原作者 Daniel Hepper 的公有领域声明。 |
 | Windows WebView2 | [Microsoft 许可文本](output/companion-studio/WebView2-LICENSE.txt)。运行库另行获取。 |

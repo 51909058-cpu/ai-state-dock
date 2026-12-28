@@ -73,7 +73,7 @@ const localClients=(()=>{
 })();
 function localRoster(host,staff,pic,redraw){
  localClients.mount();
- const supported=offlineStudio||!previewOnly;
+ const supported=!document.documentElement.hasAttribute('data-public')&&(offlineStudio||!previewOnly);
  host.innerHTML='<div class="localBar"><span role="status"></span><button type="button" id="localConnect"></button></div>'+
    '<div id="guestPicker" hidden><div class="pickGrid"></div><div class="pickFoot"><span aria-live="polite"></span>'+
    '<button type="button" id="clearPicks">清空</button><button type="button" id="admit">确认入住</button></div></div>';

@@ -16,6 +16,8 @@ const assert = require('node:assert/strict');
     assert.deepEqual(await page.locator('.roomtab button').allTextContents(), ['状态栏', '工作室', '单片机']);
 
     await page.getByRole('button', { name: '单片机', exact: true }).click();
+    await page.locator('.castHelp summary').click();
+    await page.locator('#display-mode-hint').waitFor({state:'visible'});
     const zh = await page.evaluate(() => {
       const hint = document.querySelector('#display-mode-hint');
       return {
@@ -35,6 +37,8 @@ const assert = require('node:assert/strict');
     await ready();
     assert.deepEqual(await page.locator('.roomtab button').allTextContents(), ['Status', 'Studio', 'Panel']);
     await page.locator('[data-do=tab-panel]').click();
+    await page.locator('.castHelp summary').click();
+    await page.locator('#display-mode-hint').waitFor({state:'visible'});
     const en = await page.evaluate(() => ({
       hint: document.querySelector('#display-mode-hint')?.innerText || '',
       hidden: document.querySelector('#display-mode-hint')?.hidden,

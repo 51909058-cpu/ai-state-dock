@@ -6,7 +6,7 @@ function applyStudioTheme(value,persist=false){
   if(themeChoice)themeChoice.value=next;
   if(persist){try{localStorage.setItem(THEME_KEY,next);}catch{}}
 }
-try{applyStudioTheme(localStorage.getItem(THEME_KEY)==='light'?'light':'dark',false);}catch{applyStudioTheme('dark',false);}
+try{applyStudioTheme(localStorage.getItem(THEME_KEY)==='dark'?'dark':'light',false);}catch{applyStudioTheme('light',false);}
 themeChoice?.addEventListener('change',()=>applyStudioTheme(themeChoice.value,true));
 window.addEventListener('storage',e=>{
   if(e.key===THEME_KEY&&(e.newValue==='light'||e.newValue==='dark'))applyStudioTheme(e.newValue,false);
@@ -923,7 +923,7 @@ async function init() {
     applyRoster(saved.ids,true);
   }else if(previewOnly) {
     skyControl.value='morning';
-    applyRoster(['gpt']);
+    applyRoster([offlineStudio&&!document.querySelector('#lab,#p4,#care-lab')?'deepseek':'gpt']);
   }else applyRoster(slots.map(rosterKey),true);
   if(socketsAvailable&&!previewOnly&&!directFeed)fetch('/state').then(r=>r.json()).then(all=>{
     for(const name of Object.keys(all))registerSource(name);

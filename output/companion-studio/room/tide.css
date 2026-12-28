@@ -1,0 +1,519 @@
+/* Tide • porcelain shell, brushed graphite rim and recessed controls */
+body.manjing:not(.cinema){background:#61bcdc;color-scheme:light;}
+#demoUI.tide.fusion:not(.pure){--ink:#22484e;--soft:#5c7471;--sel:#197b7d;--border:#cbc8b5;--key-text:#385454;--cream:#fbf4df;--paper:#fffdf5;--sans:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;--serif:var(--sans);--sun:#fa9149;padding:3.7vh 0 5vh;overflow-x:hidden;overflow-y:visible;isolation:isolate;min-height:100svh;display:flex;align-items:center;justify-content:center;color:var(--ink);font:15px/1.45 var(--sans)}
+#demoUI.tide:not(.pure) .world{position:fixed;inset:0;background:url("@coast") center 53%/cover no-repeat;z-index:-2;pointer-events:none}
+#demoUI.tide .world>div,#demoUI.tide .world:before{display:none}
+#demoUI.tide .world:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#88d5ff16,#19b89907 63%,#1678640c);transition:opacity .5s;pointer-events:none}
+#demoUI.tide[data-sky=sunset] .world:after{background:linear-gradient(176deg,#eb749d89,#ffaf5794 66%,#c5597838);mix-blend-mode:hard-light}
+#demoUI.tide[data-sky=night] .world:after{background:linear-gradient(#092051e0,#0f356695 58%,#031945cf)}
+#demoUI.tide[data-sky=rain] .world:after{background:linear-gradient(#3c527f8f,#2455736b),repeating-linear-gradient(104deg,transparent 0 45px,#c5e4f129 46px,transparent 47px 94px);background-size:auto,180px 100%;animation:tRain 2.5s linear infinite}
+@keyframes tRain{to{background-position:0 0,-180px 0}}
+#demoUI.tide.fusion:not(.pure) .wrap{
+ width:min(84.8vw,148svh,1570px);min-width:0;max-width:100%;padding:0;display:block;position:relative;container-type:inline-size;
+ background:linear-gradient(113deg,#fffcf1 0,#fff8e6 23%,#fcf4df 54%,#eee4ca 100%);
+ border:2px solid #fdf7e0;
+ border-radius:clamp(33px,3.5vw,61px);overflow:visible;
+ box-shadow:inset 2px 3px 1px #fffefb,inset -2px -3px 2px #d4c9ad,inset 0 0 0 5px #fffbe899,inset 0 -7px 11px #9b805624,0 2px #c6b698,0 4px 0 #e4d6b8,0 7px #ccbda0,0 9px 0 #8b8872,0 12px #29757a,0 14px #145563,0 16px 4px #07283240,0 25px 34px -9px #1027296b,0 49px 80px -30px #042c5270;
+}
+#demoUI.tide:not(.pure) .wrap:before{content:'';position:absolute;inset:.58cqw;z-index:0;border-radius:calc(clamp(33px,3.5vw,61px) - .55cqw);border:1px solid #9b8f6e4d;box-shadow:inset 0 1px 1px #fffdf7,0 1px 1px #ffffffa1;pointer-events:none}
+#demoUI.tide .tStuds{position:absolute;inset:0;pointer-events:none}
+#demoUI.tide .tStuds i{width:.82cqw;aspect-ratio:1;border-radius:50%;position:absolute;left:2.05cqw;top:2.01cqw;background:linear-gradient(146deg,#c4b99f,#eee9d9 45%,#c0b396);box-shadow:0 1px 2px #fff,0 -1px 1px #8a816a,inset 0 -1px #afa79577}
+#demoUI.tide .tStuds i:after{content:'';position:absolute;left:19%;top:38%;width:62%;height:17%;border-radius:20px;background:#9b937e;box-shadow:0px .7px white;transform:rotate(-39deg)}
+#demoUI.tide .tStuds i:nth-child(even){left:auto;right:2.05cqw;transform:rotate(17deg)}
+#demoUI.tide .tStuds i:nth-child(n+3){top:auto;bottom:2.01cqw;transform:rotate(62deg)}
+#demoUI.tide:not(.pure) .top{
+ grid-template-columns:1fr auto 1fr;position:relative;display:grid;align-items:center;justify-content:initial;
+ gap:1cqw;top:auto;left:auto;width:auto;transform:none;height:7.47cqw;margin:0;padding:0 4.2cqw 0 4cqw;z-index:2}
+#demoUI.tide button{outline-offset:3px;-webkit-tap-highlight-color:transparent;user-select:none;transition:transform .15s ease,filter .2s,background-color .25s}
+#demoUI.tide button:focus-visible{outline:3px solid #f19039}
+#demoUI.tide button:hover:not(:disabled){transform:translateY(-1.2px);filter:brightness(1.032) saturate(1.09)}
+#demoUI.tide button:active:not(:disabled){transform:translateY(2px);filter:brightness(.96)}
+#demoUI.tide .top .tBrand{color:#146c73;align-items:center;gap:.78cqw;justify-self:start;display:flex;padding:0;text-shadow:0 1px 0 #fff}
+#demoUI.tide .tBrand svg{width:4.55cqw;height:4.2cqw;transform:rotate(-6deg);filter:drop-shadow(0 1px #fff)}
+#demoUI.tide .tBrand span{display:grid;gap:.3cqw;text-align:left}
+#demoUI.tide .tBrand b{font:950 2.03cqw/1 var(--sans);letter-spacing:.22cqw}
+#demoUI.tide .tBrand small{font:800 .64cqw/1 'Arial',sans-serif;letter-spacing:.16cqw}
+#demoUI.tide:not(.pure) .top .roomtab,#demoUI.tide .tRooms{box-sizing:border-box;grid-column:2;grid-row:1;width:auto;height:4.03cqw;display:flex;align-items:stretch;gap:.19cqw;padding:.31cqw;border:0;border-radius:6cqw;background:linear-gradient(180deg,#d7d0b9,#efe8d3);box-shadow:inset 0 2px 3px #886e424f,inset 0 -1px 0 #f8f4e4,0 2px 0 #fffcf0;justify-self:center}
+#demoUI.tide:not(.pure) .top .roomtab button,#demoUI.tide .tRooms button{padding:0 1.7cqw;min-width:9.1cqw;height:100%;display:flex;align-items:center;justify-content:center;gap:.61cqw;font-weight:700;font-size:1.27cqw;border-radius:8cqw;color:#596356;background:transparent;letter-spacing:0;text-shadow:0 1px #fff7e9;white-space:nowrap}
+#demoUI.tide .top .roomtab button svg,#demoUI.tide .tRooms button svg{width:1.62cqw;height:1.62cqw;stroke-width:2}
+#demoUI.tide:not(.pure) .top .roomtab .active,#demoUI.tide .tRooms button[aria-pressed=true]{
+ color:#fffdf3;text-shadow:0 1px #05565b;background:linear-gradient(176deg,#3daba7,#1b888a 66%,#1b7b7c);box-shadow:inset 0 1px 1px #a2e4d4,0 1px 0 1px #006361,0 3px 4px #1f675d59}
+#demoUI.tide .top .toolsUI{gap:.9cqw;grid-area:1/3;display:flex;align-items:center}
+#demoUI.tide .top .tool,#demoUI.tide .tk,#demoUI.tide .top .time{
+ color:var(--key-text);display:flex;justify-content:center;align-items:center;gap:.46cqw;width:3.28cqw;height:3.28cqw;min-width:0;min-height:0;padding:0;
+ background:linear-gradient(174deg,#fffef6 4%,#f6f0df 71%,#ebe1c8);border:1px solid #c0b9a1;border-radius:50%;
+ box-shadow:inset 0 2px 1px white,inset 1px 0 1px #fffdfa,0 2px #c0b79f,0 3px #9c937956,0 4px 4px #87764931,0 0 0 2px #d9cfb5}
+#demoUI.tide .top .time{width:auto;gap:.55cqw;padding:0 .95cqw;border-radius:8cqw;box-shadow:inset 0 1px 2px #8e875130,0 1px #fff9ec;background:#e7e2cb;border:1px solid #d6cbae}
+#demoUI.tide .top time{font:750 1.4cqw/1.2 'Segoe UI',Arial,sans-serif;letter-spacing:.04cqw;color:#38585b;font-variant-numeric:tabular-nums}
+#demoUI.tide .top .tool svg,#demoUI.tide .time svg,#demoUI.tide .tk svg{height:1.77cqw;width:1.77cqw}
+#demoUI.tide .time .down{height:1.14cqw;width:1.14cqw}
+#demoUI.tide .top .time svg:first-child{color:#ed9831}
+
+#demoUI.tide:not(.pure)[data-tab=panel] .toolsUI #cinema{display:flex;filter:none}
+#demoUI.tide[data-tab=panel] #cinema:before{filter:brightness(.38) sepia(1) hue-rotate(132deg)}
+#demoUI.tide.fusion:not(.pure) .roomPane:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 19.3cqw;gap:1.65cqw;padding:0 2.95cqw 0 2.54cqw;align-items:stretch;position:relative;isolation:isolate}
+#demoUI.tide .tDisplay{min-width:0}
+#demoUI.tide.fusion:not(.pure) .roomPane .frame{position:relative;margin:0;overflow:visible;border:0;padding:1.06cqw;isolation:isolate;border-radius:2.32cqw;background:linear-gradient(175deg,#152e32 1%,#254147 40%,#43656a 95%);box-shadow:0 -2px 0 #807b65,0 2px 0 white,0 0 0 3px #b4aa8c,inset 0 .23cqw .35cqw #082529,inset 1px -2px 1px #749097,inset 0 -5px 3px #53777e}
+#demoUI.tide.fusion:not(.pure) .frame:before,#demoUI.tide.fusion:not(.pure) .frame:after{display:none}
+#demoUI.tide.fusion:not(.pure) .roomPane .glass{border:0;padding:0;background:#032b32;border-radius:1.45cqw;box-shadow:0 0 0 .2cqw #102429,0 2px 1px .13cqw #6b8582}
+#demoUI.tide .glass:after{content:'';position:absolute;pointer-events:none;inset:0;border-radius:inherit;box-shadow:inset 0 .5cqw .5cqw #071c214d,inset 0 0 .7cqw #1021204d}
+#demoUI.tide .marker{color:var(--edge-light);filter:drop-shadow(1px 1px 1px #202528) drop-shadow(0 0 3px #fff7cd)}
+#demoUI.tide .tFoot{height:6.99cqw;padding:.2cqw 0 .35cqw 1.65cqw;display:flex;align-items:center;gap:1.8cqw}
+#demoUI.tide .tFoot .tWhere{display:flex;gap:.61cqw;white-space:nowrap;color:#395f60}
+#demoUI.tide .tWhere b{font-weight:730;font-size:1.37cqw;letter-spacing:.05em}
+#demoUI.tide .tWhere svg{width:1.65cqw;height:1.65cqw;color:#278782}
+#demoUI.tide .tWhere svg.down{width:1.24cqw;height:1.24cqw;color:#778f83}
+#demoUI.tide .tRooms{margin:0;height:3.52cqw;gap:0;padding:.29cqw}
+#demoUI.tide .tRooms button{min-width:0;padding:0 1.05cqw;gap:.39cqw;font-size:1.13cqw}
+#demoUI.tide .tRooms button svg{height:1.4cqw;width:1.4cqw}
+#demoUI.tide .tRooms button[aria-pressed=true]{color:#156a6f;background:linear-gradient(#fffef6,#fff8e3);box-shadow:0 .15cqw .18cqw #9a8e7670,0 1px 0 #bdae95;text-shadow:none}
+#demoUI.tide .tAudio{display:flex;align-items:center;justify-content:center;gap:.37cqw;flex:1}
+#demoUI.tide .tAudio i{width:.43cqw;height:2.26cqw;border-radius:100px;background:#726e59;box-shadow:inset 2px 2px 2px #2b352aaf,0 1.3px #fffff3,0 0 0 1px #c8bc9d;transform:rotate(21deg)}
+#demoUI.tide .tAux{display:flex;gap:1.2cqw;align-items:center}
+
+
+#demoUI.tide .tPanel{display:flex;flex-direction:column;align-items:center;position:relative;justify-content:space-between;padding:.4cqw .06cqw 1.9cqw;min-width:0}
+#demoUI.tide .tDial{position:relative;width:100%;aspect-ratio:1;display:grid;place-items:center;isolation:isolate;--angle:-102deg}
+#demoUI.tide .ticks,#demoUI.tide .tPointer{inset:0;position:absolute;pointer-events:none}
+#demoUI.tide .ticks i{position:absolute;width:.11cqw;height:.44cqw;top:.24cqw;left:calc(50% - .055cqw);background:#a89f85;transform-origin:50% 9.41cqw;transform:rotate(var(--deg));border-radius:1cqw}
+#demoUI.tide .ticks .lg{background:#6a867e;height:.74cqw;width:.18cqw}
+#demoUI.tide .tPointer{transform:rotate(var(--angle));transition:transform .47s cubic-bezier(.23,.9,.38,1.18)}
+#demoUI.tide .tPointer:after{content:'';position:absolute;left:calc(50% - .46cqw);top:-.13cqw;width:.93cqw;height:1.35cqw;background:#ef8236;clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 1px 1px red)}
+#demoUI.tide .tDial:before{content:'';position:absolute;inset:1.42cqw;border-radius:50%;background:linear-gradient(#a0977c,#d1c49e 68%,#fffbe7);box-shadow:inset 0 .28cqw .39cqw #4535146b,0 1px 2px #fffbef,0 -1px 1px #af9d7a}
+#demoUI.tide .tDial .tFace{touch-action:none;background:linear-gradient(143deg,#fffdf5,#fffceb 30%,#e7dbbd 86%);width:78%;height:78%;border-radius:100%;position:relative;box-shadow:inset 0 2px .12cqw white,inset 0 -2px 2px #d4c7a6,0 2px 0 #c3b698,0 .42cqw #948e75,0 .67cqw .7cqw #776b4d5e,0 0 .44cqw #4e4b3152;cursor:grab;transition:transform .22s}
+#demoUI.tide .tFace:active{cursor:grabbing}
+#demoUI.tide .tOcean{width:87%;height:87%;position:relative;overflow:hidden;display:block;border-radius:100%;background:radial-gradient(at 31% 22%,#d1ffff 0,#8fd8de 38%,#52adba 78%);border:.26cqw solid #376466;box-shadow:0 .15cqw .1cqw #fff,0 -.13cqw .15cqw #b3aa90,inset 0 .25cqw .58cqw #0e3a4e66}
+#demoUI.tide .tOcean:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 87% 39%,#ffffff98 0 2%,transparent 2.5%),radial-gradient(circle at 14% 53%,#f5fbd5a0 0 1%,transparent 1.7%),radial-gradient(circle at 23% 24%,white 0 1.2%,transparent 2%),radial-gradient(circle at 88% 74%,#fff9 0 5%,transparent 5.2%),linear-gradient(transparent 70%,#379ca859 72%);z-index:0}
+#demoUI.tide .tOcean:after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;background:linear-gradient(140deg,#fff4 3%,transparent 38%);box-shadow:inset 1px .22cqw .45cqw #152c3444}
+#demoUI.tide .tPortrait{display:block;position:absolute;inset:-3.5% -4% -5%;transform-origin:bottom}
+#demoUI.tide .tPortrait img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #30545b56)}
+#demoUI.tide .tStations{position:absolute;bottom:-.11cqw;display:flex;justify-content:center;gap:.42cqw;align-items:center}
+#demoUI.tide .tStations i{width:.42cqw;height:.42cqw;background:#c1b69d;border-radius:20px;box-shadow:0 1px #fff, inset 0 1px 1px #745b452a}
+#demoUI.tide .tStations i.on{background:#188c87;width:1.15cqw}
+#demoUI.tide .tSelect{width:98%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;min-height:5.07cqw;margin-top:.45cqw}
+#demoUI.tide .tSelect .tk{width:3cqw;height:3cqw}
+#demoUI.tide .tSelect .icon{stroke-width:2.5;color:#496966}
+#demoUI.tide .tID{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.38cqw}
+#demoUI.tide .tName{font:800 1.71cqw/1.15 'Segoe UI',var(--sans);letter-spacing:-.055em;color:#27484a;text-shadow:0 1px #fff;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#demoUI.tide .tState{display:flex;align-items:center;gap:.42cqw;font-size:1.07cqw;color:#176c61;text-shadow:0 1px #fff;white-space:nowrap}
+#demoUI.tide .tState b{font-weight:600}
+#demoUI.tide .tState i{width:.68cqw;height:.68cqw;border-radius:100%;background:radial-gradient(at 39% 26%,#dcffde,#22c791 36%,#008758 85%);box-shadow:0 0 0 .1cqw #aca585, 0 0 .6cqw #42cf8d}
+#demoUI.tide .tUrgent i{background:#fc8f4c;box-shadow:0 0 .4cqw orange}
+#demoUI.tide .tLine{width:94%;height:2px;background:linear-gradient(#beb598,#fffdf4);opacity:.72}
+#demoUI.tide .tKeys{width:100%}
+#demoUI.tide .tKeys .actbox{display:flex;gap:.63cqw;justify-content:space-between;align-items:center;margin:0;flex-wrap:nowrap;background:none;padding:0}
+#demoUI.tide.fusion .tKeys button.act{max-width:none;overflow:visible;min-width:0;margin:0;display:flex;gap:1.04cqw;flex:1;height:auto;padding:0;flex-direction:column;justify-content:center;align-items:center;color:#495752;background:none;box-shadow:none;border:0;font-weight:700;white-space:nowrap;font-size:1.16cqw;text-shadow:0 1px #fff}
+#demoUI.tide.fusion .tKeys button kbd{display:none}
+#demoUI.tide .actbox .act .gem{position:relative;width:5.07cqw;aspect-ratio:1;height:auto;display:grid;place-items:center;background:radial-gradient(ellipse at 37% 12%,var(--hi),var(--key) 56%,var(--lo));border-radius:50%;border:1px solid var(--shade);box-shadow:inset .07cqw .17cqw .13cqw #ffffffb0,inset 0 -.19cqw .26cqw #0001,0 .19cqw var(--shade),0 .34cqw var(--shade),0 .35cqw .26cqw #58462b77,0 .14cqw 0 .3cqw #cec5ad,0 .17cqw 0 .4cqw #fffbea;transition:box-shadow .13s,transform .15s}
+#demoUI.tide .actbox .a0{--hi:#a8f3e5;--key:#56c7ba;--lo:#29958f;--shade:#1d817c;--line:#176b68;--art:#fffadf}
+#demoUI.tide .actbox .a1{--hi:#ffcfbd;--key:#fa8b79;--lo:#e96562;--shade:#bf5957;--line:#a84347;--art:#fff1da}
+#demoUI.tide .actbox .a2{--hi:#ffeeb4;--key:#ffc15b;--lo:#f6a137;--shade:#c8842d;--line:#935225;--art:#fff7d5}
+#demoUI.tide .actbox .a3{--hi:#fffde8;--key:#e9e1c9;--lo:#c4bea8;--shade:#918975;--line:#645c4b;--art:white}
+#demoUI.tide.fusion .tKeys .act svg{width:2.94cqw;height:2.94cqw;fill:var(--art);stroke:var(--line);stroke-width:1.55;filter:drop-shadow(0 .08cqw #ffffff85);overflow:visible}
+#demoUI.tide.fusion .tKeys .act .hi{stroke:#ffe1ce}
+#demoUI.tide.fusion .tKeys .act.a1 svg{width:2.69cqw;height:2.69cqw}
+#demoUI.tide.fusion .tKeys button.act:active:not(:disabled) .gem{transform:translateY(.26cqw);box-shadow:inset 0 .12cqw .17cqw #0001,0 .1cqw var(--shade),0 -.1cqw 0 .28cqw #b6b099,0 -.07cqw 0 .4cqw #fffbea}
+#demoUI.tide.fusion .tKeys .act:disabled{opacity:.72;filter:saturate(.62)}
+#demoUI.tide.tRPS .tKeys .act .gem{width:3.74cqw}
+#demoUI.tide.tRPS .tKeys .act svg{width:2.33cqw!important}
+#demoUI.tide .tPhotos{display:flex;width:94%;justify-content:space-between;align-items:center;margin:0 0 .25cqw;gap:1.18cqw}
+#demoUI.tide .tPhotos .tk{height:3.94cqw;position:relative}
+#demoUI.tide .tPhotos .album{width:4.04cqw;position:relative;border-radius:1.24cqw}
+#demoUI.tide .tPhotos svg{width:2.04cqw;height:2.04cqw}
+#demoUI.tide .tPhotos .capture{flex:1;border-radius:5cqw;color:white;background:linear-gradient(#ffb36b,#f5883b 67%,#eb7830);border:1px solid #ba632b;box-shadow:inset .04cqw .16cqw .14cqw #ffda9b,0 2px #c96627,0 .35cqw #b25626,0 4px 5px #97663fb3,0 .14cqw 0 .35cqw #d2c5ae,0 .15cqw 0 .44cqw #fff6e5;gap:.9cqw;font-size:1.47cqw;font-weight:750;letter-spacing:.09em;text-shadow:0 1px #bc561f;}
+#demoUI.tide .albumCount{font:700 .9cqw/.9cqw Arial;color:white;border-radius:3cqw;position:absolute;top:-.3cqw;right:-.3cqw;padding:.29cqw;background:#de7243;box-shadow:0 0 0 2px #f7ebd8}
+#demoUI.tide .tPrint{position:absolute;z-index:4;bottom:10%;right:24%;width:22cqw;background:#fffef4;box-shadow:0 1cqw 3cqw #18222088;flex-direction:column;gap:.9cqw;padding:.9cqw .9cqw 1.3cqw;font-size:1.1cqw;color:#315459;transform:rotate(4deg)}
+#demoUI.tide .tPrint img{width:100%;height:auto}
+#demoUI.tide .tNotice{position:absolute;bottom:20%;left:40%;padding:.75em 1.5em;transform:translate(-50%,8px);opacity:0;transition:.3s;background:#143332e8;color:#fff;border-radius:90px;pointer-events:none;z-index:5}
+#demoUI.tide .tNotice.up{opacity:1;transform:translate(-50%,0)}
+#demoUI.tide.pure :is(.tStuds,.tPanel,.tFoot,.tPrint,.tNotice){display:none!important}
+#demoUI.tide .photoUI{position:fixed;inset:0;margin:auto;padding:19px 24px;background:#fffcf1;color:#234343;border:0;border-radius:22px;width:min(85vw,104svh,970px);max-width:none;overflow:auto;box-shadow:0 22px 66px #13392e7a}
+#demoUI.tide dialog::backdrop{background:#041d297f;backdrop-filter:blur(7px)}
+#demoUI.tide .photoHead,#demoUI.tide .photoUI footer{display:flex;align-items:center;gap:16px}
+#demoUI.tide .photoUI footer{justify-content:space-between;gap:12px}
+#demoUI.tide .photoHead strong{font-size:20px}
+#demoUI.tide .photoUI small{display:block;color:#667e77;font-size:13px;margin-top:5px}
+#demoUI.tide .photoUI .tk{width:37px;height:37px;margin-left:auto}
+#demoUI.tide .photoUI footer a{display:flex;align-items:center;padding:11px 16px;background:#157a7b;color:white;border-radius:26px;font-weight:600;text-decoration:none;gap:7px;white-space:nowrap}
+#demoUI.tide .photoUI .albumPic{position:relative;margin:19px 0}
+#demoUI.tide .photoUI img{width:100%;border-radius:12px}
+#demoUI.tide .photoUI .paging{position:absolute;top:48%;left:14px}
+#demoUI.tide .photoUI [data-tide=nextShot]{right:14px;left:auto}
+#demoUI.tide:not(.pure):is([data-tab=status],[data-tab=panel]) .wrap{padding-bottom:3cqw}
+#demoUI.tide:not(.pure) .statusPane,#demoUI.tide:not(.pure) .panelPane{margin:0 3cqw}
+#demoUI.tide:not(.pure) .panelPane{max-width:min(83%,93svh);margin:auto}
+#demoUI.tide .testRail{margin:0 3cqw 3cqw}
+
+
+/* Alternate faces on the same shell */
+#demoUI.tide.fusion .statusPane.pane{padding:0;box-shadow:none;border:0;border-radius:0;background:transparent;color:var(--ink)}
+#demoUI.tide .tChooser{position:relative;padding:0 .15cqw .2cqw}
+#demoUI.tide .tTray{display:flex;align-items:center;gap:1cqw;padding:1.13cqw 1.6cqw;margin:0 0 1.4cqw;border-radius:1.7cqw;background:linear-gradient(90deg,#ece4cc,#ece6d4);box-shadow:inset 0 2px 3px #9678482a,0 1px #fffcf2}
+#demoUI.tide .tTray strong{font-size:1.48cqw;letter-spacing:.06em;color:#254c4e}
+#demoUI.tide .tTray small{font-size:1.2cqw}
+#demoUI.tide .tEnter{margin-left:auto;background:linear-gradient(#45afa8,#188581);font-weight:700;color:#fff;padding:.79cqw 1.5cqw;border-radius:6cqw;font-size:1.25cqw;box-shadow:0 .23cqw #176464,inset 0 .09cqw .1cqw #adf6df,0 .35cqw .4cqw #45604e4a}
+#demoUI.tide .tPins{display:flex;align-items:center;gap:.35cqw}
+#demoUI.tide .tPins i{width:3.2cqw;aspect-ratio:1;display:grid;place-items:center;border-radius:100%;font:normal 18px/1 Arial;overflow:hidden;border:1px dashed #c3b99d;color:#999378}
+#demoUI.tide .tPins .ticket{background:#c6e5d6;border:2px solid #fffcf2;box-shadow:0 .16cqw .4cqw #5b5c3b33}
+#demoUI.tide .tPins img,#demoUI.tide .tSticker img{width:100%;height:100%;object-fit:contain}
+#demoUI.tide .tList{display:grid;grid-template-columns:repeat(5,1fr);gap:1.25cqw}
+#demoUI.tide .tCabin{flex-direction:column;position:relative;padding:.51cqw;background:linear-gradient(175deg,#fffdf5,#fffbec);box-shadow:0 2px 0 #bfb395,0 .32cqw .77cqw #644c2830;gap:0;border:1px solid #cfc4a7;border-radius:1.6cqw;overflow:hidden}
+#demoUI.tide .tCabin[aria-pressed=true]{background:#dcf7ed;border-color:#228782;box-shadow:inset 0 0 0 .17cqw #238d85,0 .19cqw 0 #146d6a,0 .42cqw .7cqw #2c63543d}
+#demoUI.tide .tThumb{width:100%;height:11.6cqw;object-fit:cover;border-radius:1.1cqw;flex-shrink:0}
+#demoUI.tide .tSticker{width:100%;display:flex;align-items:flex-end;gap:.58cqw;padding:0 .5cqw .34cqw;margin-top:-1.34cqw;z-index:1;line-height:1.3}
+#demoUI.tide .tSticker span{width:4.64cqw;aspect-ratio:1;background:#deeee8;border:.19cqw solid #fffdf5;box-shadow:0 1px 3px #532f1b33;border-radius:50%;overflow:hidden}
+#demoUI.tide .tSticker b{font-size:1.47cqw;padding-bottom:.43cqw;letter-spacing:-.035em;color:#284f4b}
+#demoUI.tide .tMini{position:absolute;top:1.16cqw;left:1.07cqw;border-radius:4cqw;color:white;font-size:.96cqw;font-weight:600;background:#132f31cc;padding:.26cqw .62cqw}
+#demoUI.tide .tBadge{position:absolute;top:1.1cqw;right:1.1cqw;display:grid;place-items:center;width:2.32cqw;height:2.32cqw;background:#fffcf1ee;color:#144f51;border:.16cqw solid white;border-radius:100%;font:800 1.4cqw/1 Arial;box-shadow:0 .15cqw .42cqw #2b23266b}
+#demoUI.tide .tCabin[aria-pressed=true] .tBadge{color:white;background:#16827b;font-size:1.2cqw}
+#demoUI.tide.fusion:not(.pure) .panelPane:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 19.3cqw;gap:2cqw;max-width:none;margin:0;padding:0 3cqw;align-items:center}
+#demoUI.tide:not(.pure) .device{width:100%;height:auto;max-width:none;position:relative;border-radius:2.15cqw;background:linear-gradient(160deg,#273638,#0a1519);box-shadow:inset 0 2px 3px #8e9590,0 0 0 3px #b7ad97,0 .2cqw 0 .23cqw white;padding:1.4cqw;cursor:pointer}
+#demoUI.tide #panelCopy{display:block;width:100%;height:auto;aspect-ratio:5/3;padding:0;max-width:none;border-radius:.98cqw;touch-action:manipulation;transition:opacity .22s}
+#demoUI.tide .tSleep #panelCopy{opacity:0}
+#demoUI.tide .tWire{display:flex;flex-direction:column;align-items:center;gap:1.2cqw;justify-content:center;align-self:stretch}
+#demoUI.tide.pure .tWire{display:none}
+#demoUI.tide .tBoardTitle{display:flex;align-items:center;gap:.58cqw;font:900 1.39cqw/1 Arial;color:#307c7d}
+#demoUI.tide .tBoardTitle span{font:600 1.15cqw/1 var(--sans)}
+#demoUI.tide .tBoardTitle i{display:inline-block;background:#27ae91;box-shadow:0 0 .27cqw #279d78;width:.67cqw;height:.67cqw;border-radius:100%}
+#demoUI.tide .tWireName{font-size:1.92cqw;font-weight:800;line-height:1}
+#demoUI.tide .wireVolume{display:flex;align-items:center;gap:.27cqw;height:1.1cqw}
+#demoUI.tide .wireVolume svg{height:1.42cqw;width:1.42cqw}
+#demoUI.tide .wireVolume i{width:.89cqw;height:.83cqw;background:#cabfa7;border-radius:.16cqw}
+#demoUI.tide .wireVolume i.on{background:#269287}
+#demoUI.tide .crossPad{display:grid;grid-template:repeat(3,4.49cqw)/repeat(3,4.49cqw);padding:1cqw;margin:.4cqw 0;border-radius:100%;background:linear-gradient(#d6cfb8,#fffbed);box-shadow:inset 0 .12cqw .32cqw #ab9e82,0 .1cqw white}
+#demoUI.tide .crossPad button{background:linear-gradient(#507575,#244b50);box-shadow:inset 0 .1cqw #90a6a3,0 .21cqw #0c3236,0 .49cqw .4cqw #48483566;color:white;font-size:2.45cqw;line-height:1;font-family:var(--sans);border-radius:.85cqw}
+#demoUI.tide .crossPad button:nth-child(1){grid-area:1/2}
+#demoUI.tide .crossPad button:nth-child(2){grid-area:2/1}
+#demoUI.tide .crossPad button:nth-child(3){grid-area:2/2;font-size:1.14cqw;border-radius:50%;color:#fff;background:linear-gradient(#ffab60,#ef8340);box-shadow:inset 0 .12cqw #fff4ab,0 .23cqw #b66232,0 .42cqw .6cqw #453d2655}
+#demoUI.tide .crossPad button:nth-child(4){grid-area:2/3}
+#demoUI.tide .crossPad button:nth-child(5){grid-area:3/2}
+#demoUI.tide .wireKeys{display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw;width:95%}
+#demoUI.tide .wireKeys .wireKey{background:linear-gradient(#fffdf0,#f9f0d9);border:1px solid #baac94;border-radius:1cqw;padding:.99cqw .4cqw;box-shadow:0 .21cqw #aba691,0 .39cqw .35cqw #52472c36;gap:.55cqw;font-size:1.16cqw;white-space:nowrap;color:#1c5960;touch-action:none}
+#demoUI.tide .wireKey b{font:800 1.1cqw/1 Arial;color:#db7241}
+#demoUI.tide:not(.pure) .panelPane .device:after{display:none}
+#demoUI.tide .modalUI{background:linear-gradient(165deg,#fffff7,#f9f3dd);color:#254c4e;border:1px solid #fffbee;border-radius:28px;box-shadow:0 .4cqw #d6caab,0 .64cqw #155a60,0 28px 62px #11272e7a}
+#demoUI.tide .modalUI .roomtab .active,#demoUI.tide .modalUI .option.current,#demoUI.tide .soloList button.here{color:white;background:#278b87;border-color:#287c76}
+#demoUI.tide .soloList button:hover{background:#dbf6eb;color:#1f6564}
+#demoUI.tide .photoUI footer{border:0;margin:0;padding:0}
+#demoUI.tide .photoUI footer b{font-size:16px;color:#214a4e}
+#demoUI.tide .photoUI footer small{font-variant-numeric:tabular-nums}
+#demoUI.tide .top .time time{display:block}
+#demoUI.tide:not(.pure) .tNotice{position:fixed;left:50%;bottom:12%;font-size:14px}
+#demoUI.tide .top .tBrand svg{filter:none}
+#demoUI.tide .tName{font-family:Arial,"Microsoft YaHei",sans-serif;font-weight:750;letter-spacing:-.025em}
+#demoUI.tide:not(.pure) .tLine{width:85%;position:relative}
+#demoUI.tide:not(.pure) .tLine:before{position:absolute;content:"";width:.6cqw;height:.6cqw;top:1px;left:50%;background:#b7ad90;transform:translate(-50%,-50%) rotate(45deg);box-shadow:1px 1px 0 #fff6eb}
+#demoUI.tide:not(.pure) .tOcean{background:radial-gradient(at 30% 20%,#ffffffc7 0%,transparent 53%),color-mix(in srgb,var(--edge-color),#95dbd6 62%)}
+#demoUI.tide[data-tab=room] .tDisplay,#demoUI.tide[data-tab=status] .tChooser,#demoUI.tide[data-tab=panel] .device{animation:tEnter .24s ease-out}
+@keyframes tEnter{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-aspect-ratio:13/11) and (min-width:761px){
+ #demoUI.tide.fusion:not(.pure) .wrap{width:94vw}
+}
+@media(max-width:980px) and (orientation:landscape){
+ #demoUI.tide.fusion:not(.pure) .wrap{width:min(94vw,153svh)}
+ #demoUI.tide .top .roomtab button,#demoUI.tide:not(.pure) .top .roomtab button{font-size:1.58cqw}
+ #demoUI.tide:not(.pure) .top .roomtab{height:4.6cqw}
+ #demoUI.tide .top .tool,#demoUI.tide .top .time,#demoUI.tide .tAux .tk{height:3.8cqw}
+ #demoUI.tide .top .tool,#demoUI.tide .tAux .tk{width:3.8cqw}
+ #demoUI.tide .top .tool svg,#demoUI.tide .time svg,#demoUI.tide .tk svg{width:2.35cqw;height:2.35cqw}
+ #demoUI.tide .tState,#demoUI.tide .tRooms button{font-size:1.47cqw}
+ #demoUI.tide .tName{font-size:2.03cqw}
+ #demoUI.tide.fusion .tKeys button.act{font-size:1.53cqw}
+ #demoUI.tide .tPhotos .capture{font-size:1.69cqw}
+ #demoUI.tide .tWhere b{font-size:1.69cqw}
+ #demoUI.tide .tFoot{padding-left:2.6cqw}
+}
+
+
+@media (max-width:760px) and (orientation:portrait), (max-width:599px){
+#demoUI.tide.fusion:not(.pure){padding:3.2vh 0 6.7vh;align-items:center}
+#demoUI.tide.fusion:not(.pure) .wrap{width:min(94vw,63svh);min-width:min(94vw,400px);border-radius:8cqw}
+#demoUI.tide:not(.pure) .wrap:before{inset:1.1cqw;border-radius:7.4cqw}
+#demoUI.tide .tStuds i{width:1.9cqw;left:4.2cqw;top:4.15cqw}
+#demoUI.tide .tStuds i:nth-child(even){right:4.2cqw}
+#demoUI.tide .tStuds i:nth-child(n+3){bottom:4.15cqw}
+#demoUI.tide.fusion:not(.pure) .top{display:grid;height:auto;grid-template-columns:1fr 1fr;padding:4.8cqw 5.7cqw 4.4cqw;gap:3.7cqw 1.1cqw}
+#demoUI.tide .top .tBrand{margin-left:.9cqw;gap:1.8cqw}
+#demoUI.tide .tBrand svg{width:11.9cqw;height:10.6cqw}
+#demoUI.tide .tBrand b{font-size:5.38cqw;letter-spacing:.58cqw}
+#demoUI.tide .tBrand small{font-size:1.8cqw;letter-spacing:.36cqw}
+#demoUI.tide .top .toolsUI{grid-area:1/2;gap:2.6cqw;padding-right:1.35cqw}
+#demoUI.tide .top .time{height:9.2cqw;padding:0 2.3cqw;gap:1.6cqw}
+#demoUI.tide .top .time svg{width:5cqw;height:5cqw}
+#demoUI.tide .top .time .down{width:3cqw;height:3cqw}
+#demoUI.tide .top .time time{font-size:3.85cqw}
+#demoUI.tide .top .toolsUI .tool{width:9.1cqw;height:9.1cqw}
+#demoUI.tide .top .toolsUI svg{width:5cqw;height:5cqw}
+#demoUI.tide:not(.pure) .top .roomtab{grid-area:2/1/3/3;width:100%;height:11.9cqw;padding:.97cqw;gap:0;justify-content:stretch;align-items:stretch}
+#demoUI.tide:not(.pure) .top .roomtab button{flex:1;flex-basis:33%;font-size:3.69cqw;gap:1.5cqw;padding:0}
+#demoUI.tide .top .roomtab button svg{width:4.61cqw;height:4.61cqw}
+#demoUI.tide.fusion:not(.pure) .roomPane:not([hidden]),#demoUI.tide.fusion:not(.pure) .panelPane:not([hidden]){display:flex;flex-direction:column;gap:3cqw;padding:0 4.25cqw}
+#demoUI.tide.fusion:not(.pure) .roomPane .frame,#demoUI.tide.fusion:not(.pure) .panelPane .device{width:100%;padding:1.87cqw;border-radius:4.12cqw}
+#demoUI.tide.fusion:not(.pure) .roomPane .glass,#demoUI.tide .device #panelCopy{border-radius:2.56cqw}
+#demoUI.tide .tAudio{display:none}
+#demoUI.tide .tFoot{height:auto;gap:2cqw 1cqw;padding:3.8cqw 0 0;display:grid;grid-template-columns:1fr auto}
+#demoUI.tide .tWhere{justify-content:flex-start;gap:1.2cqw!important}
+#demoUI.tide .tWhere b{font-size:3.73cqw}
+#demoUI.tide .tWhere svg{width:4.4cqw;height:4.4cqw}
+#demoUI.tide .tWhere svg.down{width:3.3cqw;height:3.3cqw}
+#demoUI.tide .tRooms{grid-area:2/1/3/3;width:100%;height:10cqw;padding:.81cqw}
+#demoUI.tide .tRooms button{font-size:3.42cqw;flex:1;gap:1.35cqw}
+#demoUI.tide .tRooms button svg{width:4.21cqw;height:4.21cqw}
+#demoUI.tide .tAux{gap:3cqw;margin-right:1cqw}
+#demoUI.tide .tAux .tk{width:8.46cqw;height:8.46cqw}
+#demoUI.tide .tk svg{width:4.8cqw;height:4.8cqw}
+#demoUI.tide .tPanel{position:relative;display:grid;grid-template-columns:39% 1fr;grid-template-rows:auto auto;row-gap:3.1cqw;column-gap:4cqw;padding:0 1.1cqw 6.7cqw}
+#demoUI.tide .tDial{margin:0;grid-column:1;grid-row:1;align-self:center}
+#demoUI.tide .ticks i{transform-origin:50% 16.93cqw;width:.22cqw;top:.44cqw;height:.95cqw}
+#demoUI.tide .ticks i.lg{height:1.42cqw;width:.32cqw}
+#demoUI.tide .tPointer:after{width:1.71cqw;height:2.4cqw;left:calc(50% - .85cqw)}
+#demoUI.tide .tDial:before{inset:2.59cqw}
+#demoUI.tide .tOcean{border-width:.62cqw}
+#demoUI.tide .tStations{bottom:0;gap:.86cqw}
+#demoUI.tide .tStations i{width:.86cqw;height:.86cqw}
+#demoUI.tide .tStations i.on{width:1.8cqw}
+#demoUI.tide .tSelect{grid-column:2;grid-row:1;align-self:start;margin-top:1.4cqw}
+#demoUI.tide .tSelect .tk{width:8.25cqw;height:8.25cqw}
+#demoUI.tide .tSelect .icon{width:4.7cqw;height:4.7cqw}
+#demoUI.tide .tName{font-size:4.61cqw}
+#demoUI.tide .tID{gap:.83cqw}
+#demoUI.tide .tState{font-size:3.1cqw;gap:1.07cqw}
+#demoUI.tide .tState i{width:1.87cqw;height:1.87cqw}
+#demoUI.tide .tKeys{grid-column:2;grid-row:1;align-self:end;margin-bottom:.56cqw}
+#demoUI.tide .tKeys .actbox{gap:1.35cqw}
+#demoUI.tide.fusion .tKeys button.act{font-size:3.05cqw;gap:2.15cqw}
+#demoUI.tide .actbox .act .gem{width:12.1cqw}
+#demoUI.tide.tRPS .tKeys .act .gem{width:9.58cqw}
+#demoUI.tide.fusion .tKeys .act svg,#demoUI.tide.fusion .tKeys .act.a1 svg{width:7.12cqw;height:7.12cqw}
+#demoUI.tide.tRPS .tKeys .act svg{width:6cqw!important;height:6cqw!important}
+#demoUI.tide .tLine{border:0;width:50%!important;margin:auto;height:5cqw;background:repeating-linear-gradient(90deg,#807659 0 1.2cqw,transparent 1.2cqw 2.5cqw);transform:skew(-16deg)}
+#demoUI.tide .tLine:before{display:none}
+#demoUI.tide .tPhotos{grid-column:2;grid-row:2;gap:3.5cqw;justify-self:center}
+#demoUI.tide .tPhotos .tk{height:10.5cqw}
+#demoUI.tide .tPhotos .album{width:10.8cqw;border-radius:2.9cqw}
+#demoUI.tide .tPhotos .capture{font-size:3.6cqw;gap:2cqw}
+#demoUI.tide .tPhotos .tk svg{width:5.5cqw;height:5.5cqw}
+#demoUI.tide .albumCount{font-size:2.5cqw;padding:1cqw;line-height:1}
+#demoUI.tide .tPrint{bottom:47%;right:24%;width:50cqw;padding:2cqw 2cqw 3cqw;font-size:3.3cqw;gap:2cqw}
+#demoUI.tide .photoUI{width:93vw;padding:15px;border-radius:22px}
+#demoUI.tide .photoUI footer b{font-size:12px}
+#demoUI.tide .photoUI .paging{width:27px;height:27px}
+#demoUI.tide .photoUI footer a{padding:8px 10px;font-size:13px}
+#demoUI.tide .tTray{position:sticky;top:0;z-index:4;gap:1.6cqw;border-radius:4.6cqw;padding:2.6cqw;margin:0 0 3cqw}
+#demoUI.tide .tTray strong{display:none}
+#demoUI.tide .tEnter{padding:2.15cqw 3cqw;font-size:3.26cqw}
+#demoUI.tide .tPins i{width:8.65cqw}
+#demoUI.tide .tPickNo,#demoUI.tide .tTray small{font-size:3.43cqw}
+#demoUI.tide .tList{grid-template-columns:1fr 1fr;gap:2.8cqw;max-height:107cqw;overflow:auto;padding:1cqw 1cqw 3cqw;scrollbar-width:none}
+#demoUI.tide .tCabin{padding:1.45cqw;border-radius:4cqw}
+#demoUI.tide .tThumb{height:22cqw;border-radius:2.8cqw}
+#demoUI.tide .tSticker{padding:0 1cqw .85cqw;gap:1.76cqw;margin-top:-3cqw}
+#demoUI.tide .tSticker span{width:11.4cqw}
+#demoUI.tide .tSticker b{font-size:3.97cqw;padding-bottom:1.32cqw}
+#demoUI.tide .tMini{top:3cqw;left:2.8cqw;font-size:2.78cqw;padding:.52cqw 1.28cqw}
+#demoUI.tide .tBadge,#demoUI.tide .tCabin[aria-pressed=true] .tBadge{right:2.85cqw;top:2.85cqw;width:6.25cqw;height:6.25cqw;font-size:3.65cqw}
+#demoUI.tide .tWire{margin:3cqw 0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:4cqw}
+#demoUI.tide .tBoardTitle{gap:1.1cqw;font-size:3.55cqw;align-self:start}
+#demoUI.tide .tBoardTitle span{font-size:3.1cqw}
+#demoUI.tide .tBoardTitle i{width:2cqw;height:2cqw}
+#demoUI.tide .tWireName{font-size:4.8cqw;grid-column:2;grid-row:1;text-align:center;align-self:start}
+#demoUI.tide .wireVolume{grid-area:1/1;height:4cqw;margin-top:7cqw;gap:.8cqw}
+#demoUI.tide .wireVolume i{height:1.75cqw;width:2.8cqw}
+#demoUI.tide .crossPad{grid-area:2/1;grid-template:repeat(3,13cqw)/repeat(3,13cqw);padding:2cqw;margin:0}
+#demoUI.tide .crossPad button{font-size:6cqw;border-radius:2.5cqw}
+#demoUI.tide .crossPad button:nth-child(3){font-size:3.35cqw}
+#demoUI.tide .wireKeys{width:100%;gap:2.8cqw}
+#demoUI.tide .wireKeys .wireKey{display:flex;flex-direction:column;font-size:3.63cqw;padding:2.8cqw 0;gap:1.4cqw;border-radius:3cqw}
+#demoUI.tide .wireKey b{font-size:3.3cqw}
+}
+@media(prefers-reduced-motion:reduce){#demoUI.tide *,#demoUI.tide *:after{transition:none!important;animation:none!important}}
+
+
+#demoUI.tide .top .toolsUI button.time{width:auto!important;min-width:fit-content;display:flex;justify-self:auto}
+#demoUI.tide .top .toolsUI button.time svg{flex-shrink:0}
+#demoUI.tide .top .toolsUI button.time svg.down{display:block}
+#demoUI.tide .pane.statusPane .tTray button.tEnter{background:linear-gradient(#46aaa2,#198581);border:1px solid #208178;box-shadow:0 .18cqw #176464,inset 0 .14cqw .1cqw #adf6df,0 .35cqw .4cqw #45604e4a;color:white;border-radius:60px;font-size:1.32cqw;font-weight:650;padding:.68cqw 1.45cqw}
+#demoUI.tide .statusPane.pane .tList button.tCabin{padding:.55cqw;display:flex;border-radius:1.51cqw;gap:0;background:linear-gradient(#fffdf5,#fffbec);border:1px solid #cfc4a7}
+#demoUI.tide .statusPane.pane .tList .tCabin[aria-pressed=true]{background:#dcf7ed;border-color:#228782}
+#demoUI.tide .statusPane.pane .tList .tCabin:hover{transform:translateY(-.28cqw);filter:saturate(1.12)}
+#demoUI.tide .tPins i.ticket{cursor:pointer}
+#demoUI.tide .tPins i.ticket:hover{outline:2px solid #ca7d4c}
+#demoUI.tide .tPins i.ticket:hover img{opacity:.75}
+#demoUI.tide .tPrint[hidden]{display:none}
+#demoUI.tide.fusion:not(.pure).plain .roomPane .frame{background:#fffbed;box-shadow:0 .15cqw #fff,0 -.1cqw #cfbfa3,inset 0 .12cqw .3cqw #cabea8}
+#demoUI.tide.fusion:not(.pure).plain .roomPane .glass{box-shadow:0 0 0 1px #caad76}
+#demoUI.tide .tBreeze{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#demoUI.tide .tBreeze i{position:absolute;width:var(--sz);height:var(--sz);background:#fffdf2;filter:drop-shadow(0 0 4px white);clip-path:polygon(50% 0,61% 40%,94% 50%,61% 59%,50% 100%,40% 59%,6% 50%,40% 40%);animation:tGlint var(--interval) linear var(--delay) infinite;opacity:0}
+@keyframes tGlint{0%,46%,100%{opacity:0;transform:scale(.4)}14%{opacity:.91;transform:scale(1)}36%{opacity:.21;transform:scale(.75)}}
+#demoUI.tide .tBreeze b{position:absolute;top:-10%;width:10px;height:4px;border-radius:100% 0 100% 0;opacity:.68;background:#fff9cd;box-shadow:0 0 6px #ffe1787a;animation:tSeed var(--interval) linear var(--delay) infinite}
+@keyframes tSeed{0%{transform:translateX(0) rotate(0deg)}40%{transform:translate(8vw,50vh) rotate(105deg)}80%{transform:translate(-11vw,93vh) rotate(213deg)}100%{transform:translate(-5vw,119vh) rotate(300deg)}}
+#demoUI.tide:is(.still,.pure) .tBreeze{display:none}
+#demoUI.tide .tState .tHot{color:#b04c25}
+#demoUI.tide .modalUI .soloList button.here b{color:inherit}
+#demoUI.tide .tTray .tipRoom{font-weight:600;padding:0;margin-left:auto;color:#b25236;font-size:1.2cqw}
+#demoUI.tide .tTray .tipRoom:empty{display:none}
+#demoUI.tide .tFace:focus-visible{outline-offset:5px}
+#demoUI.tide:not(.pure) .tStationLed{pointer-events:none}
+#demoUI.tide button:focus:not(:focus-visible){outline:none}
+@media (max-width:980px) and (orientation:landscape){
+#demoUI.tide .top .toolsUI button.time{height:4.3cqw!important}
+#demoUI.tide .top .toolsUI button.tool{height:4.15cqw!important;width:4.15cqw!important}
+#demoUI.tide .top .toolsUI button.time time{font-size:1.85cqw}
+#demoUI.tide .top .toolsUI button.time .down{display:none}
+}
+@media (max-width:760px) and (orientation:portrait), (max-width:599px){
+#demoUI.tide .top .toolsUI button.time{height:9.2cqw!important;width:24cqw!important;gap:1.4cqw}
+#demoUI.tide .top .toolsUI button.time .down{display:none}
+#demoUI.tide .top .toolsUI button.tool{width:9.2cqw!important;height:9.2cqw!important}
+#demoUI.tide .statusPane.pane .tList button.tCabin{padding:1.34cqw;border-radius:3.65cqw}
+#demoUI.tide .pane.statusPane .tTray button.tEnter{font-size:3.39cqw;padding:1.66cqw 3.45cqw;gap:1cqw}
+#demoUI.tide .tTray .tipRoom{font-size:2.8cqw}
+#demoUI.tide .tTray:has(.tipRoom:not(:empty)) .tPickNo{display:none}
+#demoUI.tide .top .toolsUI{gap:2.13cqw}
+#demoUI.tide[data-tab=panel] .top .toolsUI button.time{min-width:0;width:19cqw!important}
+#demoUI.tide[data-tab=panel] .top .toolsUI button.time svg:first-child{display:none}
+#demoUI.tide .modalUI{max-width:94vw}
+}
+@media(prefers-reduced-motion:reduce){#demoUI.tide .tBreeze{display:none}}
+
+@media (max-width:760px) and (orientation:portrait), (max-width:599px){
+ #demoUI.tide .tWire .tBoardTitle{grid-area:1/1;align-self:start;justify-self:center}
+ #demoUI.tide .tWire .tWireName{grid-area:1/2;align-self:center}
+ #demoUI.tide .tWire .wireKeys{grid-area:2/2;align-self:center}
+ #demoUI.tide .tWire .wireVolume{justify-self:center}
+ #demoUI.tide .tWire .crossPad{grid-area:2/1;justify-self:center}
+ #demoUI.tide.fusion[data-tab=panel] .top .toolsUI button.time{min-width:19cqw!important;width:19cqw!important}
+ #demoUI.tide.fusion[data-tab=panel] .top .toolsUI button.time .down{display:none}
+ #demoUI.tide .tList{padding-bottom:4.5cqw}
+ #demoUI.tide .tAudio{display:none}
+ #demoUI.tide .tStuds i{pointer-events:none}
+ #demoUI.tide.fusion:not(.pure)[data-tab=status] .wrap{padding-bottom:6.7cqw}
+}
+#demoUI.tide.fusion[data-sky=night] .world{background-image:url("@midnight");background-position:50% 40%}
+#demoUI.tide.fusion[data-sky=night] .world:after{background:none}
+#demoUI.tide[data-sky=night] .tBreeze b{background:#fffbb3;box-shadow:0 0 7px 2px #ffc46a,0 0 14px #f7ae4c;opacity:.92;border-radius:50%;width:4px;height:4px}
+#demoUI.tide.fusion.midnight:not(.pure) .wrap{
+ background:linear-gradient(135deg,#335877 0,#193751 31%,#213955 66%,#12233a);
+ border-color:#4b6c89;
+ box-shadow:inset 2px 2px 1px #6285a3,inset -2px -3px 2px #0b192f,inset 0 0 0 5px #29446079,inset 0 -7px 11px #020d2461,0 2px #0b1532,0 4px #33536e,0 8px #152b42,0 10px #263e56,0 12px #20787e,0 14px #0a4556,0 16px 4px #030f3088,0 28px 40px -9px #020b19aa,0 49px 80px -30px #042c52aa;
+}
+#demoUI.tide.midnight:not(.pure) .wrap:before{border-color:#63899c51;box-shadow:0 1px 2px #3f5f7e,inset 0 1px 1px #13283e}
+#demoUI.tide.midnight .tStuds i{background:linear-gradient(155deg,#829bac,#405a75);box-shadow:0 1px 1px #5e7e9a,0 -1px 2px #07101d}
+#demoUI.tide.midnight .tStuds i:after{background:#263953;box-shadow:0 1px #567087}
+#demoUI.tide.midnight .top .tBrand{color:#a9eee4;text-shadow:0 0 15px #3bbaa444}
+#demoUI.tide.midnight .tBrand g{fill:#98e9e4}
+#demoUI.tide.midnight .tBrand circle:last-of-type{fill:#152747}
+#demoUI.tide.midnight:not(.pure) .top .roomtab,#demoUI.tide.midnight .tRooms,#demoUI.tide.midnight .top .time{background:linear-gradient(#0c1e37,#183046);box-shadow:inset 0 2px 4px #081523,0 1.5px #4c6a85;border-color:#172a44}
+#demoUI.tide.midnight:not(.pure) .top .roomtab button:not(.active),#demoUI.tide.midnight .tRooms button:not([aria-pressed=true]),#demoUI.tide.midnight .top time,#demoUI.tide.midnight .top .time svg{color:#b0c7d7;text-shadow:none}
+#demoUI.tide.midnight .top .time svg:first-child{color:#ffe49a}
+#demoUI.tide.midnight:not(.pure) .top .roomtab .active{background:linear-gradient(#47b3ba,#197987);box-shadow:inset 0 2px 1px #94ebd598,0 .15cqw #0b505f,0 0 1cqw #45c7c347}
+#demoUI.tide.midnight.fusion:not(.pure) .roomPane .frame,#demoUI.tide.midnight:not(.pure) .device{background:linear-gradient(#08131e,#182536);box-shadow:0 -2px 1px #0a1324,0 .14cqw #6489a3,0 0 0 2px #152335,inset 0 -.22cqw .3cqw #355674}
+#demoUI.tide.midnight .tFoot .tWhere,#demoUI.tide.midnight .tFoot .tWhere svg,#demoUI.tide.midnight .tWireName,#demoUI.tide.midnight .tName,#demoUI.tide.midnight.fusion .tKeys button.act{color:#effaff;text-shadow:none}
+#demoUI.tide.midnight .tState,#demoUI.tide.midnight .tBoardTitle,#demoUI.tide.midnight .wireVolume{color:#8ee7d8;text-shadow:none}
+#demoUI.tide.midnight .tDial:before,#demoUI.tide.midnight .crossPad{background:linear-gradient(#08142c,#345577);box-shadow:inset 0 .28cqw .39cqw #081834,0 .12cqw .12cqw #62809c}
+#demoUI.tide.midnight .tDial .tFace{background:linear-gradient(145deg,#375b7c,#203851);box-shadow:inset 0 2px 2px #6d8da6,0 2px #102334,0 .4cqw #081428,0 .57cqw .8cqw #061222aa}
+#demoUI.tide.midnight .tDial .tOcean{box-shadow:0 0 .5cqw #9cfbe294,inset 0 .23cqw .4cqw #0c2237;border-color:#b0dace}
+#demoUI.tide.midnight .ticks i{background:#8399ac}
+#demoUI.tide.midnight .ticks i.lg{background:#aacadb}
+#demoUI.tide.midnight .tStations i{background:#7691a7;box-shadow:none}
+#demoUI.tide.midnight .tStations i.on{background:#8df9f2;box-shadow:0 0 5px #58fffc}
+#demoUI.tide.midnight .top button.tool,#demoUI.tide.midnight .tk:not(.capture,.paging){color:#d6eafb;background:linear-gradient(#456788,#263d5b);border:1px solid #203048;box-shadow:inset 0 2px 1px #698ea6,0 2px #0d192d,0 3px #081323,0 4px 4px #07172d77,0 0 0 2px #0e223ffa}
+#demoUI.tide.midnight .tSelect .icon{color:#ecffff}
+#demoUI.tide.midnight .tAudio i{background:#061326;box-shadow:inset 2px 2px 2px #020c1f,0 1px #4f7090}
+#demoUI.tide.midnight .actbox .act .gem{box-shadow:inset .07cqw .17cqw .13cqw #ffffffb0,0 .26cqw var(--shade),0 .39cqw .26cqw #0e132477,0 .1cqw 0 .3cqw #0e1f34,0 .17cqw 0 .4cqw #3e5872}
+#demoUI.tide.midnight .tPhotos .capture{box-shadow:inset 0 .15cqw .16cqw #ffdeb1,0 .27cqw #b6552a,0 .14cqw 0 .33cqw #0e1d34,0 .16cqw 0 .41cqw #435b78}
+#demoUI.tide.midnight .tLine{opacity:.4}
+#demoUI.tide.midnight .tCabin{box-shadow:0 2px #17233b,0 .45cqw .81cqw #0003}
+#demoUI.tide.midnight .tTray{background:#25445d;color:#ecfcfb;box-shadow:inset 0 2px 3px #00142f,0 1px #6c8f9c}
+#demoUI.tide.midnight .tTray strong,#demoUI.tide.midnight .tPins i{color:#d4fff6}
+#demoUI.tide.midnight .tTray .tipRoom{color:#ffdf90}
+#demoUI.tide.midnight .statusPane .tList button.tCabin:not([aria-pressed=true]){background:linear-gradient(#325775,#243f56);border-color:#527292}
+#demoUI.tide.midnight .statusPane .tList .tCabin:not([aria-pressed=true]) b{color:#effaff}
+#demoUI.tide.midnight .tList .tCabin[aria-pressed=true]{box-shadow:0 0 .95cqw #82ffde77}
+#demoUI.tide.midnight .tWire .wireKey{box-shadow:0 .25cqw #839395,0 .4cqw .43cqw #0a1128}
+
+/* Keep the connection strip and device controls outside the captured canvas. */
+#demoUI.tide [hidden]{display:none!important}
+#demoUI.tide .toolsUI .langTool{display:flex;font-size:clamp(11px,1.1cqw,16px);font-weight:700}
+#demoUI.tide .tAux #cinema{font-size:0;padding:0}
+#demoUI.tide .tStations .station{padding:5px;width:2.45cqw;min-height:18px;display:grid;place-items:center}
+#demoUI.tide .station.urgent i{background:#e87339;box-shadow:0 0 0 3px #eda63f48}
+#demoUI.tide .tStations .station:hover i{transform:scale(1.5)}
+#demoUI.tide .tStations .station:focus-visible{outline:2px solid #188c87}
+#demoUI.tide.manualRoster .statusPane:not([hidden]){
+ display:grid;grid-template-columns:1fr auto auto;gap:1cqw;align-items:center
+}
+#demoUI.tide.manualRoster .tChooser{grid-area:1/1/2/-1}
+#demoUI.tide.manualRoster .statusPane .paneTitle{grid-area:2/2}
+#demoUI.tide.manualRoster .statusPane .paneTitle :is(h2,.statusCount),
+#demoUI.tide.manualRoster :is(.localBar span,.sourceLine),
+#demoUI.tide.manualRoster:not(.showDetail) .belowStatus,
+#demoUI.tide .demoOnly :is(.localDesk,[data-do=staff]),
+#demoUI.tide.manualRoster .demoOnly>:not(.tChooser){display:none!important}
+#demoUI.tide.manualRoster .localDesk{grid-area:2/3;background:transparent;margin:0;padding:0;border:0}
+#demoUI.tide.manualRoster .cards{grid-area:2/1;display:flex;margin:0;gap:.5cqw}
+#demoUI.tide.manualRoster .belowStatus{grid-column:1/-1}
+#demoUI.tide.manualRoster .cards .residentTile{display:flex;padding:0;border-radius:50%;width:3.28cqw;aspect-ratio:1;min-height:0}
+#demoUI.tide.manualRoster .residentTile .face{width:100%}
+#demoUI.tide.manualRoster .residentTile :is(.cardCopy,.dot){display:none}
+#demoUI.tide .statusPane :is(.smallLink,#localConnect){border-radius:44px;padding:.67cqw 1.26cqw;font:650 clamp(11px,1.22cqw,16px)/1.35 var(--sans)}
+#demoUI.tide .pane .localDesk:not(.linked) #localConnect,#demoUI.tide .pane #admit,#demoUI.tide .pane #display-toggle{background:#157c78;color:#fff;border-color:#166d6c}
+#demoUI.tide .statusPane:not(.demoOnly) .localDesk:not(:has(#guestPicker[hidden])){background:#f7f1de;max-height:49vh;overflow:auto}
+#demoUI.tide:not(.manualRoster) .statusPane{max-height:66svh;overflow-y:auto;padding:1cqw .5cqw;scrollbar-width:thin}
+#demoUI.tide .pane .pickGrid .sourcePick[aria-pressed=true]{background:#d7f4eb;border-color:#278e86}
+#demoUI.tide .pane .pickFoot{position:sticky;bottom:0;background:#f7f1de;padding-block:8px}
+#demoUI.tide.midnight:not(.manualRoster) .statusPane{background:#fff8e8;padding:1.6cqw;border-radius:1.45cqw;--ink:#21464d;--muted:#5c6d69}
+#demoUI.tide .panelPane .underDevice{grid-column:1/-1;order:3;position:relative;display:flex;gap:.67cqw 1.05cqw;align-items:center;
+ margin:-.4cqw 0 0;padding:0;background:transparent;box-shadow:none;border:0;width:100%;color:inherit;font-size:clamp(11px,1.16cqw,15px)}
+#demoUI.tide .underDevice .signal{flex:1;color:inherit;font-size:inherit;text-align:center}
+#demoUI.tide .underDevice .paneTitle{font-size:inherit;gap:.5cqw;color:inherit}
+#demoUI.tide .underDevice .paneTitle h2{display:none}
+#demoUI.tide .castHelp summary{cursor:pointer;font-weight:700;list-style-position:inside}
+#demoUI.tide .castHelp[open]{width:100%}
+#demoUI.tide .castHelp .displayHint{border-radius:15px}
+#demoUI.tide .underDevice #display-tools:not([hidden]){display:flex;gap:1cqw;align-items:center;flex-wrap:wrap;margin:0;padding:.5cqw 0 0}
+#demoUI.tide .underDevice #display-toggle{width:auto;border-radius:40px}
+#demoUI.tide .underDevice #display-status{color:inherit;margin:0}
+#demoUI.tide .remoteFrame .tWire button{opacity:.55;cursor:not-allowed}
+#demoUI.tide .remoteFrame #panelCopy{cursor:default}
+@media (max-width:760px) and (orientation:portrait), (max-width:599px){
+ #demoUI.tide .tStations .station{width:5cqw;padding:3px}
+ #demoUI.tide .toolsUI .langTool{font-size:3.1cqw}
+ #demoUI.tide.manualRoster .statusPane:not([hidden]){gap:2cqw}
+ #demoUI.tide.manualRoster .cards .residentTile{width:7cqw}
+ #demoUI.tide .statusPane :is(.smallLink,#localConnect){padding:1.7cqw 2.8cqw;font-size:3.12cqw}
+ #demoUI.tide .underDevice .paneTitle{display:none}
+ #demoUI.tide .underDevice .signal{text-align:left;font-size:2.81cqw}
+ #demoUI.tide .panelPane .underDevice{margin:0 0 1cqw;font-size:3.13cqw}
+ #demoUI.tide .tList{max-height:min(98cqw,47svh)}
+}
+
+/* Anchor the three tabs to the same baseline, including while a drawer is open. */
+#demoUI.tide.fusion:not(.pure){
+ --shell-width:min(84.8vw,148svh,1570px);align-items:flex-start;
+ padding-block:max(2svh,calc(49.35svh - var(--shell-width) * .298)) 2svh
+}
+#demoUI.tide.fusion:not(.pure) .wrap{width:var(--shell-width);margin:0 auto}
+#demoUI.tide .tState{max-width:100%;white-space:normal;text-align:center}
+#demoUI.tide .tState b{overflow-wrap:anywhere}
+#demoUI.tide .tState i{flex-shrink:0}
+#demoUI.tide:not(.manualRoster) .statusPane{max-height:min(66svh,49cqw)}
+#demoUI.tide .statusPane:has(#guestPicker:not([hidden])) .belowStatus{display:none}
+#demoUI.tide .localDesk .pickFoot{z-index:1}
+#demoUI.tide .tSelect button:disabled{opacity:.4}
+html[lang=en] #demoUI.tide .tState{font-size:1.04cqw}
+@media(max-aspect-ratio:13/11) and (min-width:761px){
+ #demoUI.tide.fusion:not(.pure){--shell-width:94vw}
+}
+@media(max-width:980px) and (orientation:landscape){
+ #demoUI.tide.fusion:not(.pure){--shell-width:min(94vw,152svh)}
+ #demoUI.tide .panelPane .underDevice .paneTitle svg{width:16px;height:16px}
+}
+@media (max-width:760px) and (orientation:portrait), (max-width:599px){
+ #demoUI.tide.fusion:not(.pure){
+  --shell-width:max(min(94vw,63svh),min(94vw,400px));
+  padding-block:max(2svh,calc(48svh - var(--shell-width) * .867)) 2svh
+ }
+ #demoUI.tide:not(.manualRoster) .statusPane{max-height:min(63svh,130cqw)}
+ html[lang=en] #demoUI.tide .tState{font-size:2.87cqw}
+}

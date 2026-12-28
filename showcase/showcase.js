@@ -49,7 +49,7 @@ function mountShowcase(){
   function finish(){
     if(held==='waiting')for(const s of slots)if(s.id)setResidentState(s,'idle');
     if(quotaDemo)quotaTrial.click();
-    held='';stopLife();setDemo(false);
+    held='';delete ui.dataset.scene;stopLife();setDemo(false);
     button.textContent=local('看彩蛋','Scenes');button.setAttribute('aria-haspopup','dialog');
     refreshPresence();manJing.refresh(performance.now(),true);
   }
@@ -71,7 +71,7 @@ function mountShowcase(){
     }else{
       lifeBar.querySelector('[data-life="'+scene.action+'"]').click();
     }
-    if(held)button.removeAttribute('aria-haspopup');
+    if(held){ui.dataset.scene=held;button.removeAttribute('aria-haspopup')}
     renderControls();refreshPresence();manJing.refresh(performance.now(),true);
   }
   for(const [key,s] of Object.entries(scenes)){
@@ -83,6 +83,7 @@ function mountShowcase(){
   }
   button.onclick=()=>{if(held||quotaDemo)finish();else menu.showModal()};
   const leave=()=>{if(held)finish()};
+  ui.addEventListener('roomchange',leave);
   ui.addEventListener('click',e=>{
     const cmd=e.target.closest('[data-do]')?.dataset.do||'';
     if(/^(room\d|visit|earlier|later)/.test(cmd))leave();
@@ -96,7 +97,7 @@ function mountShowcase(){
     if(!document.querySelector('dialog[open]')&&held&&apartment==='solo'&&['ArrowLeft','ArrowRight'].includes(e.key))leave();
   },true);
   quotaTrial.addEventListener('click',()=>{
-    if(held==='quota'&&!quotaDemo){held='';button.textContent=local('看彩蛋','Scenes');button.setAttribute('aria-haspopup','dialog')}
+    if(held==='quota'&&!quotaDemo){held='';delete ui.dataset.scene;button.textContent=local('看彩蛋','Scenes');button.setAttribute('aria-haspopup','dialog')}
   });
   const go=()=>{
     const scene=location.hash.slice(1);

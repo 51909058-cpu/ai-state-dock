@@ -101,7 +101,7 @@ jobs:
         run: |
           $tests = Join-Path $env:GITHUB_WORKSPACE 'output\companion-studio\tests'
           $html = Join-Path $env:GITHUB_WORKSPACE 'output\companion-studio\room\AI-2.5D-工作间.html'
-          $names = @('panel-input.cjs', 'rps.cjs', 'affection.cjs', 'manjing-ui.cjs', 'local-roster.cjs', 'studio-ux.cjs')
+          $names = @('panel-input.cjs', 'rps.cjs', 'affection.cjs', 'manjing-ui.cjs', 'local-roster.cjs', 'process-roster.cjs', 'studio-ux.cjs', 'tide.cjs')
           foreach ($name in $names) {
             Write-Host "::group::Regression $name"
             & node (Join-Path $tests $name) $html
