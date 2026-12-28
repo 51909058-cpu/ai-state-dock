@@ -11,8 +11,8 @@ const scenes = [
   },
   {
     id: 'hardware', cover: 'prototype',
-    cn: ['触屏实拍 · 10 秒','早期原型','把这间小屋，','搬到桌边。','点开实拍，留意左上角。手指点到 DeepSeek，状态牌就从 GPT 切到了它。这是早期样机的记录，今天也可以只用电脑体验。'],
-    en: ['Touchscreen · 10s','Early prototype','A little room ','on a real desk.','Watch the label in the top left switch from GPT to DeepSeek when a finger taps the screen. This is an early prototype. The desktop app works without extra hardware.']
+    cn: ['触屏实拍 · 10 秒','早期原型','把这间小屋，','搬到桌边。','点到 DeepSeek 时，看看左上角的名字。工作室支持通过 Wi-Fi 连接 ESP32-P4 单片机，把画面投到外接屏，触摸操作传回电脑。'],
+    en: ['Touchscreen · 10s','Early prototype','A little room ','on a real desk.','Watch the top-left label change when the finger taps DeepSeek. A PC can send the room to an ESP32-P4 display over Wi-Fi and receive touch input back.']
   },
   {
     id: 'quota',
@@ -35,22 +35,39 @@ const scenes = [
     en: ['Stargazing','Airship guild','Four friends. ','One night sky.','The team squeezes onto the sofa after work. Watch each roommate add a line to the constellation.']
   }
 ];
-const current = () => scenes.find(s => '#' + s.id === location.hash) || scenes[0];
+const visits = [{"id": "gpt", "sky": "morning", "cn": ["GPT", "白龙云上茶庭", "云海就在圆窗外，白龙盘在屋檐上。进房间看看 GPT 在哪儿收集星光。"], "en": ["GPT", "Cloud Tea Garden", "A white dragon curls around the rafters. Watch GPT gather starlight by the window above the clouds."]}, {"id": "deepseek", "sky": "morning", "cn": ["DeepSeek", "鲸歌深海舱", "鲸群游过舷窗，电饭锅给夜班留了一碗热饭。进屋看看 DeepSeek 把饭藏在哪儿。"], "en": ["DeepSeek", "Whale Cabin", "Whales swim past the porthole. The rice cooker has kept a bowl warm for DeepSeek’s late shift."]}, {"id": "claude", "sky": "morning", "cn": ["Claude", "枫窗装帧阁", "枫叶的影子落在旧书和压书机上。Claude 翻开笔记时，留意清单最后一格。"], "en": ["Claude", "Bookbindery", "Maple leaves cast shadows on the book press. Watch the last box on the checklist as Claude flips through the notes."]}, {"id": "grok", "sky": "sunset", "cn": ["Grok", "夜蔷薇古堡", "左边是蝙蝠翼王座，右边是绕过书桌的楼梯。Grok 抬手时，找找突然亮起的小闪电。"], "en": ["Grok", "Rose Castle", "A spiral staircase winds past the desk, opposite a bat-wing throne. Look for a flash of lightning when Grok raises a hand."]}, {"id": "doubao", "sky": "morning", "cn": ["豆包", "草莓早安电台", "豆包把早餐厨房搬进了直播间。麦克风旁边摆着草莓和蒸笼，进来分一口点心。"], "en": ["Doubao", "Berry Radio", "A breakfast show from a sunny greenhouse. Spot the strawberries and bamboo steamer as Doubao shares a snack."]}, {"id": "minimax", "sky": "morning", "cn": ["MiniMax", "海螺摄影棚", "布景里的太阳还没落下，摄影机已经就位。等 MiniMax 一打板，看看哪两盏红灯亮了。"], "en": ["MiniMax", "Film Studio", "The sunset is a backdrop and the cameras are ready. Watch for two red lights when MiniMax snaps the clapperboard."]}, {"id": "glm", "sky": "morning", "cn": ["GLM", "狐铃点心局", "满墙的小抽屉排得整整齐齐。GLM 忙着记手账，点心柜上方的钟显示的是你这里的时间。"], "en": ["GLM", "Pastry Shop", "Drawers line the wall behind the pastry counter. While GLM takes notes, compare the clock on the wall to your local time."]}, {"id": "kimi", "sky": "night", "cn": ["Kimi", "月弧观星台", "望远镜占了房间正中间。坐到月牙椅旁，陪 Kimi 听一段月光小曲。"], "en": ["Kimi", "Observatory", "A brass telescope takes center stage under a glass dome. Join Kimi by the crescent chair for a moonlit tune."]}, {"id": "qwen", "sky": "morning", "cn": ["千问", "烟雨问茶行", "千问把书桌当成了茶行柜台。趁她摇起团扇，看看窗外的石桥和河道。"], "en": ["Qwen", "Riverside Tea", "Qwen’s desk doubles as a tea counter. When the fan opens, look past it for the stone bridge over the canal."]}, {"id": "gemini", "sky": "morning", "cn": ["Gemini", "棱镜猫画室", "棱镜把天光洒在圆毯上。Gemini 逗猫时，顺着右边的跳台找找发亮的小爪印。"], "en": ["Gemini", "Prism Atelier", "A prism scatters sunlight across the rug. When Gemini plays with the cat, follow the glowing paw prints up the shelves."]}];
+const homes = visits.map(({id,cn,en}) => ({
+  id:'home-'+id, solo:true,
+  cn:[cn[0],cn[0],cn[0]+(/[a-z]$/i.test(cn[0])?' 的':'的'),cn[1],cn[2]],
+  en:[en[0],en[0],en[0]+'’s ',en[1],en[2]]
+}));
+const allScenes = scenes.concat(homes);
+const current = () => allScenes.find(s => '#' + s.id === location.hash) || scenes[0];
+let lastDaily = scenes[0], lastHome = homes[0];
+const copyLabel = () => current().solo ? tr('复制房间链接','Copy room link') : tr('复制这一幕的链接','Copy scene link');
 const photo = el('photo'), movie = el('movie'), targets = el('targets');
 let watching = false, reset;
-const sceneButtons = scenes.map((scene,i) => {
+function show(scene) {
+  if (location.hash !== '#' + scene.id) {
+    if (location.protocol === 'file:') location.hash = scene.id;
+    else history.pushState(null,'','#'+scene.id);
+  }
+  render();
+  window.scrollTo({top:0,behavior:'instant'});
+  el('play').focus({preventScroll:true});
+}
+el('daily').onclick = () => show(lastDaily);
+el('solo').onclick = () => show(lastHome);
+const sceneButtons = allScenes.map(scene => {
   const b = document.createElement('button');
   const pic = new Image(800,480), label = document.createElement('span');
-  pic.alt = ''; pic.loading = 'lazy'; pic.src = 'media/' + (scene.cover || scene.id) + '.jpg';
+  pic.alt = ''; pic.loading = 'lazy';
+  // Keep the ten room images off the initial network path.
+  if (!scene.solo) pic.src = 'media/' + (scene.cover || scene.id) + '.jpg';
   label.className = 'labelText';
   b.type = 'button'; b.append(pic,label);
-  b.addEventListener('click', () => {
-    if (location.hash !== '#' + scene.id) history.pushState(null,'', '#' + scene.id);
-    render();
-    el('hero').scrollIntoView({block:'center',behavior:'instant'});
-    el('play').focus({preventScroll:true});
-  });
-  el('scenes').append(b);
+  b.addEventListener('click', () => show(scene));
+  el(scene.solo?'homes':'scenes').append(b);
   return b;
 });
 
@@ -87,23 +104,31 @@ function render() {
   clearTimeout(reset);
   movie.pause();
   watching = false;
-  const scene = current(), hardware = scene.id==='hardware';
+  const scene = current(), hardware = scene.id==='hardware', solo=!!scene.solo;
+  const collection=solo?homes:scenes;
+  if (solo) lastHome=scene;
+  else lastDaily=scene;
+  el('homes').hidden=!solo;
+  el('scenes').hidden=solo;
+  el('solo').setAttribute('aria-pressed', String(solo));
+  el('daily').setAttribute('aria-pressed', String(!solo));
   const [title,room,first,last,description] = scene[en?'en':'cn'];
   document.documentElement.lang = en?'en':'zh-CN';
-  document.title = title + tr(' · 栖光工作室',' · Qiguang Studio') + ' | AI State Dock';
+  document.title = (solo?first+last:title) + tr(' · 栖光工作室',' · Qiguang Studio') + ' | AI State Dock';
   const labels = {
-    category:hardware ? tr('触屏实拍','Touchscreen') : tr('2.5D 桌宠','2.5D companion'),
+    category:solo ? tr('专属单人间','Private room') : hardware ? tr('触屏实拍','Touchscreen') : tr('2.5D 桌宠','2.5D companion'),
     first,last,intro:description,home:room,
-    order: '0' + (scenes.indexOf(scene)+1) + ' / 0' + scenes.length,
+    order: [collection.indexOf(scene)+1,collection.length].map(n=>String(n).padStart(2,'0')).join(' / '),
     windows:tr('Windows 下载 ↗','Windows ↗'),lang:tr('English','中文'),
     play:hardware ? tr('播放 10 秒实拍','Play 10s clip') : tr('进房间试玩','Try this scene'),
-    watchText:hardware ? tr('硬件说明','Hardware guide') : tr('看 15 秒演示','Watch 15s'),
+    watchText:solo ? tr('下一间','Next room') : hardware ? tr('硬件说明','Hardware guide') : tr('看 15 秒演示','Watch 15s'),
     hint:hardware ? tr('早期原型 · 静音实拍 · 非当前版本实测','Silent footage of an early prototype, not a current build test.')
-      : tr('完整房间约 49 MB · 模拟状态 · 无需账号或 API Key','~49 MB room · Simulated · No account or API key'),
-    copyText:tr('复制这一幕的链接','Copy scene link'),pick:tr('选一幕，看看他们在忙什么','Explore the room'),
-    tag:tr('五幕模拟演示 · 一段原型实拍','Five simulations · One prototype clip'),
+      : tr('完整房间约 47 MB · 模拟状态 · 无需账号或 API Key','~47 MB room · Simulated · No account or API key'),
+    copyText:copyLabel(),pick:tr('今天去谁家？','Pick a scene'),
+    daily:tr('日常与实拍','Scenes'),solo:tr('10 间单人间','10 rooms'),
+    film:tr('B 站 · 36 秒 ↗','Bilibili · 36s ↗'),
     connect:tr('让自己的 AI 入住','Connect your own tools'),
-    connectBody:tr('Windows 版支持最多四位住客。下载便携包，完整解压后运行「启动状态台.cmd」，再按接入说明配置工具。可选 ESP32-P4 触屏投送。','On Windows, extract the portable ZIP and run 启动状态台.cmd. Follow the adapter guide to connect up to four residents. An ESP32-P4 touchscreen is optional.'),
+    connectBody:tr('Windows 版支持最多四位住客。下载便携包，完整解压后运行「启动状态台.cmd」，再按接入说明配置工具。支持通过 Wi-Fi 连接 ESP32-P4 单片机，把画面投到外接屏。','On Windows, extract the portable ZIP and run 启动状态台.cmd. Follow the adapter guide to connect up to four residents. Cast the room over Wi-Fi to an ESP32-P4 touchscreen.'),
     release:tr('下载 Windows 版 ↗','Get Windows app ↗'),adapters:tr('接入指南 ↗','Adapter guide ↗'),
     source:tr('GitHub 源码','Source on GitHub'),save:tr('离线保存房间','Save room offline'),who:tr('住客图鉴','Cast guide (中文)'),
     credit:tr('非官方同人项目。形象与动作改编自 CrossPet、上善无形、ZipZipPipe 及社区创作。相关角色与衍生画面适用','Unofficial fan project. Character designs and poses adapted from CrossPet, 上善无形, ZipZipPipe and community artists. Related artwork is licensed under'),
@@ -117,17 +142,25 @@ function render() {
   el('play').href = hardware ? 'media/prototype.mp4' : 'studio.html?lang=' + (en?'en':'zh') + '#' + scene.id;
   el('manual').hidden = true;
   el('watch').classList.toggle('hardware',hardware);
-  el('watch').setAttribute('aria-pressed','false');
+  el('watch').classList.toggle('next',solo);
+  if(solo||hardware)el('watch').removeAttribute('aria-pressed');
+  else el('watch').setAttribute('aria-pressed','false');
   el('still').hidden = false;
   movie.hidden = true;
-  photo.alt = title;
+  photo.alt = solo?first+last:title;
   photo.src = 'media/' + (scene.cover || scene.id) + '.jpg';
   targets.hidden = scene.id!=='waiting';
   response.hidden = true;
   for (const b of targets.querySelectorAll('button')) b.setAttribute('aria-pressed','false');
   sceneButtons.forEach((b,i) => {
-    b.lastChild.textContent = scenes[i][en?'en':'cn'][0];
-    b.setAttribute('aria-pressed',String(scenes[i]===scene));
+    const item=allScenes[i], words=item[en?'en':'cn'];
+    if(solo && item.solo && !b.firstChild.hasAttribute('src'))b.firstChild.src='media/'+item.id+'.jpg';
+    b.lastChild.textContent = words[0];
+    if(item.solo){
+      const roomName=document.createElement('small');roomName.textContent=words[3];
+      b.lastChild.append(roomName);
+    }
+    b.setAttribute('aria-pressed',String(item===scene));
   });
 }
 
@@ -151,7 +184,10 @@ el('play').onclick = e => {
   playFilm(true);
 };
 el('watch').onclick = () => {
-  if(current().id==='hardware') {
+  if(current().solo) {
+    show(homes[(homes.indexOf(current())+1)%homes.length]);
+    el('watch').focus({preventScroll:true});
+  } else if(current().id==='hardware') {
     location.href = el('source').href + '/blob/main/firmware/hwayeh-p4-smoke/STUDIO-CONTROLS.md';
   } else if(watching) render();
   else playFilm(false);
@@ -168,7 +204,7 @@ el('copy').onclick = async () => {
     await navigator.clipboard.writeText(link);
     el('copyText').textContent = tr('链接已复制','Link copied');
     clearTimeout(reset);
-    reset = setTimeout(() => { el('copyText').textContent = tr('复制这一幕的链接','Copy scene link'); },2000);
+    reset = setTimeout(() => { el('copyText').textContent = copyLabel(); },2000);
   } catch {
     el('manual').hidden = false;
     el('url').value = link;
@@ -179,4 +215,3 @@ el('copy').onclick = async () => {
 };
 window.addEventListener('hashchange',render);
 render();
-

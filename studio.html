@@ -806,6 +806,10 @@ body.cinema #manjing-return{display:none}
 #highlights .shows small{display:block;color:#6a5844;margin-top:2px}
 #highlights .shows button:after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font:24px Georgia;color:#855d28}
 #highlights .shows button{position:relative;padding-right:36px}
+#highlights summary{margin-top:14px;cursor:pointer;color:#5b4529;font-size:15px;padding:6px 0}
+#highlights .visits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+#highlights .visits button{padding:9px 10px;overflow-wrap:anywhere}
+#highlights .visits small{display:block;margin-top:2px;color:#6a5844;font-size:12px}
 #demoUI.tide.midnight .top nav #peek{color:#ffd494;background:#623f34}
 #demoUI.tide.midnight .top nav #peek:is(:hover,:focus-visible){background:#815239}
 
@@ -1331,7 +1335,7 @@ html[lang=en] #demoUI.tide .tState{font-size:1.04cqw}
 
 </style>
 </head>
-<body><section id="arriving" role="status"><b>栖光工作室</b><span>正在布置房间，首次载入约 49 MB。</span><small>本地模拟 · 无需登录 / Simulated · No login</small><noscript>请使用开启了 JavaScript 的浏览器。</noscript></section>
+<body><section id="arriving" role="status"><b>栖光工作室</b><span>正在布置房间，首次载入约 47 MB。</span><small>本地模拟 · 无需登录 / Simulated · No login</small><noscript>请使用开启了 JavaScript 的浏览器。</noscript></section>
 <main>
   <header>
     <div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19 20 4l17 15M7 16v17q0 3 3 3h20q3 0 3-3V16M14 27c0-5 3-10 6-10s6 5 6 10v9H14z"/><path fill="currentColor" stroke="none" d="m32 1 1.6 5L39 8l-5.4 1.7L32 15l-1.7-5.3L25 8l5.3-2z"/></svg><div><h1>栖光工作室</h1><small>AI STATE DOCK</small></div></div>
@@ -12752,7 +12756,7 @@ function tExtrasUpdate(s,round){
 return {mount,refresh};
 })();
 
-// Five self-contained scenes for first-time visitors. Reuse real room actions,
+// Five scenes and ten resident visits. Reuse real room actions,
 // never create a second clock or a network connection.
 function mountShowcase(){
   const ui=document.getElementById('demoUI');
@@ -12777,6 +12781,10 @@ function mountShowcase(){
     };
     for(const [key,s] of Object.entries(scenes)) [s.title,s.detail]=english[key];
   }
+  const visits=[{"id": "gpt", "sky": "morning", "cn": ["GPT", "白龙云上茶庭", "云海就在圆窗外，白龙盘在屋檐上。进房间看看 GPT 在哪儿收集星光。"], "en": ["GPT", "Cloud Tea Garden", "A white dragon curls around the rafters. Watch GPT gather starlight by the window above the clouds."]}, {"id": "deepseek", "sky": "morning", "cn": ["DeepSeek", "鲸歌深海舱", "鲸群游过舷窗，电饭锅给夜班留了一碗热饭。进屋看看 DeepSeek 把饭藏在哪儿。"], "en": ["DeepSeek", "Whale Cabin", "Whales swim past the porthole. The rice cooker has kept a bowl warm for DeepSeek’s late shift."]}, {"id": "claude", "sky": "morning", "cn": ["Claude", "枫窗装帧阁", "枫叶的影子落在旧书和压书机上。Claude 翻开笔记时，留意清单最后一格。"], "en": ["Claude", "Bookbindery", "Maple leaves cast shadows on the book press. Watch the last box on the checklist as Claude flips through the notes."]}, {"id": "grok", "sky": "sunset", "cn": ["Grok", "夜蔷薇古堡", "左边是蝙蝠翼王座，右边是绕过书桌的楼梯。Grok 抬手时，找找突然亮起的小闪电。"], "en": ["Grok", "Rose Castle", "A spiral staircase winds past the desk, opposite a bat-wing throne. Look for a flash of lightning when Grok raises a hand."]}, {"id": "doubao", "sky": "morning", "cn": ["豆包", "草莓早安电台", "豆包把早餐厨房搬进了直播间。麦克风旁边摆着草莓和蒸笼，进来分一口点心。"], "en": ["Doubao", "Berry Radio", "A breakfast show from a sunny greenhouse. Spot the strawberries and bamboo steamer as Doubao shares a snack."]}, {"id": "minimax", "sky": "morning", "cn": ["MiniMax", "海螺摄影棚", "布景里的太阳还没落下，摄影机已经就位。等 MiniMax 一打板，看看哪两盏红灯亮了。"], "en": ["MiniMax", "Film Studio", "The sunset is a backdrop and the cameras are ready. Watch for two red lights when MiniMax snaps the clapperboard."]}, {"id": "glm", "sky": "morning", "cn": ["GLM", "狐铃点心局", "满墙的小抽屉排得整整齐齐。GLM 忙着记手账，点心柜上方的钟显示的是你这里的时间。"], "en": ["GLM", "Pastry Shop", "Drawers line the wall behind the pastry counter. While GLM takes notes, compare the clock on the wall to your local time."]}, {"id": "kimi", "sky": "night", "cn": ["Kimi", "月弧观星台", "望远镜占了房间正中间。坐到月牙椅旁，陪 Kimi 听一段月光小曲。"], "en": ["Kimi", "Observatory", "A brass telescope takes center stage under a glass dome. Join Kimi by the crescent chair for a moonlit tune."]}, {"id": "qwen", "sky": "morning", "cn": ["千问", "烟雨问茶行", "千问把书桌当成了茶行柜台。趁她摇起团扇，看看窗外的石桥和河道。"], "en": ["Qwen", "Riverside Tea", "Qwen’s desk doubles as a tea counter. When the fan opens, look past it for the stone bridge over the canal."]}, {"id": "gemini", "sky": "morning", "cn": ["Gemini", "棱镜猫画室", "棱镜把天光洒在圆毯上。Gemini 逗猫时，顺着右边的跳台找找发亮的小爪印。"], "en": ["Gemini", "Prism Atelier", "A prism scatters sunlight across the rug. When Gemini plays with the cat, follow the glowing paw prints up the shelves."]}];
+  const homes=Object.fromEntries(visits.map(visit=>[
+    'home-'+visit.id,{ids:[visit.id],sky:visit.sky,action:'signature'}
+  ]));
   const button=document.createElement('button');
   button.type='button';button.id='peek';button.textContent=local('看彩蛋','Scenes');button.setAttribute('aria-haspopup','dialog');
   ui.querySelector('.top nav').append(button);
@@ -12808,7 +12816,7 @@ function mountShowcase(){
     refreshPresence();manJing.refresh(performance.now(),true);
   }
   function play(key){
-    const scene=scenes[key];if(!scene)return;
+    const scene=Object.hasOwn(homes,key)?homes[key]:scenes[key];if(!scene)return;
     menu.close();finish();
     if(location.hash!=='#'+key)history.replaceState(null,'','#'+key);
     if(paceControl.value==='test'){paceControl.value='medium';paceControl.dispatchEvent(new Event('change'))}
@@ -12835,6 +12843,18 @@ function mountShowcase(){
     title.textContent=s.title;desc.textContent=s.detail;item.append(title,desc);
     item.onclick=()=>play(key);menu.querySelector('.shows').append(item);
   }
+  const directory=document.createElement('details'),summary=document.createElement('summary');
+  summary.textContent=local('逛逛十间单人间','Visit ten private rooms');
+  const rooms=document.createElement('div');rooms.className='visits';
+  for(const visit of visits){
+    const item=document.createElement('button'),description=document.createElement('small');
+    const [name,title]=visit[en?'en':'cn'];
+    item.type='button';item.dataset.scene='home-'+visit.id;item.textContent=name;
+    description.textContent=title;item.append(description);
+    item.onclick=()=>play(item.dataset.scene);
+    rooms.append(item);
+  }
+  directory.append(summary,rooms);menu.append(directory);
   button.onclick=()=>{if(held||quotaDemo)finish();else menu.showModal()};
   const leave=()=>{if(held)finish()};
   ui.addEventListener('roomchange',leave);
@@ -12855,7 +12875,7 @@ function mountShowcase(){
   });
   const go=()=>{
     const scene=location.hash.slice(1);
-    if(Object.hasOwn(scenes,scene))play(scene);
+    if(Object.hasOwn(scenes,scene)||Object.hasOwn(homes,scene))play(scene);
   };
   go();window.addEventListener('hashchange',go);
   document.getElementById('arriving')?.remove();
