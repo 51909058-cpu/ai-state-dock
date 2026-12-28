@@ -10,7 +10,7 @@
 
 栖光把 Codex、Claude Code、Gemini CLI 等工具的本机状态放进同一间 2.5D 小屋。最多四位住客一起工作，等你回复时会亮起气泡，空闲时也会倒茶、吃饭或打牌。支持通过 Wi-Fi 连接 ESP32-P4 单片机，把画面投到外接屏，触摸操作传回电脑。
 
-**[在线试玩](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#waiting)** · [B 站 36 秒实拍与演示](https://www.bilibili.com/video/BV1mg2cz7Ejm/) · [逛十间单人间](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#home-kimi) · **[Windows 安装版](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Setup-x64.exe)** · [便携 ZIP](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Windows-x64.zip) · [校验文件](https://github.com/51909058-cpu/ai-state-dock/releases/latest)
+**[在线试玩](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#waiting)** · [B 站 18 秒真机实拍短片](https://www.bilibili.com/video/BV1fP2FzYEJE/) · [B 站 36 秒功能演示](https://www.bilibili.com/video/BV1mg2cz7Ejm/) · [逛十间单人间](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#home-kimi) · **[Windows 安装版](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Setup-x64.exe)** · [便携 ZIP](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Windows-x64.zip) · [校验文件](https://github.com/51909058-cpu/ai-state-dock/releases/latest)
 
 **[English](README_EN.md)** · See which coding agent needs you in a shared desktop workroom. [Try it in your browser](https://51909058-cpu.github.io/ai-state-dock/?lang=en#waiting).
 
@@ -156,9 +156,19 @@ Windows 编译后可运行 `栖光实时陪伴.exe --check-discovery`，它使�
 
 可以在[试玩页](https://51909058-cpu.github.io/ai-state-dock/?lang=zh)选一幕，点「复制这一幕的链接」发给朋友。分享链接只包含语言和场景名。反馈时请隐藏账号、路径、余额与对话内容。
 
+## 给做课程设计 / 毕设的同学
+
+这个仓库是一个真实可运行的开源项目，可以作为嵌入式、软硬件结合、桌面应用或人机交互方向的学习参考；它不是现成毕设，也不提供代做服务。
+
+- 硬件：ESP32-P4 + 4.3 寸 DSI 触摸屏、Wi-Fi 画面投送与触摸回传、ESP-IDF 5.5.3 固件；接线、供电注意事项、USB 预编译固件与烧录脚本在 [firmware/hwayeh-p4-smoke](firmware/hwayeh-p4-smoke/)。
+- 软件：Windows 2.5D 工作室、本地 AI 状态服务、用量账本、网页试玩与回归测试；可以换房间、住客、状态源或主题。
+- 许可：代码 MIT；角色美术、设定和第三方素材适用各自许可，部分为 CC BY-NC-SA 4.0（署名、非商业、相同方式共享）。做课设、比赛或商用前请核对 [THIRD_PARTY.md](THIRD_PARTY.md) 和学校要求。
+
+也欢迎先看 [B 站 18 秒真机实拍短片](https://www.bilibili.com/video/BV1fP2FzYEJE/) 和 [36 秒功能演示](https://www.bilibili.com/video/BV1mg2cz7Ejm/)。
+
 ## 关键词
 
-**AI desktop pet · AI companion · AI agent status monitor · 2.5D workroom · 桌宠 · AI 桌宠 · 本地 AI 状态 · Codex · Claude Code · Gemini CLI · DeepSeek Harness · Coopanion · Antigravity · MCP · ESP32-P4 · ESP-IDF · Wi-Fi display casting · 实体屏投送 · local-first · Windows · Python · 离线可运行**
+**AI desktop pet · AI companion · AI agent status monitor · 2.5D workroom · 桌宠 · AI 桌宠 · 本地 AI 状态 · Codex · Claude Code · Gemini CLI · DeepSeek Harness · Coopanion · Antigravity · MCP · ESP32-P4 · ESP-IDF · Wi-Fi display casting · 实体屏投送 · local-first · Windows · Python · 离线可运行 · ESP32 · 单片机 · 嵌入式 · 毕业设计 · 课程设计 · 毕设参考**
 
 ## 许可
 
