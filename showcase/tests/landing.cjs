@@ -30,6 +30,8 @@ async function test(browser,lang) {
   assert.equal(await p.locator('#star').getAttribute('href'),(await p.locator('#source').getAttribute('href')));
   assert(/github\.com\/[a-z0-9_-]+\/[a-z0-9_.-]+$/i.test(await p.locator('#star').getAttribute('href')));
   assert(!loads.some(t=>/\.mp4$|studio.html|guide.html/.test(t)), 'Unexpected eager request for the large scene or video');
+  assert(!loads.some(t=>/home-/.test(t)),'Solo thumbnails should load on demand');
+  assert.equal(await p.locator('#film').getAttribute('href'),'https://www.bilibili.com/video/BV1mg2cz7Ejm/');
   for(const [width,height] of sizes){
     await p.setViewportSize({width,height});
     assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth+1),'horizontal overflow '+width);
@@ -59,6 +61,39 @@ async function test(browser,lang) {
       if(key==='waiting')await p.locator('#watch').click();
     }
   }
+  const visits=JSON.parse(fs.readFileSync(path.join(__dirname,'../homes.json'),'utf8'));
+  const cast=JSON.parse(fs.readFileSync(path.join(__dirname,'../../output/companion-studio/room/guide.json'),'utf8')).residents;
+  assert.deepEqual(visits.map(h=>h.id).sort(),cast.map(r=>r.id).sort());
+  const roomNames=JSON.parse(fs.readFileSync(path.join(__dirname,'../../output/companion-studio/room/anchors.json'),'utf8')).rooms;
+  await p.locator('#solo').tap();
+  assert.equal(await p.locator('#homes button').count(),visits.length);
+  for(const [i,home] of visits.entries()){
+    const key='home-'+home.id;
+    assert.equal(home.cn[1],roomNames[cast.find(r=>r.id===home.id).layout].name);
+    await p.locator('#homes button').nth(i).tap();
+    assert.equal(new URL(p.url()).hash,'#'+key);
+    assert.equal(await p.locator('#play').getAttribute('href'),'studio.html?lang='+lang+'#'+key);
+    assert.equal(await p.locator('#last').textContent(),home[lang==='zh'?'cn':'en'][1]);
+    assert.equal(await p.locator('#photo').getAttribute('src'),'media/'+key+'.jpg');
+    await p.locator('#photo').evaluate(img=>img.decode());
+    assert.equal(await p.locator('#homes button[aria-pressed=true]').count(),1);
+    assert.equal(await p.locator('#order').innerText(),String(i+1).padStart(2,'0')+' / 10');
+    assert(await p.locator('#targets').isHidden());
+    if(home.id==='kimi'){
+      for(const [width,height] of sizes){
+        await p.setViewportSize({width,height});
+        assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth+1),'room overflow '+width);
+        if([1440,390,320].includes(width))await snap('home-'+width);
+      }
+      await p.setViewportSize({width:390,height:844});
+      await p.locator('#copy').click();
+      if(await p.locator('#url').isVisible())assert.equal(await p.locator('#url').inputValue(),base+'?lang='+lang+'#'+key);
+    }
+  }
+  await p.locator('#watch').tap();
+  assert.equal(new URL(p.url()).hash,'#home-'+visits[0].id);
+  await p.locator('#daily').tap();
+  assert.equal(new URL(p.url()).hash,'#stars');
   await p.locator('#lang').click();
   assert.equal(await p.locator('html').getAttribute('lang'),lang==='zh'?'en':'zh-CN');
   assert.equal(new URL(p.url()).hash,'#stars');
@@ -70,9 +105,19 @@ async function test(browser,lang) {
   await p.waitForFunction(()=>document.querySelector('#stage')?.dataset.ready==='true',{},{timeout:30000});
   await p.waitForFunction(()=>slots[2]?.state==='waiting');
   assert.equal(await p.locator('#peek').innerText(),lang==='zh'?'结束模拟':'End scene');
+  for(const {id} of visits){
+    await p.goto(base+'studio.html?lang='+lang+'#home-'+id,{timeout:45000});
+    await p.waitForFunction(resident=>slots[0].id===resident&&apartment==='solo'&&
+      slots.filter(s=>s.id).length===1&&previewTrial?.kind==='signature'&&!quotaDemo,id);
+    assert.equal(await p.evaluate(()=>roomPlan().stationKey),cast.find(r=>r.id===id).layout);
+  }
+  await p.locator('#peek').click();
+  await p.locator('#highlights summary').click();
+  await p.locator('[data-scene=home-claude]').click();
+  await p.waitForFunction(()=>slots[0].id==='claude'&&previewTrial?.kind==='signature');
   assert.deepEqual(errors,[]);
   await p.close();
-  console.log('PASS',lang,'screen sizes, resident taps, both videos, 6 scene links, language and isolated room');
+  console.log('PASS',lang,'screen sizes, resident taps, both videos, 6 scene links, 10 private rooms, language and isolated room');
 }
 (async()=>{
  const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM});

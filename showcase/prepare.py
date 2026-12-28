@@ -1,8 +1,25 @@
 """Adapt only a temporary copy of the room. Fail if source markers have moved."""
+import json
 from pathlib import Path
-import shutil
+import re
 
 HERE = Path(__file__).resolve().parent
+HOMES = json.loads((HERE / 'homes.json').read_text(encoding='utf-8'))
+
+
+def write_script(source: Path, destination: Path):
+    """Share the same ten rooms between the landing page and the offline app."""
+    identifiers = [home['id'] for home in HOMES]
+    if len(identifiers) != len(set(identifiers)) or not all(
+            re.fullmatch('[a-z0-9-]+', key) for key in identifiers):
+        raise ValueError('Invalid or duplicate home ID')
+    # Keep scripts self-contained, including under file:// and connect-src none.
+    data = json.dumps(HOMES, ensure_ascii=False).replace('<', r'\u003c')
+    script = source.read_text(encoding='utf-8')
+    marker = '/* homes.json */[]'
+    if script.count(marker) != 1:
+        raise ValueError(f'Missing home data marker in {source.name}')
+    destination.write_text(script.replace(marker, data), encoding='utf-8', newline='\n')
 
 
 def prepare(room: Path):
@@ -15,7 +32,7 @@ def prepare(room: Path):
             text = text.replace(old, new)
         target.write_text(text, encoding='utf-8', newline='\n')
 
-    shutil.copyfile(HERE / 'showcase.js', room / 'showcase.js')
+    write_script(HERE / 'showcase.js', room / 'showcase.js')
     patch('build_preview.py',
           ('"manjing.js", "studio.js",', '"manjing.js", "showcase.js", "studio.js",'),
           ('sources.append("const BAY_SEAT = " + (ASSETS / "bay-seat.json").read_text(encoding="utf-8") + ";")',
@@ -49,7 +66,7 @@ const directFeed=!publicStudio&&location.protocol==='file:'&&new URLSearchParams
     css.write_text(css.read_text(encoding='utf-8') + '\n' + style, encoding='utf-8', newline='\n')
     patch('studio.html',
           ('<html lang="zh-CN"', '<html lang="zh-CN" data-public'),
-          ('<body>', '<body><section id="arriving" role="status"><b>栖光工作室</b><span>正在布置房间，首次载入约 49 MB。</span><small>本地模拟 · 无需登录 / Simulated · No login</small><noscript>请使用开启了 JavaScript 的浏览器。</noscript></section>'),
+          ('<body>', '<body><section id="arriving" role="status"><b>栖光工作室</b><span>正在布置房间，首次载入约 47 MB。</span><small>本地模拟 · 无需登录 / Simulated · No login</small><noscript>请使用开启了 JavaScript 的浏览器。</noscript></section>'),
           ('<meta charset="utf-8">', '''<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; img-src data: blob:; media-src data: blob:">'''),
           ('形象和性格参考 ZipZipPipe、CrossPet 与社区设定。',
            '形象和性格参考 ZipZipPipe、CrossPet 与社区设定。角色与衍生画面依 <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans">CC BY-NC-SA 4.0</a> 分享，限非商业使用，请保留原作者署名、说明改动并以相同许可分享改编。非官方同人作品。'),

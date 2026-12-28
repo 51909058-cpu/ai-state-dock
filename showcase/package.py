@@ -1,7 +1,7 @@
 """Build a static demo and a checksummed offline ZIP. Never publishes anything."""
 from __future__ import annotations
 
-from prepare import prepare
+from prepare import HOMES, prepare, write_script
 
 import argparse
 import hashlib
@@ -52,12 +52,12 @@ def stage(directory: Path, slug: str = ''):
     (website / 'studio.html').write_bytes(app)
     (website / 'guide.html').write_bytes(guide)
     index = (HERE / 'site/index.html').read_text(encoding='utf-8')
-    for name in ('site.css', 'site.js'):
-        shutil.copyfile(HERE / 'site' / name, website / name)
+    shutil.copyfile(HERE / 'site/site.css', website / 'site.css')
+    write_script(HERE / 'site/site.js', website / 'site.js')
     (website / 'index.html').write_text(index.replace('{{repo}}', slug or '51909058-cpu/ai-state-dock'),
                                          encoding='utf-8', newline='\n')
     (website / '.nojekyll').write_bytes(b'')
-    for file in MEDIA:
+    for file in MEDIA + [f"home-{home['id']}.jpg" for home in HOMES]:
         shutil.copyfile(HERE / 'media' / file, website / 'media' / file)
     files = {
         'Qiguang.html': app, 'guide.html': guide,

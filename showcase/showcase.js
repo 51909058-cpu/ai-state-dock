@@ -1,4 +1,4 @@
-// Five self-contained scenes for first-time visitors. Reuse real room actions,
+// Five scenes and ten resident visits. Reuse real room actions,
 // never create a second clock or a network connection.
 function mountShowcase(){
   const ui=document.getElementById('demoUI');
@@ -23,6 +23,10 @@ function mountShowcase(){
     };
     for(const [key,s] of Object.entries(scenes)) [s.title,s.detail]=english[key];
   }
+  const visits=/* homes.json */[];
+  const homes=Object.fromEntries(visits.map(visit=>[
+    'home-'+visit.id,{ids:[visit.id],sky:visit.sky,action:'signature'}
+  ]));
   const button=document.createElement('button');
   button.type='button';button.id='peek';button.textContent=local('看彩蛋','Scenes');button.setAttribute('aria-haspopup','dialog');
   ui.querySelector('.top nav').append(button);
@@ -54,7 +58,7 @@ function mountShowcase(){
     refreshPresence();manJing.refresh(performance.now(),true);
   }
   function play(key){
-    const scene=scenes[key];if(!scene)return;
+    const scene=Object.hasOwn(homes,key)?homes[key]:scenes[key];if(!scene)return;
     menu.close();finish();
     if(location.hash!=='#'+key)history.replaceState(null,'','#'+key);
     if(paceControl.value==='test'){paceControl.value='medium';paceControl.dispatchEvent(new Event('change'))}
@@ -81,6 +85,18 @@ function mountShowcase(){
     title.textContent=s.title;desc.textContent=s.detail;item.append(title,desc);
     item.onclick=()=>play(key);menu.querySelector('.shows').append(item);
   }
+  const directory=document.createElement('details'),summary=document.createElement('summary');
+  summary.textContent=local('逛逛十间单人间','Visit ten private rooms');
+  const rooms=document.createElement('div');rooms.className='visits';
+  for(const visit of visits){
+    const item=document.createElement('button'),description=document.createElement('small');
+    const [name,title]=visit[en?'en':'cn'];
+    item.type='button';item.dataset.scene='home-'+visit.id;item.textContent=name;
+    description.textContent=title;item.append(description);
+    item.onclick=()=>play(item.dataset.scene);
+    rooms.append(item);
+  }
+  directory.append(summary,rooms);menu.append(directory);
   button.onclick=()=>{if(held||quotaDemo)finish();else menu.showModal()};
   const leave=()=>{if(held)finish()};
   ui.addEventListener('roomchange',leave);
@@ -101,7 +117,7 @@ function mountShowcase(){
   });
   const go=()=>{
     const scene=location.hash.slice(1);
-    if(Object.hasOwn(scenes,scene))play(scene);
+    if(Object.hasOwn(scenes,scene)||Object.hasOwn(homes,scene))play(scene);
   };
   go();window.addEventListener('hashchange',go);
   document.getElementById('arriving')?.remove();

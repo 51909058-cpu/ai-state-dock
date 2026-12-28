@@ -1,0 +1,12 @@
+[
+  {"id":"gpt","sky":"morning","cn":["GPT","白龙云上茶庭","云海就在圆窗外，白龙盘在屋檐上。进房间看看 GPT 在哪儿收集星光。"],"en":["GPT","Cloud Tea Garden","A white dragon curls around the rafters. Watch GPT gather starlight by the window above the clouds."]},
+  {"id":"deepseek","sky":"morning","cn":["DeepSeek","鲸歌深海舱","鲸群游过舷窗，电饭锅给夜班留了一碗热饭。进屋看看 DeepSeek 把饭藏在哪儿。"],"en":["DeepSeek","Whale Cabin","Whales swim past the porthole. The rice cooker has kept a bowl warm for DeepSeek’s late shift."]},
+  {"id":"claude","sky":"morning","cn":["Claude","枫窗装帧阁","枫叶的影子落在旧书和压书机上。Claude 翻开笔记时，留意清单最后一格。"],"en":["Claude","Bookbindery","Maple leaves cast shadows on the book press. Watch the last box on the checklist as Claude flips through the notes."]},
+  {"id":"grok","sky":"sunset","cn":["Grok","夜蔷薇古堡","左边是蝙蝠翼王座，右边是绕过书桌的楼梯。Grok 抬手时，找找突然亮起的小闪电。"],"en":["Grok","Rose Castle","A spiral staircase winds past the desk, opposite a bat-wing throne. Look for a flash of lightning when Grok raises a hand."]},
+  {"id":"doubao","sky":"morning","cn":["豆包","草莓早安电台","豆包把早餐厨房搬进了直播间。麦克风旁边摆着草莓和蒸笼，进来分一口点心。"],"en":["Doubao","Berry Radio","A breakfast show from a sunny greenhouse. Spot the strawberries and bamboo steamer as Doubao shares a snack."]},
+  {"id":"minimax","sky":"morning","cn":["MiniMax","海螺摄影棚","布景里的太阳还没落下，摄影机已经就位。等 MiniMax 一打板，看看哪两盏红灯亮了。"],"en":["MiniMax","Film Studio","The sunset is a backdrop and the cameras are ready. Watch for two red lights when MiniMax snaps the clapperboard."]},
+  {"id":"glm","sky":"morning","cn":["GLM","狐铃点心局","满墙的小抽屉排得整整齐齐。GLM 忙着记手账，点心柜上方的钟显示的是你这里的时间。"],"en":["GLM","Pastry Shop","Drawers line the wall behind the pastry counter. While GLM takes notes, compare the clock on the wall to your local time."]},
+  {"id":"kimi","sky":"night","cn":["Kimi","月弧观星台","望远镜占了房间正中间。坐到月牙椅旁，陪 Kimi 听一段月光小曲。"],"en":["Kimi","Observatory","A brass telescope takes center stage under a glass dome. Join Kimi by the crescent chair for a moonlit tune."]},
+  {"id":"qwen","sky":"morning","cn":["千问","烟雨问茶行","千问把书桌当成了茶行柜台。趁她摇起团扇，看看窗外的石桥和河道。"],"en":["Qwen","Riverside Tea","Qwen’s desk doubles as a tea counter. When the fan opens, look past it for the stone bridge over the canal."]},
+  {"id":"gemini","sky":"morning","cn":["Gemini","棱镜猫画室","棱镜把天光洒在圆毯上。Gemini 逗猫时，顺着右边的跳台找找发亮的小爪印。"],"en":["Gemini","Prism Atelier","A prism scatters sunlight across the rug. When Gemini plays with the cat, follow the glowing paw prints up the shelves."]}
+]

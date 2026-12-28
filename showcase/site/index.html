@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>栖光工作室 · AI State Dock | 看看哪个 AI 在等你</title>
-<meta name="description" content="让 Codex、Claude Code、Gemini CLI 的工作状态变成一个 2.5D 桌宠房间。试试五个模拟场景，无需安装、登录或 API Key。">
+<meta name="description" content="看看 Codex、Claude Code 和 Gemini CLI 谁在等你确认。逛十间桌宠小屋，试五幕互动，再看 ESP32-P4 触屏实拍。无需安装、登录或 API Key。">
 <meta property="og:title" content="栖光工作室 · AI State Dock">
 <meta property="og:description" content="三个在写代码，一个在等你。打开这间 2.5D 小屋，看看谁需要你回到终端。">
 <meta property="og:type" content="website">
@@ -42,7 +42,7 @@
           <a class="primary" id="play" href="studio.html#waiting">进房间试玩</a>
           <button type="button" id="watch"><span id="watchText">看 15 秒实录</span></button>
         </div>
-        <p id="hint">完整房间约 49 MB · 模拟状态 · 无需账号或 API Key</p>
+        <p id="hint">完整房间约 47 MB · 模拟状态 · 无需账号或 API Key</p>
       </div>
     </div>
     <figure>
@@ -61,13 +61,21 @@
     </figure>
   </section>
   <section class="tour" aria-labelledby="pick">
-    <div class="label"><h2 id="pick">选一幕，看看他们在忙什么</h2><span id="tag">本地模拟 · 未连接真实账号</span></div>
+    <div class="label">
+      <h2 id="pick">今天去谁家？</h2>
+      <div class="switch" role="group" aria-labelledby="pick">
+        <button id="daily" type="button" aria-controls="scenes" aria-pressed="true">日常与实拍</button>
+        <button id="solo" type="button" aria-controls="homes" aria-pressed="false">10 间单人间</button>
+      </div>
+      <a id="film" href="https://www.bilibili.com/video/BV1mg2cz7Ejm/" target="_blank" rel="noopener noreferrer">B 站 · 36 秒 ↗</a>
+    </div>
     <div class="scenes" id="scenes"></div>
+    <div class="scenes" id="homes" hidden></div>
     <noscript>请开启 JavaScript 体验互动。<a href="https://github.com/{{repo}}">在 GitHub 查看源码与演示</a></noscript>
   </section>
   <section class="install" aria-labelledby="connect">
     <div><h2 id="connect">让自己的 AI 入住</h2>
-      <p id="connectBody">Windows 版支持最多四位住客。下载便携包，完整解压后运行「启动状态台.cmd」，再按接入说明配置工具。可选 ESP32-P4 触屏投送。</p>
+      <p id="connectBody">Windows 版支持最多四位住客。下载便携包，完整解压后运行「启动状态台.cmd」，再按接入说明配置工具。支持通过 Wi-Fi 连接 ESP32-P4 单片机，把画面投到外接屏。</p>
     </div>
     <div class="filelinks">
       <a href="https://github.com/{{repo}}/releases/latest" id="release">下载 Windows 版 ↗</a>

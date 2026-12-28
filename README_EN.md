@@ -8,13 +8,15 @@
 
 **Three agents are coding. One needs your input. Can you spot which one?**
 
-AI State Dock brings Codex, Claude Code, Gemini CLI and other local tools into a shared 2.5D room on Windows. Up to four residents work at their desks, signal when they need a reply and take breaks together. An optional ESP32-P4 touchscreen puts the room next to your keyboard.
+AI State Dock brings Codex, Claude Code, Gemini CLI and other local tools into a shared 2.5D room on Windows. Up to four residents work at their desks, signal when they need a reply and take breaks together. Cast the room to an ESP32-P4 touchscreen over Wi-Fi and send touch input back to your PC.
 
 **[Try the browser demo](https://51909058-cpu.github.io/ai-state-dock/?lang=en#waiting)** · [10s touchscreen clip](https://51909058-cpu.github.io/ai-state-dock/?lang=en#hardware) · [Windows installer](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Setup-x64.exe) · [Portable ZIP](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Windows-x64.zip) · [Checksums](https://github.com/51909058-cpu/ai-state-dock/releases/latest) · [中文](README.md)
 
 [![Four simulated residents in the airship room. Click to find the one waiting for input.](showcase/media/waiting.jpg)](https://51909058-cpu.github.io/ai-state-dock/?lang=en#waiting)
 
-Tap the resident waiting for a reply, see [GPT run out of quota](https://51909058-cpu.github.io/ai-state-dock/?lang=en#quota), or join [DeepSeek for lunch](https://51909058-cpu.github.io/ai-state-dock/?lang=en#rice). All five browser scenes use simulated events. No login, hardware or API key is required. The full room (~49 MB) loads only when you choose **Try this scene**. The hardware clip shows an early prototype.
+Tap the resident waiting for a reply, visit [Kimi’s observatory](https://51909058-cpu.github.io/ai-state-dock/?lang=en#home-kimi) or step into [Claude’s bookbindery](https://51909058-cpu.github.io/ai-state-dock/?lang=en#home-claude). Five scenes and ten private rooms use simulated events. No login, hardware or API key is required. The full room (~47 MB) loads only when you choose **Try this scene**.
+
+[Watch the 36-second tour on Bilibili](https://www.bilibili.com/video/BV1mg2cz7Ejm/) for early touchscreen footage, all ten rooms and a chat between Qwen and Gemini. Captions are in Chinese.
 
 If this helps you keep track of your agents, **star the repository** to save it. [Tell us which tool you use](https://github.com/51909058-cpu/ai-state-dock/issues).
 

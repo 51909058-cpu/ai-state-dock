@@ -15,5 +15,9 @@
 #highlights .shows small{display:block;color:#6a5844;margin-top:2px}
 #highlights .shows button:after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font:24px Georgia;color:#855d28}
 #highlights .shows button{position:relative;padding-right:36px}
+#highlights summary{margin-top:14px;cursor:pointer;color:#5b4529;font-size:15px;padding:6px 0}
+#highlights .visits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+#highlights .visits button{padding:9px 10px;overflow-wrap:anywhere}
+#highlights .visits small{display:block;margin-top:2px;color:#6a5844;font-size:12px}
 #demoUI.tide.midnight .top nav #peek{color:#ffd494;background:#623f34}
 #demoUI.tide.midnight .top nav #peek:is(:hover,:focus-visible){background:#815239}

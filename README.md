@@ -8,15 +8,15 @@
 
 **三个 AI 在写代码，一个在等你确认。你能一眼找到它吗？**
 
-栖光把 Codex、Claude Code、Gemini CLI 等工具的本机状态放进同一间 2.5D 小屋。最多四位住客一起工作，等你回复时会亮起气泡，空闲时也会倒茶、吃饭或打牌。只用 Windows 就能运行，还可以把房间投到 ESP32-P4 触屏。
+栖光把 Codex、Claude Code、Gemini CLI 等工具的本机状态放进同一间 2.5D 小屋。最多四位住客一起工作，等你回复时会亮起气泡，空闲时也会倒茶、吃饭或打牌。支持通过 Wi-Fi 连接 ESP32-P4 单片机，把画面投到外接屏，触摸操作传回电脑。
 
-**[在线试玩](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#waiting)** · [10 秒触屏实拍](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#hardware) · **[Windows 安装版](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Setup-x64.exe)** · [便携 ZIP](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Windows-x64.zip) · [版本与校验文件](https://github.com/51909058-cpu/ai-state-dock/releases/latest)
+**[在线试玩](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#waiting)** · [B 站 36 秒实拍与演示](https://www.bilibili.com/video/BV1mg2cz7Ejm/) · [逛十间单人间](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#home-kimi) · **[Windows 安装版](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Setup-x64.exe)** · [便携 ZIP](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Windows-x64.zip) · [校验文件](https://github.com/51909058-cpu/ai-state-dock/releases/latest)
 
 **[English](README_EN.md)** · See which coding agent needs you in a shared desktop workroom. [Try it in your browser](https://51909058-cpu.github.io/ai-state-dock/?lang=en#waiting).
 
 [![点击试玩，找出正在等待输入的住客。四人间模拟画面](showcase/media/waiting.jpg)](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#waiting)
 
-先在网页里点一下等你确认的住客，或看 [GPT 额度用完](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#quota) 和 [DeepSeek 开饭](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#rice)。五幕试玩均为**模拟状态**，无需安装、登录或 API Key。点「进房间试玩」才会加载约 49 MB 的完整房间。触屏短片是早期原型记录。
+先在网页里点一下等你确认的住客，或去 [Claude 的装帧阁](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#home-claude) 和 [Gemini 的猫画室](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#home-gemini) 串门。五幕互动和十间小屋均为**模拟状态**，无需安装、登录或 API Key。点「进房间试玩」才加载约 47 MB 的完整房间。[10 秒触屏实拍](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#hardware)来自早期原型。
 
 喜欢这间小屋，欢迎点右上角的 **☆ Star**。如果有哪个工具你希望接进来，可以在 [Issues](https://github.com/51909058-cpu/ai-state-dock/issues) 告诉我。
 
