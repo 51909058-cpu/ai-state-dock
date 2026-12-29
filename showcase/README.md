@@ -2,7 +2,7 @@
 
 [打开试玩](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#waiting) · [English demo](https://51909058-cpu.github.io/ai-state-dock/?lang=en#waiting) · [早期触屏原型](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#hardware)
 
-首页的四个点选位置来自固定截图，只用来辨认状态。五幕互动和[十间单人间](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#home-kimi)复用工作室的房间、人物和动作。视频按需加载，进入房间才下载约 47 MB 的单文件页面。网页使用模拟事件，无需登录或 API Key。想查看真实状态，请回到[主项目](../README.md)安装本地服务。[B 站 36 秒演示](https://www.bilibili.com/video/BV1mg2cz7Ejm/)含早期触屏实拍和千问、Gemini 的对话。
+首页的四个点选位置来自固定截图，只用来辨认状态。五幕互动和[十间单人间](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#home-kimi)复用工作室的房间、人物和动作。视频按需加载，进入房间才下载约 47 MB 的单文件页面。网页使用模拟事件，无需登录或 API Key。想查看真实状态，请回到[主项目](../README.md)安装本地服务。[10 秒实拍](https://51909058-cpu.github.io/ai-state-dock/media/prototype.mp4)展示早期原型的触屏操作。
 
 ## 本地构建
 

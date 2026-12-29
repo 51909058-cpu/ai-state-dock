@@ -16,7 +16,7 @@ AI State Dock brings Codex, Claude Code, Gemini CLI and other local tools into a
 
 Tap the resident waiting for a reply, visit [Kimi’s observatory](https://51909058-cpu.github.io/ai-state-dock/?lang=en#home-kimi) or step into [Claude’s bookbindery](https://51909058-cpu.github.io/ai-state-dock/?lang=en#home-claude). Five scenes and ten private rooms use simulated events. No login, hardware or API key is required. The full room (~47 MB) loads only when you choose **Try this scene**.
 
-[Watch the 36-second tour on Bilibili](https://www.bilibili.com/video/BV1mg2cz7Ejm/) for early touchscreen footage, all ten rooms and a chat between Qwen and Gemini. Captions are in Chinese.
+In the [early prototype clip](https://51909058-cpu.github.io/ai-state-dock/media/prototype.mp4), watch the top-left label switch from GPT to DeepSeek when the screen is tapped.
 
 If this helps you keep track of your agents, **star the repository** to save it. [Tell us which tool you use](https://github.com/51909058-cpu/ai-state-dock/issues).
 

@@ -31,7 +31,10 @@ async function test(browser,lang) {
   assert(/github\.com\/[a-z0-9_-]+\/[a-z0-9_.-]+$/i.test(await p.locator('#star').getAttribute('href')));
   assert(!loads.some(t=>/\.mp4$|studio.html|guide.html/.test(t)), 'Unexpected eager request for the large scene or video');
   assert(!loads.some(t=>/home-/.test(t)),'Solo thumbnails should load on demand');
-  assert.equal(await p.locator('#film').getAttribute('href'),'https://www.bilibili.com/video/BV1mg2cz7Ejm/');
+  const film = p.locator('#film');
+  assert.equal(await film.getAttribute('href'),'media/prototype.mp4');
+  assert.equal(await film.innerText(),lang==='zh'?'10 秒实拍 ↗':'10s clip ↗');
+  assert(fs.existsSync(path.join(root,'media','prototype.mp4')));
   for(const [width,height] of sizes){
     await p.setViewportSize({width,height});
     assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth+1),'horizontal overflow '+width);

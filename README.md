@@ -10,13 +10,13 @@
 
 栖光把 Codex、Claude Code、Gemini CLI 等工具的本机状态放进同一间 2.5D 小屋。最多四位住客一起工作，等你回复时会亮起气泡，空闲时也会倒茶、吃饭或打牌。支持通过 Wi-Fi 连接 ESP32-P4 单片机，把画面投到外接屏，触摸操作传回电脑。
 
-**[在线试玩](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#waiting)** · [B 站 18 秒真机实拍短片](https://www.bilibili.com/video/BV1fP2FzYEJE/) · [B 站 36 秒功能演示](https://www.bilibili.com/video/BV1mg2cz7Ejm/) · [逛十间单人间](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#home-kimi) · **[Windows 安装版](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Setup-x64.exe)** · [便携 ZIP](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Windows-x64.zip) · [校验文件](https://github.com/51909058-cpu/ai-state-dock/releases/latest)
+**[在线试玩](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#waiting)** · [10 秒触屏实拍](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#hardware) · [逛十间单人间](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#home-kimi) · **[Windows 安装版](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Setup-x64.exe)** · [便携 ZIP](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Windows-x64.zip) · [校验文件](https://github.com/51909058-cpu/ai-state-dock/releases/latest)
 
 **[English](README_EN.md)** · See which coding agent needs you in a shared desktop workroom. [Try it in your browser](https://51909058-cpu.github.io/ai-state-dock/?lang=en#waiting).
 
 [![点击试玩，找出正在等待输入的住客。四人间模拟画面](showcase/media/waiting.jpg)](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#waiting)
 
-先在网页里点一下等你确认的住客，或去 [Claude 的装帧阁](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#home-claude) 和 [Gemini 的猫画室](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#home-gemini) 串门。五幕互动和十间小屋均为**模拟状态**，无需安装、登录或 API Key。点「进房间试玩」才加载约 47 MB 的完整房间。[10 秒触屏实拍](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#hardware)来自早期原型。
+先在网页里点一下等你确认的住客，或去 [Claude 的装帧阁](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#home-claude) 和 [Gemini 的猫画室](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#home-gemini) 串门。五幕互动和十间小屋均为**模拟状态**，无需安装、登录或 API Key。点「进房间试玩」才加载约 47 MB 的完整房间。触屏实拍来自早期原型。
 
 喜欢这间小屋，欢迎点右上角的 **☆ Star**。如果有哪个工具你希望接进来，可以在 [Issues](https://github.com/51909058-cpu/ai-state-dock/issues) 告诉我。
 
@@ -164,7 +164,7 @@ Windows 编译后可运行 `栖光实时陪伴.exe --check-discovery`，它使�
 - 软件：Windows 2.5D 工作室、本地 AI 状态服务、用量账本、网页试玩与回归测试；可以换房间、住客、状态源或主题。
 - 许可：代码 MIT；角色美术、设定和第三方素材适用各自许可，部分为 CC BY-NC-SA 4.0（署名、非商业、相同方式共享）。做课设、比赛或商用前请核对 [THIRD_PARTY.md](THIRD_PARTY.md) 和学校要求。
 
-也欢迎先看 [B 站 18 秒真机实拍短片](https://www.bilibili.com/video/BV1fP2FzYEJE/) 和 [36 秒功能演示](https://www.bilibili.com/video/BV1mg2cz7Ejm/)。
+[看 10 秒早期原型实拍](https://51909058-cpu.github.io/ai-state-dock/media/prototype.mp4)，手指点到 DeepSeek 时，留意屏幕左上角的变化。
 
 ## 关键词
 
