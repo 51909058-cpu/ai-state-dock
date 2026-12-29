@@ -18,6 +18,8 @@ python -B showcase/package.py
 - `studio.html` 可以直接保存到本机离线打开。`guide.html` 是住客图鉴。界面可切换中英文，图鉴和台词以中文为主。
 - `showcase/dist/Qiguang-Offline.zip` 和 `SHA256SUMS.txt` 用于分发离线体验版。网页演示和打包工具都不改变 Windows 版的发布流程。
 
+在四人间点对等待的住客，页面会显示 Windows 接入入口。说明弹窗提供三步指引、发布页和当前语言的接入文档。答题和查看步骤只用模拟画面，无需下载完整房间，网页不会连接本机服务。
+
 ## 回归测试
 
 先安装根目录的 Node.js 开发依赖。下面是 Windows PowerShell 的示例，其他平台将 `CHROMIUM` 指向本机 Chrome 或 Chromium 即可。

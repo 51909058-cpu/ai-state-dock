@@ -827,6 +827,44 @@ class TestReportAgent(IsolatedCase):
             "used_tokens": 4700, "limit_tokens": 100000,
         })
 
+    def test_typed_claude_notifications_preserve_prior_signal(self):
+        path = self.events / "claude.json"
+
+        def notify(kind, *extra):
+            return self.run_report(
+                ["--source", "claude", "--no-transcript-usage", *extra],
+                stdin=json.dumps({"hook_event_name": "Notification", "notification_type": kind}),
+            )
+
+        notify("auth_success")
+        self.assertFalse(path.exists())
+        for kind in ("permission_prompt", "elicitation_dialog", "elicitation_url_dialog",
+                     "agent_needs_input", "quota_auto_resume_stale"):
+            with self.subTest(notification_type=kind):
+                path.unlink(missing_ok=True)
+                notify(kind)
+                self.assertEqual(self.read_json(path)["state"], "waiting")
+        before = path.read_bytes()
+        for kind in ("idle_prompt", "auth_success", "plugin_notification", "elicitation_complete",
+                     "elicitation_response", "agent_completed", "quota_auto_resume_fired",
+                     "quota_auto_resume_disabled", "future", "", None, {}, [], 1):
+            with self.subTest(notification_type=kind):
+                notify(kind)
+                self.assertEqual(path.read_bytes(), before)
+        notify("idle_prompt", "--state", "done")
+        self.assertEqual(self.read_json(path)["state"], "done")
+        before = path.read_bytes()
+        notify("idle_prompt")
+        self.assertEqual(path.read_bytes(), before)
+        self.run_report(["--source", "claude"], stdin=json.dumps({"hook_event_name": "PermissionRequest"}))
+        self.assertEqual(self.read_json(path)["state"], "waiting")
+
+        # A typed notification from a different adapter keeps its original mapping.
+        self.run_report(["--source", "hooks"], stdin=json.dumps({
+            "hook_event_name": "Notification", "notification_type": "idle_prompt",
+        }))
+        self.assertEqual(self.read_json(self.events / "hooks.json")["state"], "waiting")
+
     def test_usage_flags_merge_and_usage_json(self):
         reset = int(time.time()) + 3600
         self.run_report([

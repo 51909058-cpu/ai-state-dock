@@ -7,7 +7,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-version = os.getenv('QIGUANG_VERSION') or '2026.12.28.3'
+version = os.getenv('QIGUANG_VERSION') or '2026.12.29.1'
 if (not re.fullmatch(r'(?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){3}', version)
         or any(int(n) > 65534 for n in version.split('.'))):
     raise SystemExit('QIGUANG_VERSION must be four numeric parts, e.g. 2026.12.28.1.')

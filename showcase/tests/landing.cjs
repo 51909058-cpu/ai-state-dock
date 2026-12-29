@@ -41,15 +41,52 @@ async function test(browser,lang) {
     if([1440,390,320].includes(width))await snap('waiting-'+width);
   }
   await p.setViewportSize({width:390,height:844});
+  const start = p.locator('#onboard');
+  const dialog = p.locator('#firstSignal');
+  const claude = p.getByRole('button',{name:'Claude',exact:true});
+  assert(await start.isHidden());
   for(const name of ['GPT','Gemini','DeepSeek','Claude']){
     await p.getByRole('button',{name,exact:true}).tap();
     assert((await p.locator('.response').innerText()).includes(name));
+    assert.equal(await start.isVisible(),name==='Claude');
   }
   await snap('found');
+  assert(await start.evaluate(b=>b.getBoundingClientRect().bottom<=innerHeight));
+  await start.tap();
+  assert(await dialog.isVisible());
+  assert.equal(await dialog.locator('li').count(),3);
+  assert((await p.locator('#signalSource').innerText()).includes(lang==='zh'?'断开连接':'Disconnect'));
+  assert((await p.locator('#signalSource').innerText()).includes(lang==='zh'?'小任务':'small task'));
+  assert.equal(await p.locator('#signalDownload').getAttribute('href'),await p.locator('#release').getAttribute('href'));
+  assert((await p.locator('#signalDocs').getAttribute('href')).endsWith(lang==='zh' ? '/docs/adapters.md' : '/README_EN.md#ai-status-sources'));
+  assert.equal(await p.locator('#signalDocs').getAttribute('href'),await p.locator('#adapters').getAttribute('href'));
+  await snap('connect');
+  for(const [width,height] of [[320,640],[667,375],[1366,768],[390,844]]){
+    await p.setViewportSize({width,height});
+    assert(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && e.getBoundingClientRect().bottom<=innerHeight+1),'setup overflow '+width);
+  }
+  await p.keyboard.press('Escape');
+  assert(await dialog.isHidden());
+  await claude.press('Enter');
+  assert(await start.evaluate(b=>document.activeElement===b));
+  await p.keyboard.press('Enter');
+  assert(await dialog.isVisible());
+  await p.locator('#signalDismiss').tap();
+  assert(await dialog.isHidden());
+  await p.getByRole('button',{name:'GPT',exact:true}).tap();
+  assert(!(await start.isVisible()));
+  assert(await p.locator('#intro').isVisible());
+  await claude.tap();
+  await p.locator('#lang').tap();
+  assert(await start.isHidden());
+  await p.locator('#lang').tap();
+  assert(!loads.some(t=>/\.mp4$|studio.html|guide.html/.test(t)), 'Opening setup should not download the room or video');
   await p.locator('#copy').click();
   if(await p.locator('#url').isVisible())assert.equal(await p.locator('#url').inputValue(),base+'?lang='+lang+'#waiting');
   for(const [i,key] of ['waiting','hardware','quota','rice','mail','stars'].entries()){
+    if(key==='hardware')await claude.tap();
     await p.locator('#scenes button').nth(i).tap();
+    assert(await start.isHidden());
     assert.equal(new URL(p.url()).hash,'#'+key);
     assert.equal(await p.locator('#play').getAttribute('href'),key==='hardware'?'media/prototype.mp4':'studio.html?lang='+lang+'#'+key);
     await p.locator('#photo').evaluate(img=>img.decode());
@@ -57,7 +94,9 @@ async function test(browser,lang) {
     assert.equal(await p.locator('#scenes button[aria-pressed=true]').count(),1);
     if(key==='hardware'||key==='waiting'){
       if(key==='hardware')await snap('hardware');
+      if(key==='waiting')await claude.tap();
       await p.locator(key==='hardware'?'#play':'#watch').click();
+      assert(await start.isHidden());
       await p.waitForFunction(()=>document.getElementById('movie').readyState>=2);
       const v=await p.locator('video').evaluate(m=>[m.duration,m.muted,m.videoWidth]);
       assert(Math.abs(v[0]-(key==='hardware'?10:15))<.3 && v[1] && v[2]>0,'unexpected video: '+v);

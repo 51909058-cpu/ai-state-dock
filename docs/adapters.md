@@ -6,6 +6,14 @@
 - 这三个状态适配器、上报脚本和账本读取器在本机运行，无需联网，也不会自动修改任何 AI 工具的配置文件。独立的账号额度查询与数据范围见 [数据与隐私](../PRIVACY.md)。
 - 状态文本是固定通用短语，例如「Claude Code 正在工作」。适配器不会把事件文件里的自定义 `text` 原样透传给界面，也不会读取提示词、工具命令、文件内容或模型隐藏思考用于显示。
 
+## 从网页试玩到第一次真实提醒
+
+1. 在 Windows 上完整解压便携 ZIP，双击 `启动状态台.cmd`，打开[本机工作室](http://127.0.0.1:8765/studio)。网页试玩使用模拟状态，不会连接你的工具。
+2. 先接一个工具。Claude Code 用户可按[下方示例](#claude-code-hooks-配置示例)合并 hooks。Codex 用户如需绑定某个对话，请先退出旧状态服务，在启动服务前把本机对话 ID 设为环境变量 `AI_STATE_CODEX_THREAD_ID`。请勿公开该 ID。
+3. 在原工具里启动一个小任务，让它先发出状态。打开工作室的「状态栏」，若显示「连接本机 AI」就点它，若已显示「断开连接」则保持连接。列表收起时点「入住设置」展开。工具旁已有序号表示已选中，再点会取消。选好后点「确认入住」，回到「工作室」。遇到权限请求时检查住客气泡，回原工具决定是否允许。
+
+只检测到进程时无法判断是否需要确认。若 Claude Code 提醒没有出现，先查看 `%LOCALAPPDATA%\ai-state-dock\agent-events\claude.json` 是否随任务更新，再核对 hook 命令路径、入住选择和连接状态。
+
 ## 数据目录与文件
 
 数据根目录与现有 `local_ai.data_dir()` 一致：
@@ -121,22 +129,29 @@ python integrations/report_agent.py --source hooks --state error
 
 ### Hook 模式（stdin JSON）
 
-作为 Claude Code 命令 hook 使用时，Claude Code 会把 JSON 通过标准输入传给它。脚本只读取以下两个字段：
+作为 Claude Code 命令 hook 使用时，Claude Code 会把 JSON 通过标准输入传给它。脚本根据用途读取以下字段：
 
 - `hook_event_name`：决定状态。
+- `notification_type`：仅用来判断 Claude 通知是否需要输入，类型本身不写入事件文件。
 - `transcript_path`：仅在 `--source claude` 且未加 `--no-transcript-usage` 时，用于只读提取本轮上下文用量。
 
-`prompt`、`cwd`、`session_id`、`hook_event_name` 以外的其他字段不会写入任何文件，也不会打印。当前支持的状态映射：
+状态事件文件仅保存 `source`、`state`、`observed_at` 和固定短语 `text`。不保存或打印提示词、路径和会话 ID。当前支持的状态映射：
 
 | 事件 | 状态 |
 | --- | --- |
 | `SessionStart`、`UserPromptSubmit`、`PreToolUse`、`PostToolUse`、`PostToolUseFailure`、`PreCompact` | `busy` |
-| `Notification`、`PermissionRequest` | `waiting` |
+| `PermissionRequest`、需要输入的 Claude `Notification` | `waiting` |
 | `Stop` | `done` |
 | `SessionEnd` | `idle` |
 | `SubagentStop` 和其他未知事件 | 忽略并打印简短提示；不覆盖现有状态 |
 
-`Notification` 可能是权限请求或空闲提示，按要求统一映射为 `waiting`；30 分钟没有新事件后会自动降为 `idle`，不会永久等待。`SubagentStop` 不能代表主会话结束，所以有意忽略。
+使用 `--source claude` 时，仅以下五种有类型的 `Notification` 会触发等待提醒。
+
+- `permission_prompt` 请求授权。
+- `elicitation_dialog`、`elicitation_url_dialog` 请求填写表单或打开浏览器。
+- `agent_needs_input` 请求输入，`quota_auto_resume_stale` 等待按 Enter 继续。
+
+为兼容旧版，上报中完全缺少 `notification_type` 时仍按 `waiting` 处理。其他显式类型（包括 `idle_prompt` 和 `auth_success`）不更新状态，也不重置之前事件的有效期。显式 `--state` 优先。详见 [Claude Code 通知类型](https://code.claude.com/docs/en/hooks#notification)。`waiting` 超过 30 分钟后暂时降为 `idle`。`SubagentStop` 不代表主会话结束。
 
 防御性行为：
 
@@ -151,7 +166,7 @@ python integrations/report_agent.py --source hooks --state error
 
 > 配置文件通常位于用户级 `~/.claude/settings.json` 或项目级 `.claude/settings.json`，不同版本可能有差异，请以本机版本文档或其 hooks 管理界面为准。**本仓库没有在真实 Claude Code 安装上实测这段配置**，请先备份、再手工合并，不要直接覆盖整个文件。
 
-示例中使用占位路径 `C:\Python312\python.exe` 和 `<仓库目录>`，请替换成实际路径。JSON 字符串内的反斜杠和引号需要转义：
+以下假设 Windows 便携包解压到了 `C:\AI-State-Dock`，使用包内的 Python。把两处路径前缀都换成自己的解压目录，保留 JSON 的转义符。源码用户请改用本机 Python 和仓库路径。如果只需要状态，可在每条命令的 `--source claude` 后加 `--no-transcript-usage`。
 
 ```json
 {
@@ -161,7 +176,7 @@ python integrations/report_agent.py --source hooks --state error
         "hooks": [
           {
             "type": "command",
-            "command": "\"C:\\Python312\\python.exe\" \"C:\\AI-State-Dock\\integrations\\report_agent.py\" --source claude"
+            "command": "\"C:\\AI-State-Dock\\python\\python.exe\" \"C:\\AI-State-Dock\\integrations\\report_agent.py\" --source claude"
           }
         ]
       }
@@ -171,7 +186,7 @@ python integrations/report_agent.py --source hooks --state error
         "hooks": [
           {
             "type": "command",
-            "command": "\"C:\\Python312\\python.exe\" \"C:\\AI-State-Dock\\integrations\\report_agent.py\" --source claude"
+            "command": "\"C:\\AI-State-Dock\\python\\python.exe\" \"C:\\AI-State-Dock\\integrations\\report_agent.py\" --source claude"
           }
         ]
       }
@@ -181,7 +196,7 @@ python integrations/report_agent.py --source hooks --state error
         "hooks": [
           {
             "type": "command",
-            "command": "\"C:\\Python312\\python.exe\" \"C:\\AI-State-Dock\\integrations\\report_agent.py\" --source claude"
+            "command": "\"C:\\AI-State-Dock\\python\\python.exe\" \"C:\\AI-State-Dock\\integrations\\report_agent.py\" --source claude"
           }
         ]
       }
@@ -191,7 +206,17 @@ python integrations/report_agent.py --source hooks --state error
         "hooks": [
           {
             "type": "command",
-            "command": "\"C:\\Python312\\python.exe\" \"C:\\AI-State-Dock\\integrations\\report_agent.py\" --source claude"
+            "command": "\"C:\\AI-State-Dock\\python\\python.exe\" \"C:\\AI-State-Dock\\integrations\\report_agent.py\" --source claude"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:\\AI-State-Dock\\python\\python.exe\" \"C:\\AI-State-Dock\\integrations\\report_agent.py\" --source claude"
           }
         ]
       }
@@ -201,7 +226,7 @@ python integrations/report_agent.py --source hooks --state error
         "hooks": [
           {
             "type": "command",
-            "command": "\"C:\\Python312\\python.exe\" \"C:\\AI-State-Dock\\integrations\\report_agent.py\" --source claude"
+            "command": "\"C:\\AI-State-Dock\\python\\python.exe\" \"C:\\AI-State-Dock\\integrations\\report_agent.py\" --source claude"
           }
         ]
       }
@@ -211,7 +236,7 @@ python integrations/report_agent.py --source hooks --state error
         "hooks": [
           {
             "type": "command",
-            "command": "\"C:\\Python312\\python.exe\" \"C:\\AI-State-Dock\\integrations\\report_agent.py\" --source claude"
+            "command": "\"C:\\AI-State-Dock\\python\\python.exe\" \"C:\\AI-State-Dock\\integrations\\report_agent.py\" --source claude"
           }
         ]
       }
@@ -221,7 +246,7 @@ python integrations/report_agent.py --source hooks --state error
         "hooks": [
           {
             "type": "command",
-            "command": "\"C:\\Python312\\python.exe\" \"C:\\AI-State-Dock\\integrations\\report_agent.py\" --source claude"
+            "command": "\"C:\\AI-State-Dock\\python\\python.exe\" \"C:\\AI-State-Dock\\integrations\\report_agent.py\" --source claude"
           }
         ]
       }
@@ -234,8 +259,8 @@ python integrations/report_agent.py --source hooks --state error
 
 1. 先退出/暂停正在使用该配置的 Claude Code 会话（如你的版本需要），复制备份 `settings.json`。
 2. 只把上述你需要的**事件项**合并进已有的 `"hooks"` 对象；保留原本其他 hooks、其他设置和已有事件项，不要覆盖整个 `settings.json`。
-3. 若你的版本支持 `PostToolUseFailure`、`PreCompact` 或 `PermissionRequest`，也可以给它们加同样的命令；脚本已能识别这些事件。
-4. 用 `python -B integrations/report_agent.py --help` 或手动构造一个 stdin JSON 测试脚本；确认能生成 `agent-events/claude.json` 后再依赖它。若实际版本使用不同的配置入口或事件名，请只保留「在 hooks 中调用该命令」的做法，按本机版本文档调整 JSON 结构。
+3. 若你的版本支持 `PostToolUseFailure` 或 `PreCompact`，也可以给它们加同样的命令；脚本已能识别这些事件。
+4. 在解压目录的 PowerShell 中运行 `.\python\python.exe -B .\integrations\report_agent.py --help` 检查路径。这条命令只显示帮助。重新打开 Claude Code 并做一个小任务，确认 `agent-events/claude.json` 随任务更新。若配置入口或事件名不同，按本机版本文档调整 JSON 结构。
 
 ### 用量上报（命令行）
 

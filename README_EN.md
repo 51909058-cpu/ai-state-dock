@@ -71,6 +71,14 @@ No API key, account, external display, or network service is needed for the offl
 
 ## AI status sources
 
+To try a real alert after the simulated web demo, start with one tool.
+
+1. Extract the full Windows portable ZIP and run `启动状态台.cmd` to open the [local studio](http://127.0.0.1:8765/studio).
+2. For Claude Code, merge the [hook example](docs/adapters.md#claude-code-hooks-配置示例) into your existing settings. Replace the sample folder with the extracted folder. The ZIP includes Python. For a specific Codex conversation, stop the previous status service, set `AI_STATE_CODEX_THREAD_ID` locally before starting it again and keep the ID private.
+3. Start a small task so the tool reports a state. Open **Status**. Click **Connect local AI** if shown. If it says **Disconnect**, leave it connected. Expand **Residents** if collapsed. A numbered tool is already selected. Choose your tool, click **Confirm residents** and return to **Studio**. Check for a bubble when the tool requests permission. Respond in the original tool.
+
+Process detection alone cannot signal a pending request. For Claude Code, check that `%LOCALAPPDATA%\ai-state-dock\agent-events\claude.json` updates during the task. Typed idle and sign-in notifications no longer trigger a waiting alert.
+
 | Source | How it works |
 | --- | --- |
 | Codex | Local Codex app/CLI protocol and local quota records |

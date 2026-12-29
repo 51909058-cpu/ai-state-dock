@@ -15,8 +15,8 @@
 <meta property="og:image:alt" content="Claude 等待输入，三位室友还在写代码。模拟画面。">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css">
-<script src="site.js" defer></script>
+<link rel="stylesheet" href="site.css?v=20261229">
+<script src="site.js?v=20261229" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -37,6 +37,10 @@
       <div class="eyebrow">AI STATE DOCK <span>✦</span> <span id="category">2.5D 桌宠</span></div>
       <h1 id="headline"><span id="first">三个在写代码，</span><br><em id="last">一个在等你。</em></h1>
       <p id="intro">点一下画面里等你确认的住客。Windows 版可以接入 Codex、Claude Code 和 Gemini CLI，把各个终端的工作状态放进同一个房间。</p>
+      <div id="nextStep" hidden>
+        <span id="ownQuestion"></span>
+        <button type="button" id="onboard" aria-haspopup="dialog" aria-controls="firstSignal"></button>
+      </div>
       <div class="actions">
         <div class="buttons">
           <a class="primary" id="play" href="studio.html#waiting">进房间试玩</a>
@@ -83,6 +87,21 @@
     </div>
   </section>
 </main>
+<dialog id="firstSignal" aria-labelledby="signalTitle">
+  <form method="dialog"><button type="submit" id="signalDismiss" autofocus>×</button></form>
+  <p class="signalOS">Windows 10 / 11 · x64</p>
+  <h2 id="signalTitle"></h2>
+  <ol>
+    <li id="signalInstall"></li>
+    <li id="signalSource"></li>
+    <li id="signalTest"></li>
+  </ol>
+  <div class="signalLinks">
+    <a id="signalDownload" href="https://github.com/{{repo}}/releases/latest" target="_blank" rel="noopener noreferrer"></a>
+    <a id="signalDocs" href="https://github.com/{{repo}}/blob/main/docs/adapters.md" target="_blank" rel="noopener noreferrer"></a>
+  </div>
+  <p id="signalTip"></p>
+</dialog>
 <footer>
   <div class="filelinks">
     <a href="https://github.com/{{repo}}" id="source">GitHub 源码</a>

@@ -66,6 +66,13 @@ CLAUDE_HOOK_STATES = {
     "SessionEnd": "idle",
 }
 
+# Only these typed Claude notifications indicate a concrete request for input.
+# Older hooks may omit the type entirely. Preserve their historical behaviour.
+CLAUDE_INPUT_NOTIFICATIONS = frozenset((
+    "permission_prompt", "elicitation_dialog", "elicitation_url_dialog",
+    "agent_needs_input", "quota_auto_resume_stale",
+))
+
 TODAY_CANONICAL = {
     "input_tokens": ("input_tokens",),
     "output_tokens": ("output_tokens",),
@@ -611,7 +618,13 @@ def main(argv=None) -> int:
     if state is None and isinstance(payload, dict):
         event_name = payload.get("hook_event_name")
         mapped = CLAUDE_HOOK_STATES.get(event_name) if isinstance(event_name, str) else None
-        if mapped is not None:
+        if source == "claude" and event_name == "Notification" and "notification_type" in payload:
+            kind = payload["notification_type"]
+            # Leave unrelated signals and their expiration untouched. Explicit
+            # --state takes precedence and usage handling remains independent.
+            if isinstance(kind, str) and kind in CLAUDE_INPUT_NOTIFICATIONS:
+                state = mapped
+        elif mapped is not None:
             state = mapped
         else:
             _warn("未识别的 hook 事件，未写入状态。")
