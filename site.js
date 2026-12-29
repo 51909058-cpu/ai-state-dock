@@ -126,7 +126,7 @@ function render() {
       : tr('完整房间约 47 MB · 模拟状态 · 无需账号或 API Key','~47 MB room · Simulated · No account or API key'),
     copyText:copyLabel(),pick:tr('今天去谁家？','Pick a scene'),
     daily:tr('日常与实拍','Scenes'),solo:tr('10 间单人间','10 rooms'),
-    film:tr('B 站 · 36 秒 ↗','Bilibili · 36s ↗'),
+    film:tr('10 秒实拍 ↗','10s clip ↗'),
     connect:tr('让自己的 AI 入住','Connect your own tools'),
     connectBody:tr('Windows 版支持最多四位住客。下载便携包，完整解压后运行「启动状态台.cmd」，再按接入说明配置工具。支持通过 Wi-Fi 连接 ESP32-P4 单片机，把画面投到外接屏。','On Windows, extract the portable ZIP and run 启动状态台.cmd. Follow the adapter guide to connect up to four residents. Cast the room over Wi-Fi to an ESP32-P4 touchscreen.'),
     release:tr('下载 Windows 版 ↗','Get Windows app ↗'),adapters:tr('接入指南 ↗','Adapter guide ↗'),
