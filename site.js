@@ -71,7 +71,12 @@ const sceneButtons = allScenes.map(scene => {
   return b;
 });
 
-// The first scene is a still from the room. The four tap targets only explain the labels.
+// The landing scene is a simulation. Offer setup only after a correct answer.
+function showNextStep(found) {
+  el('intro').hidden = found;
+  el('nextStep').hidden = !found;
+}
+el('onboard').onclick = () => el('firstSignal').showModal();
 const response = document.createElement('div');
 response.className = 'response'; response.role = 'status'; response.hidden = true;
 for (const [name, x, y, w, h] of [
@@ -82,12 +87,15 @@ for (const [name, x, y, w, h] of [
   b.className = 'resident'; b.type = 'button'; b.setAttribute('aria-label',name);
   // Percent coordinates of each resident in the unscaled 800 × 480 screenshot.
   Object.assign(b.style, {left:x+'%',top:y+'%',width:w+'%',height:h+'%'});
-  b.onclick = () => {
+  b.onclick = event => {
     for(const other of targets.querySelectorAll('button')) other.setAttribute('aria-pressed',String(b===other));
+    showNextStep(name==='Claude');
     response.hidden = false;
     response.textContent = name==='Claude'
       ? tr('找到了！Claude 正在等你确认。','Yes! Claude is waiting for your reply.')
       : name + tr(' 还在写代码。看看沙发前面？',' is coding. Try the one by the sofa.');
+    // The next action precedes this button in the desktop tab order.
+    if (name==='Claude' && event.detail===0) el('onboard').focus();
   };
   targets.append(b);
 }
@@ -115,7 +123,21 @@ function render() {
   const [title,room,first,last,description] = scene[en?'en':'cn'];
   document.documentElement.lang = en?'en':'zh-CN';
   document.title = (solo?first+last:title) + tr(' · 栖光工作室',' · Qiguang Studio') + ' | AI State Dock';
+  showNextStep(false);
+  if (el('firstSignal').open) el('firstSignal').close();
+  el('signalDismiss').setAttribute('aria-label',tr('关闭接入步骤','Close setup steps'));
+  const setup = en ? 'README_EN.md#ai-status-sources' : 'docs/adapters.md';
+  el('signalDocs').href = el('adapters').href = el('source').href + '/blob/main/' + setup;
   const labels = {
+    ownQuestion:tr('刚才是模拟信号。想看自己的 AI 什么时候在等你吗？','That was a simulation. Want to see when your own agent needs you?'),
+    onboard:tr('用 Windows 接入我的 AI →','Connect on Windows →'),
+    signalTitle:tr('让第一个工具住进来','Connect your first tool'),
+    signalInstall:tr('在电脑上下载并完整解压便携 ZIP。双击「启动状态台.cmd」，浏览器会打开实时工作室。','On your PC, extract the entire portable ZIP. Run 启动状态台.cmd to open the live workroom in your browser.'),
+    signalSource:tr('按指南配置一个工具，先让它做个小任务。在「状态栏」选中它并确认入住。若显示「断开连接」，保持连接即可。','Set up one tool and start a small task. In Status, select the tool and confirm. If it says Disconnect, you’re already connected.'),
+    signalTest:tr('回到「工作室」。出现等待气泡时，去原工具查看并处理。仅检测到进程时还收不到任务提醒。','Return to Studio. When a bubble appears, respond in the original tool. Process detection alone cannot show task alerts.'),
+    signalDownload:tr('下载 Windows 版 ↗','Windows releases ↗'),
+    signalDocs:tr('查看接入指南 ↗','Setup guide ↗'),
+    signalTip:tr('正在用手机？关闭后点「复制这一幕的链接」，留到电脑上打开。','On a phone? Close this guide and use “Copy scene link” to open it on your PC.'),
     category:solo ? tr('专属单人间','Private room') : hardware ? tr('触屏实拍','Touchscreen') : tr('2.5D 桌宠','2.5D companion'),
     first,last,intro:description,home:room,
     order: [collection.indexOf(scene)+1,collection.length].map(n=>String(n).padStart(2,'0')).join(' / '),
@@ -165,6 +187,7 @@ function render() {
 }
 
 async function playFilm(hardware) {
+  showNextStep(false);
   movie.src = 'media/' + (hardware?'prototype':'tour') + '.mp4';
   el('still').hidden = true;
   movie.hidden = false;
