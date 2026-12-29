@@ -66,7 +66,7 @@ function paintBayStool(slot,state,height,seat,t){
   const key=rosterKey(slot);
   slot.drawnX=k.x; slot.drawnHeight=k.foot-k.head; slot.drawnTop=k.head; slot.drawnBottom=k.foot;
   slot.bayStoolTrace={...k,hem,knee}; // Used by motion regression (not a visual overlay).
-  const breadth=outfitBreadth(outfitKey(slot),'rear')*({glm:.84,qwen:.85,grok:.84,doubao:1.055,minimax:.88}[slot.id]||1);
+  const breadth=outfitBreadth(outfitKey(slot),'rear');
   const half=sw*scale*breadth*.54;
   hitAreas.push({key,x:k.x-half,y:k.head,width:half*2,height:k.foot-k.head+10});
   ellipse(g,k.x,k.ground,H*.28,5,'#25182b38');
@@ -134,7 +134,7 @@ function drawSideStool(slot,k,H,state,t){
   const tap=k.p>.99?deskKeystroke(t,0,state,playing,0):0;
   const frame=Math.round(tap*(m.frames.length-1));
   const legs=sideTypingArt(sheet,key),f=spriteMetrics.get(legs).frames[frame];
-  const u=H/m.restHeight,w=u*outfitBreadth(key,'desk-rear');
+  const u=H/sheetSpan(key,sheet,m),w=u*outfitBreadth(key,'desk-rear');
   const x=k.x+k.lean,top=k.hip+u*(f.top-hy),rawBottom=k.hip+u*(f.bottom-hy);
   // Match the last rear cel at the turn, including the shorter jacket.
   const start=key==='doubao'?.055:.061,end=key==='doubao'?.085:.098;

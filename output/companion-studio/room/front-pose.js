@@ -76,11 +76,40 @@ function drawLapHands(d,key,x,y,cloth,ink,trim){
    disc(d,x-1,top+5,1,1,'#fff9ef');
  }
 }
+// Composite the drawing, fingers and props in the original coordinate
+// system first. A single reusable surface also handles closed-eye frames.
+let frontLayerContext;
+function drawFrontLayers(slot,height,paint){
+ const main=g;
+ const layer=frontLayerContext??=styleMakeCanvas(400,400).getContext('2d');
+ layer.clearRect(0,0,400,400);
+ layer.save();
+ try{
+   g=layer;g.scale(2,2);paint();
+ }finally{
+   layer.restore();g=main;
+ }
+ drawFrontArt(slot,layer.canvas,height);
+}
+// Every action uses this outfit's original standing portrait transform.
+// Only the lower body passes through the seated knee projection.
+function drawFrontArt(slot,art,height,bottom=0,bend=null){
+ const key=outfitKey(slot),m=portraitMaster(slot),unit=height/160;
+ const w=unit*outfitBreadth(key,'water');
+ const axis=-100+(frontCuts[key]?0:(100-m.p[0])*.6),x=axis*w,y=bottom-180*unit;
+ if(bottom===0&&!bend){
+   // Match the original portrait's canvas operations, down to subpixel rounding.
+   g.save();g.scale(w,unit);g.translate(axis,-180);
+   g.drawImage(art,0,0,200,200);g.restore();
+ }else drawSeatProjection(art,0,0,400,400,x,y,200*w,200*unit,bend,0,40,320);
+ const bounds=[x,bottom-height+(bend?.drop||0),200*w,height-(bend?bend.drop+bend.lift:0)];
+ slot.uniformHeadTrace={art:residentStandardTags.get(art)||key+'-front',body:bounds,
+   nominal:height,angle:'front',frame:0};
+ return bounds;
+}
 function frontSeat(slot,height,pivot){
  const m=portraitMaster(slot),key=outfitKey(slot);
  const k=seatEase((slot.position.sit-.24)/.66),step=Math.round(8*k);
- const w=height/160*outfitBreadth(key,'water'),u=height/160;
- const x=(-100+(frontCuts[key]?0:(100-m.p[0])*.6))*w,y=-height*pivot-20*u;
  let art=affection.portrait(slot,seatedMaster(slot,step));
  if(key==='gpt'&&apartment!=='quad'&&quotaSeated(slot.position)){
    if(!m.spent){
@@ -91,10 +120,10 @@ function frontSeat(slot,height,pivot){
    art=m.spent;
  }
  const bend=residentStandardContext?.seatBend;
- drawSeatProjection(art,0,0,400,400,x,y,200*w,200*u,bend,0,40,320);
+ drawFrontArt(slot,art,height,height*(1-pivot),bend);
  // Cards and handhelds are anchored on the rigid torso, not the new soles.
  const bounds=[-height*.38,-height*pivot+(bend?.drop||0),height*.76,height];
- slot.uniformHeadTrace={art:residentStandardTags.get(art),body:bounds,frame:step,nominal:height};
+ slot.uniformHeadTrace.frame=step;
  return bounds;
 }
 

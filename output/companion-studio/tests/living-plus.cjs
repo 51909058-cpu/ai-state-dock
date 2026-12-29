@@ -96,13 +96,18 @@ const {chromium}=require('playwright-core'),fs=require('fs'),{pathToFileURL}=req
      for(const n of [1,2,4])for(const skin of ['','starlight']){
        s=set('gemini',{gemini:skin},['gemini','gpt','deepseek','claude'].slice(0,n));
        place(s,'pet','pet');
-       const walk=drawResidentWalk,views=[];
-       drawResidentWalk=function(...args){if(args[0]===s)views.push(args[5]?.view);return walk(...args)};
+       const views=new Set();
        for(const dir of ['left','right','away']){
          s.position.direction=dir;s.position.facing=dir==='left'?-1:1;step(440);
+         const trace=s.uniformHeadTrace;
+         check(trace?.art===outfitKey(s)+'-pet'&&[0,4,8,12].includes(trace.frame),'cat art '+n+skin);
+         views.add(trace.frame);
+         const cat=hitAreas.find(v=>v.key===rosterKey(s)&&v.width===v.height&&v.y<s.position.y);
+         check(cat,'missing cat area '+n+skin);
+         const cx=cat.x+cat.width/2,cy=cat.y+cat.height/2;
+         check(cx<s.drawnX&&residentAt(cx,cy)===rosterKey(s),'cat contact '+n+skin);
        }
-       drawResidentWalk=walk;
-       check(views.length===3&&views.every(v=>enabled?v==='left':v==null),'cat '+n+skin+views);
+       check(views.size>=2,'cat motion '+n+skin);
        if(enabled)snap('cat-'+n+skin)
      }
      s=set('grok',{},['grok','claude','deepseek','gemini']);

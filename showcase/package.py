@@ -37,7 +37,7 @@ def stage(directory: Path, slug: str = ''):
         source = Path(tmp) / 'room'
         shutil.copytree(ROOM, source, ignore=shutil.ignore_patterns(PAGE, '__pycache__', '*.build'))
         prepare(source)
-        subprocess.run([sys.executable, '-B', str(source / 'build_preview.py')], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable, '-B', str(source / 'build_preview.py'), '--no-local-voices'], check=True, stdout=subprocess.DEVNULL)
         app = (source / PAGE).read_bytes()
         guide = (source.parent / GUIDE).read_bytes()
     if not (b'data-public' in app[:250] and b"connect-src 'none'" in app[:600]):

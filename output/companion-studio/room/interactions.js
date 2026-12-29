@@ -227,6 +227,7 @@ function issueOrder(s,target,action,now=performance.now()){
   if(picking===s)releaseForPick(s);
   Object.assign(a,draft,{social:false,socialLine:'',testingActivity:false,cardReach:0,nextAt:0,lastState:tapState(s)==='rest'?'rest':'idle'});
   s.directive={mode:'go',since:now,room:roomPlan(),target,action,hold:completeCycle(hold)};
+  dailyJournal.record('orders');
   picking=null;tapSession=null;s.performance=null;
   if(s.reaction?.kind!=='angry')tell(s,tapLine(s,'accepted'),now,1400);
   else s.reaction.duration=Math.min(s.reaction.duration,Math.max(200,now-s.reaction.start+340));

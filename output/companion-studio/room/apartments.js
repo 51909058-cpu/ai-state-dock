@@ -51,7 +51,9 @@ function preparePlan(plan, starts=['west','east','south','window']){
       const area=part.reduce((a,[x,y],i)=>{
         const [u,v]=part[(i+1)%part.length];return a+x*v-u*y;
       },0);
-      mask.addPath(polygon(area<0?[...part].reverse():part));
+      // The two side armchairs have a reverse-wound opening. Keep both
+      // contours in the same orientation used by their wood and shadow.
+      mask.addPath(polygon(area<0&&!studyOuterSeats.includes(site)?[...part].reverse():part));
     }
     plan.seatBacks.set(node,mask);
   }
@@ -140,6 +142,8 @@ function paintRoomActor(slot,i,state,t,dt){
 }
 function littleRoomLayers(plate,states,t,activityTime){
   const plan=roomPlan();
+  const sideDesks=plan===sharedLayouts.quad?studyOuterSeats.map((_,i)=>
+    slots.find(s=>s.id&&s.position.node==='desk'+i)?.position):null;
   const paintCut=clip=>()=>{
     g.save();g.clip(clip);g.drawImage(plate,0,0,WIDTH,HEIGHT);g.restore();
   };
@@ -147,7 +151,19 @@ function littleRoomLayers(plate,states,t,activityTime){
     // A rear desk is always sorted at its own depth, including when the
     // resident walks in from the side. Do not switch depth mid-turn.
     if(plan.backCuts?.has(index))return [];
+    if(sideDesks){
+      // Turning into the chair takes the skirt behind the solid table leg.
+      // Keep the space beside it open for shoes, with the keyboard behind
+      // the wrists. The same threshold applies when getting up.
+      const a=sideDesks[studyLegs.indexOf(plan.cuts[index][1])];
+      if(a&&a.sit>=.21)depth=a.y+.05;
+    }
     return [[depth,paintCut(clip)]];
+  });
+  // Above the empty armchair cut at 654, below the hands on the 687 row.
+  const keyDepth=sy(655);
+  sideDesks?.forEach((a,i)=>{
+    if(a?.sit>.45)layers.push([keyDepth,()=>paintStudyContact(i,a.sit)]);
   });
   loadCushions(plate,plan,layers);
   if(apartment==='solo')layers.push([-1,()=>paintRoomSignature(plan.stationKey,slots[0],states[0],t)]);
@@ -167,7 +183,10 @@ function littleRoomLayers(plate,states,t,activityTime){
     // the sitting pose replaces the standing pose, in either direction.
     const seated=slots.find(s=>s.id&&s.position.node===node);
     if(seated&&seated.position.sit>=seatedCel(site)){
-      layers.push([seated.position.y+.1,paintCut(mask)]);
+      const side=sideDesks?studyOuterSeats.indexOf(site):-1;
+      layers.push([seated.position.y+.1,side<0?paintCut(mask):()=>{
+        g.save();g.scale(sx(1),sy(1));paintStudyArm(g,side);g.restore();
+      }]);
     }
   }
   const fixedTray=plan.keyboardTray;
@@ -216,6 +235,7 @@ function littleRoomLayers(plate,states,t,activityTime){
       }
       const clip=plan.screenClips?.[i];
       if(clip){g.save();g.clip(clip);}
+      else if(sideDesks){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();}
       if(playing&&plan.monitorMasks?.[i]?.length===4){
         const [[lx,ly],[rx,ry],,[bx,by]]=plan.monitorMasks[i];
         g.transform(sx(rx-lx),sy(ry-ly),sx(bx-lx),sy(by-ly),sx(lx),sy(ly));
@@ -226,30 +246,41 @@ function littleRoomLayers(plate,states,t,activityTime){
         if(slot.id==='grok')paintGrokGameFeedback(monitor,gameTime);
       }else if(plan.discussionComputerCuts?.[i]&&plan.monitorMasks?.[i]){
         const [[lx,ly],[rx,ry],,[bx,by]]=plan.monitorMasks[i];
-        g.transform(sx(rx-lx)/w,sy(ry-ly)/w,sx(bx-lx)/h,sy(by-ly)/h,sx(lx),sy(ly));
-        deskScreen(g,i,states[i],accent,discussing?0:t,[0,0,w,h]);
+        // Leave a gutter at either end of the longest line of code.
+        const width=Math.max(32,w);
+        g.transform(sx(rx-lx)/width,sy(ry-ly)/width,sx(bx-lx)/h,sy(by-ly)/h,sx(lx),sy(ly));
+        deskScreen(g,i,states[i],accent,discussing?0:t,[0,0,width,h]);
       }else if(plan.stationKey==='courtyard'&&states[i]==='coding'){
         pearlCodeScreen(g,monitor,accent,t);
       }else deskScreen(g,i,states[i],accent,discussing?0:t);
-      if(clip)g.restore();
+      if(clip||sideDesks)g.restore();
     }]);
     const controls=plan.surfaces?.['desk'+i];
     if(controls&&!discussing&&slot.position.sit>.995){
       const [x,y,w]=controls;
-      layers.push([Math.max(sy(y)+.5, computerDepths?.[i]??plan.screenDepths?.[i]??0),()=>{
+      const builtIn=sideDesks&&i<sideDesks.length;
+      const depth=builtIn?keyDepth:
+        Math.max(sy(y)+.5,computerDepths?.[i]??plan.screenDepths?.[i]??0);
+      layers.push([depth,()=>{
         if(plan.anchors?.seats['desk'+i]?.layer==='profile')return;
-        drawDeskTouch(g,sx(x),sy(y),sx(w),states[i],playing,t,i);
+        if(builtIn)paintStudyKeys(i,states[i],playing,t);
+        else drawDeskTouch(g,sx(x),sy(y),sx(w),states[i],playing,t,i);
       }]);
     }
     if(laptop)layers.push([slot.position.y+1,()=>portableComputer(g,laptop,states[i],accent,t)]);
   });
   commonActionLayers(plan,layers,t);
   constellationLayers(plan,layers,t);
+  if(plan.cardBackSeats)cardStoolLayers(plan,layers);
   const round=boardRound(activityTime,t);
   if(round&&plan.cardTable){
     const [x,y,depth]=plan.cardTable;
-    const edge=plan.surfaces?.[round.seat];
-    layers.push([sy(depth)+.5,()=>drawTableCards(g,sx(x),sy(y),round,edge&&[sx(edge[0]),sy(edge[1])])]);
+    // Arms cross the rim. People on the near side still occlude their
+    // own hands, as well as any cards that pass behind them.
+    layers.push([sy(depth)+.5,()=>{
+      for(const s of slots)if(s.id&&playingAtSeat(s,'board'))paintTableHand(s,round,t);
+      drawTableCards(g,sx(x),sy(y),round);
+    }]);
   }
   if(plan.discussionSurface&&codingTogether?.members.some(slot=>!slot.position.path.length)){
     const [x,y,depth]=plan.discussionSurface;
@@ -405,6 +436,7 @@ function applyRoster(ids,resetPositions=false){
     }
   }
   if(liveMode)syncLive();else renderControls();
+  dailyJournal.observe();
   storeStudioPrefs();
 }
 roomControl.addEventListener('change',()=>{
@@ -512,13 +544,6 @@ function drawResidentWalk(slot,height,seat=null,greeting=false,free=1,turned=nul
   g.restore();
 }
 
-function seatedSurfacePoint(x,y){
-  const inverse=g.getTransform().inverse();
-  const z=roomCamera();
-  const px=(x*z+WIDTH*(1-z)/2)*g.canvas.width/WIDTH,py=(y*z+HEIGHT*(1-z)/2)*g.canvas.height/HEIGHT;
-  return [inverse.a*px+inverse.c*py+inverse.e,inverse.b*px+inverse.d*py+inverse.f];
-}
-
 function drawSeatedResident(slot,state,height,t,seat,round,ready=1){
   const {position:a,id}=slot;
   if(quotaSeated(a)&&seat?.[0]==='front')return frontSeat(slot,height,seatVerticalAnchor(seat));
@@ -543,11 +568,6 @@ function drawSeatedResident(slot,state,height,t,seat,round,ready=1){
   // Only the actual seat angle selects the work art. A shared room must
   // not inherit any property from the first resident's personal room.
   const typingArt=keyboard?residentPoseImage(slot,facing==='back'?'desk-straight':'desk-rear'):null;
-  const cardArt=null; // same seated source, cards at hand
-  // The side-facing cards art is anchored asymmetrically; at the two outermost
-  // card seats it can cross the 960 frame. Center it on its seat (all cast and
-  // outfits stay inside) without moving the chair, path or hit area.
-  const cardEdgeShift=cardArt?(apartment==='quad'&&a.node==='seat4'?17:apartment==='duo'&&a.node==='seat6'?-17:0):0;
   const centered=facing==='front'||Boolean(typingArt&&facing==='back');
   // Register oblique desk sheets on the cushion, leaving room for hair
   // behind the sitter. The far-side Gemini cel has its own cropped margin.
@@ -556,42 +576,54 @@ function drawSeatedResident(slot,state,height,t,seat,round,ready=1){
     :0;
   const anchor=centered ? .50 : typingArt ? variation.desk+deskInset : side ? variation.seat : variation.rear;
   g.save();
-  if(cardEdgeShift)g.translate(cardEdgeShift,0);
   if(mirror)g.scale(-1,1);
   if(!keyboard)g.rotate(-.019*reach+(pose?.lean||0)*.65*variation.energy*ready);
   const rearSeat=facing==='back';
   const bobbed=rearSeat&&['doubao','minimax'].includes(id);
-  const drawArt=bobbed?residentPoseImage(slot,'rear'):typingArt||cardArt||normal;
+  // Only the first and last exposures have single, clean hands.
+  const dealt=side&&board&&residentPoseImage(slot,'cards');
+  const drawArt=bobbed?residentPoseImage(slot,'rear'):typingArt||dealt||normal;
   const frames=spriteMetrics.get(drawArt)?.frames.length||1;
-  const frame=frames>1?Math.round((frames-1)*(cardArt?reach:tap)):0;
+  const frame=dealt&&card&&!card.released&&reach>.38?frames-1:frames>1?Math.round((frames-1)*tap):0;
   const local=keyboard&&soloDeskProfile(slot), metrics=spriteMetrics.get(drawArt);
   const f=metrics?.frames[frame];
   const support=local&&f&&metrics.cell===192
-    ?(metrics.registered?local[1]/metrics.cell:(local[1]-f.left)/(f.right-f.left)):anchor;
+    ?(metrics.registered?local[1]/metrics.cell:(local[1]-f.left)/(f.right-f.left)):dealt?.55:anchor;
+  if(!board&&!consoleGame)slot.seatProp=null;
+  if(consoleGame&&ready>0)paintConsoleHands(slot,height,t,ready);
   if(bobbed)g.translate(0,seatEase((a.sit-.26)/.55)*(height*(id==='doubao'?.094:.090)+tap*.6));
-  const cel=rearSeat&&!(keyboard&&id==='gpt')?rearSeatCel(drawArt,bobbed?a.sit:1):drawArt;
-  const bounds=keyboard&&rearSeat&&id==='gpt'&&currentSharedLayout()
-    ?dragonDeskBack(height,seat,a.sit,tap)
-    :facing==='front'?frontSeat(slot,height,seatVerticalAnchor(seat)):fitSprite(drawArt,frame,height,support,seatVerticalAnchor(seat),null,cel);
-  if(ready<=0){g.restore();return;}
-  g.globalAlpha*=ready;
-  if(board||consoleGame){
-    const prop=board?'cards':'console';
-    if(slot.seatProp?.kind!==prop)slot.seatProp={kind:prop,since:t};
-    g.globalAlpha*=seatEase((t-slot.seatProp.since-.13)/.26);
-  } else slot.seatProp=null;
-  if(board&&bounds&&!cardArt&&(!card||!card.released||reach<.12)){
-    const [left,top,w,h]=bounds;
-    const hand=side?seatedHands[id][1]:[.73,.64];
-    const from=[left+w*hand[0],top+h*hand[1]];
-    const target=seatedSurfacePoint(sx(contact[0]),sy(contact[1]));
-    const x=from[0]+Math.max(-height*.12,Math.min(height*.12,target[0]-from[0]))*reach;
-    const y=from[1]+Math.max(-height*.08,Math.min(height*.08,target[1]-from[1]))*reach;
-    drawPlayingCards(g,x,y+1,height*.69,card&&!card.released?1:3);
+  // Asymmetric tails and the two short coats have different hip pins on
+  // the rear sheet. Keep every sheet at its authored size throughout.
+  if(rearSeat&&roomPlan().cardBackSeats?.includes(a.node)){
+    const pin=cardSeatPins[outfitKey(slot)];
+    if(pin){
+      const k=seatEase((a.sit-.30)/.70);
+      g.translate(sx(pin[0])*k,sy(pin[1])*k);
+    }
   }
-  if(consoleGame&&bounds){
-    const [left,top,w,h]=bounds;
-    drawController(g,left+w*(side?.32:.74),top+h*.66,t);
+  const cel=rearSeat&&!(keyboard&&id==='gpt')?rearSeatCel(drawArt,bobbed?a.sit:1):drawArt;
+  if(keyboard&&rearSeat&&id==='gpt'&&currentSharedLayout())dragonDeskBack(height,seat,a.sit,tap);
+  else if(facing==='front')frontSeat(slot,height,seatVerticalAnchor(seat));
+  else{
+    // Match the original shoulder seams, independent of the pose's
+    // total height. GPT's three-quarter drawing has 45 source units
+    // across the shoulders. Its portrait spans 37 * .90 on the 160 grid.
+    const pivot=seatVerticalAnchor(seat);
+    const zoom=dealt?dealScale[outfitKey(slot)]??1:
+      residentStandardTags.get(drawArt)==='gpt-seated'?224/216:1;
+    const size=height*zoom,extra=size-height;
+    let bend=residentStandardContext?.seatBend;
+    if(bend&&extra>0){
+      // Only the thigh folds further. Keep the crown and soles planted
+      // at the hand-off, then follow the chair's original settle curve.
+      bend={...bend,drop:bend.drop+extra*pivot,lift:bend.lift+extra*(1-pivot)};
+    }else if(bend&&extra<0){
+      // These close-ups have part of the knee bend drawn into the art.
+      const k=Math.max(0,1+extra/(bend.drop+bend.lift));
+      bend=k?{...bend,drop:bend.drop*k,lift:bend.lift*k}:null;
+    }
+    const bounds=fitSprite(drawArt,frame,size,support,pivot,null,cel,bend);
+    if(dealt&&bounds&&frame>0)registerDeal(slot,dealt,f,bounds,round.turn);
   }
   g.restore();
 }
@@ -605,14 +637,7 @@ function drawResidentDetail(slot,state,height,t){
   }
   const age=residentTime(slot,t);
   if(a.activity==='signature'){paintRoutine(slot,height,age);return true;}
-  if(a.activity==='pet'&&slot.id==='gemini'){
-    residentStandardContext.fold=height*seatEase(age/.32)*(.055+Math.sin(age*2)*.009);
-    const catX=sx(roomPlan().surfaces[a.node][0]);
-    drawResidentWalk(slot,height,null,false,.5,livingEnabled?{view:catX<a.x?'left':'right',gait:false}:null);
-    residentStandardContext.fold=0;
-    drawOriginalCat(slot,height,age);
-    return true;
-  }
+  if(a.activity==='pet'&&slot.id==='gemini')return drawOriginalCat(slot,height,age);
   // Keep the same front body for both props, including alternate outfits.
   if(riceVisit(slot)&&(frontMeal(slot,height,age)||paintRiceSheet(slot,height,age)))return true;
   if(!['water','tea'].includes(a.activity))return false;
@@ -629,19 +654,48 @@ function drawResidentDetail(slot,state,height,t){
   return true;
 }
 
+// A single exposure contains the moving hand, the ears under it and the
+// answering head tilt. The in-between cels in these strips are double exposures.
+const catVisitPins={
+  gemini:             {axis:111,scale:.878,palm:50,headWidth:108},
+  'gemini-starlight': {axis:105,scale:.87,palm:49,headWidth:100}
+};
 function drawOriginalCat(slot,height,age){
-  const art=residentPoseImage(slot,'pet');
-  if(!art)return;
-  // The cat in the first original cel sits separately to the left. Draw
-  // that small region only, never the pet sheet's different Gemini body.
-  const n=art.height,scale=height*.56/192;
+  const key=outfitKey(slot),pins=catVisitPins[key],art=residentPoseImage(slot,'pet');
+  if(!art||!pins)return false;
+  const t=Math.max(0,age)%2.75;
+  const frame=t<.30?0:t<.78?4:t<1.2?8:t<1.64?12:t<2.05?8:t<2.46?12:0;
+  const a=slot.position,surface=roomPlan()?.surfaces?.[a.node];
+  const dx=surface?sx(surface[0])-a.x:0;
+  const dir=dx?Math.sign(-dx):a.facing>0?-1:1;
+  const u=height/160,cell=art.height;
+  // The pat and head tilt are already in the original drawing. Preserve
+  // the whole pose and register every exposure on the knees and paws.
+  const xScale=pins.scale*u;
+  const offset=dx?Math.max(-9*u,Math.min(9*u,(pins.axis-pins.palm)*xScale-Math.abs(dx))):0;
+  const left=offset-pins.axis*xScale;
+  const top=-184*xScale;
   g.save();
-  const lift=personalBeat(Math.max(0,age)%4.5,1.18,1.82,.26);
-  const [cx,cy]=roomPlan().surfaces[slot.position.node];
-  g.translate(sx(cx)-slot.position.x-32*scale,sy(cy)-slot.position.y-lift*1.6);
-  g.rotate(-.075*lift);
-  const cat=[[0,-82],[49,-82],[54,-72],[66,-63],[67,-43],[56,-34],[57,-17],[63,-7],[61,0],[0,0]];
-  g.beginPath();cat.forEach(([x,y],i)=>i?g.lineTo(x*scale,y*scale):g.moveTo(x*scale,y*scale));g.closePath();g.clip();
-  g.drawImage(art,0,0,n,n,0,-192*scale,192*scale,192*scale);
+  g.scale(dir,1);
+  contactShade(left+36*xScale,0,33*xScale,5*u,.72);
+  contactShade(left+49*xScale,0,14*xScale,2.3*u,.7);
+  contactShade(offset,0,29*xScale,3*u,.62);
+  g.drawImage(art,frame*cell,0,cell,cell,left,top,cell*xScale,cell*xScale);
   g.restore();
+  const crown=top+spriteMetrics.get(art).frames[frame].top*xScale;
+  slot.drawnX=a.x+dir*offset;
+  slot.drawnTop=a.y+crown;
+  slot.drawnBottom=a.y;
+  slot.drawnHeight=-crown;
+  slot.uniformHeadTrace={art:key+'-pet',angle:'front',frame,nominal:height,rendered:pins.headWidth*xScale,
+    body:[dir*offset-63*u,crown,126*u,-crown]};
+  // Keep the resident's marker over her head. Only the lower left (or
+  // mirrored right) of the hit silhouette extends out to the cat.
+  const area=hitAreas.at(-1);
+  if(area?.key===rosterKey(slot)){
+    Object.assign(area,{x:slot.drawnX-63*u,y:slot.drawnTop,width:126*u,height:slot.drawnHeight+6});
+    const catX=a.x+dir*(left+34*xScale);
+    hitAreas.push({key:area.key,x:catX-32*u,y:a.y-62*u,width:64*u,height:64*u});
+  }
+  return true;
 }

@@ -136,6 +136,9 @@ sealed class LiveCompanion : Form
             watchdog.Tick += delegate { watchdog.Stop(); if (!done) Fail(phase, new TimeoutException()); };
             watchdog.Start();
         }
+        if (!check) await WaitingWindow.Attach(view,
+            source => Allowed(source, true) && !source.Contains("#"), () => ready && !done);
+        if (done) return;
         Step("load");core.Navigate(page.AbsoluteUri + "?live=1");
     }
     void StartBundledService()

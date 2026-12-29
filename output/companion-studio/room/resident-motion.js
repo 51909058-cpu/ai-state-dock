@@ -15,16 +15,6 @@ function deskKeystroke(time,index,state,playing,hand) {
   return phase<.36?Math.sin(Math.PI*phase/.36)**2:0;
 }
 
-// Visible hand positions in the cropped typing and relaxed seated drawings.
-const seatedHands={
-  gpt:[[.075,.53],[.325,.637]],claude:[[.078,.53],[.345,.653]],
-  deepseek:[[.064,.53],[.322,.660]],dsh:[[.075,.53],[.281,.663]],
-  gemini:[[.072,.53],[.276,.657]],glm:[[.074,.54],[.333,.654]],
-  qwen:[[.126,.54],[.347,.656]],kimi:[[.111,.54],[.338,.648]],
-  grok:[[.176,.55],[.367,.674]],doubao:[[.079,.53],[.320,.678]],
-  minimax:[[.079,.55],[.332,.671]]
-};
-
 // The same chair contact point fits residents with very different hair and tails.
 const residentStyle={
   gpt:{seat:.53,desk:.54,rear:.50,energy:.70},
@@ -56,8 +46,12 @@ function updateUpperBody(slot,state,greeting,time,dt,index,replying) {
   if(activity==='walk'||activity==='work'||activity==='pcgame'||activity==='deskWait')angle=0;
   else if(activity==='board')angle-=.013*(a.cardReach||0);
   else if(replying)angle+=.024*Math.sin(phase*3.3);
-  else if(greeting||state==='waiting')angle+=.032*Math.sin(age*5)*Math.exp(-age*1.8);
-  else if(state==='done')angle+=.048*Math.sin(age*5.6)*Math.exp(-age*1.9);
+  else if(greeting||state==='waiting'){
+    const stage=greeting?0:waitingStage(slot,state);
+    angle+=stage===2?.018:stage===1?.029*Math.sin(phase*1.9):.032*Math.sin(age*5)*Math.exp(-age*1.8);
+  }
+  else if(state==='done')angle+=slot.finishKind==='tea'?
+    -.052*Math.sin(Math.min(1,age/2.6)*Math.PI):.048*Math.sin(age*5.6)*Math.exp(-age*1.9);
   else if(activity==='watch'||activity==='rest')angle+=.012*Math.sin(phase*.6);
   angle+=personalReaction(slot,state,activity,age,phase);
   pose.lean=lerp(pose.lean,angle,1-Math.exp(-dt*10));

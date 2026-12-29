@@ -18,8 +18,10 @@ FIRMWARE = "firmware/hwayeh-p4-smoke"
 
 def build_companion(root: Path) -> None:
     studio = root / "output/companion-studio"
-    for script in ("build_preview.py", "build_live.py"):
-        subprocess.run([sys.executable, "-B", script], cwd=studio / "room", check=True)
+    # Stage a clean page without overwriting the user's personalized desktop copy.
+    subprocess.run([sys.executable, "-B", "build_preview.py", "--release-dir", str(root / "output/windows")],
+                   cwd=studio / "room", check=True)
+    subprocess.run([sys.executable, "-B", "build_live.py"], cwd=studio / "room", check=True)
     # build_live.py overwrites the executable. Sign only its final bytes.
     if os.environ.get("AI_STATE_DOCK_CERT_THUMBPRINT"):
         subprocess.run([
@@ -69,7 +71,6 @@ def main():
     root = Path(__file__).resolve().parent
     output = root / "output"
     studio = output / "companion-studio"
-    room = studio / "room"
     sdk = output / "windows"
     runtime = ("Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll",
                "WebView2Loader.dll", "WebView2-LICENSE.txt")
@@ -107,7 +108,7 @@ def main():
 
     for name in ("栖光实时陪伴.exe", "住客性格与房间图鉴.html", *runtime):
         add(studio / name)
-    add(room / "AI-2.5D-工作间.html")
+    add(sdk / "AI-2.5D-工作间.html")
     for name in (
         "使用说明.md", "THIRD_PARTY.md", "LICENSE", "PRIVACY.md", "start_service.py", "启动状态台.cmd", "ui.html", "server.py",
         "usage.py", "usage_ledger.py", "local_ai.py", "codex_app_server.py", "studio_display.py",

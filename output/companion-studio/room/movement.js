@@ -336,6 +336,13 @@ function idleDestination(slot,slots,allowPcGame=true) {
   const actor=slot.position;
   const occupied=occupiedGoals(slot,slots);
   const leisure=(currentSharedLayout()||currentSoloLayout())?.leisure;
+  if(focusMode.quiet){
+    const seat=leisure?.sofa?.includes(actor.node)&&!occupied.has(actor.node)?actor.node:
+      freeSeat(actor,occupied,true,leisure?.sofa);
+    if(seat)return [seat,'rest'];
+    // No free cushion. Finish the current step without starting a game.
+    return [actor.path[0]||[actor.x,actor.y],'pause'];
+  }
   const cycle=apartment==='solo'?['signature','rest','tea','roam','pcgame',...(leisure?.order||['water','rest'])]:
     [...(leisure?.order||IDLE_ACTIVITIES),'signature','tea'];
   for(let attempt=0;attempt<cycle.length;attempt++){
@@ -396,7 +403,9 @@ function updatePosition(slot,index,state,slots,time,dt) {
   }
   const seatTaken=currentSharedLayout()?.sharedSeats&&/^seat\d+$/.test(actor.goal)
     &&occupiedGoals(slot,slots).has(actor.goal);
-  if(!slot.directive&&!actor.quota&&(actor.lastState!==state||(seatTaken&&(state==='idle'||state==='rest')))){
+  const settle=focusMode.quiet&&state==='idle'&&!actor.social&&!actor.testingActivity&&
+    ['pcgame','watch','pet','music','signature'].includes(actor.activity);
+  if(!slot.directive&&!actor.quota&&(actor.lastState!==state||settle||(seatTaken&&(state==='idle'||state==='rest')))){
     actor.lastState=state;
     actor.pendingGoal=null;
     if(WORK.has(state)){
@@ -437,7 +446,8 @@ function updatePosition(slot,index,state,slots,time,dt) {
     }
   }
   resumeAfterCourtesy(actor,slots,dt);
-  if(!slot.directive&&state==='idle'&&!actor.pendingGoal&&!actor.courtesy&&!actor.social&&!actor.testingActivity&&!actor.path.length&&actor.nextAt&&time>=actor.nextAt){
+  if(!slot.directive&&state==='idle'&&!actor.pendingGoal&&!actor.courtesy&&!actor.social&&!actor.testingActivity&&!actor.path.length&&actor.nextAt&&time>=actor.nextAt&&
+      !(focusMode.quiet&&actor.activity==='rest')){
     setDestination(actor,...idleDestination(slot,slots));
   }
 

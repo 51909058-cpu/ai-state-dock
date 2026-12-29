@@ -30,7 +30,8 @@ $studio = Join-Path $PSScriptRoot 'StudioTray.cs'
 $compileArgs = @(
     '/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/codepage:65001',
     "/out:$exe", "/win32icon:$icon", "/reference:$core", "/reference:$forms",
-    '/reference:System.Net.Http.dll', '/reference:System.Web.Extensions.dll', $source, $studio
+    '/reference:System.Net.Http.dll', '/reference:System.Web.Extensions.dll', $source, $studio,
+    (Join-Path $PSScriptRoot 'CodexWindows.cs'), (Join-Path $PSScriptRoot 'WaitingWindow.cs')
 )
 & $compiler @compileArgs
 if ($LASTEXITCODE -ne 0) { throw "Desktop compilation failed ($LASTEXITCODE)." }

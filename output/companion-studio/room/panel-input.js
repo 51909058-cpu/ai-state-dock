@@ -80,6 +80,7 @@ const panelInput=(()=>{
     if(WORK.has(state))tell(s,'听见啦，等我敲完这几行。',now);
     else if(['idle','rest'].includes(state))tell(s,'在呢，听见你敲门啦！',now);
     else return;
+    ambientAudio.effect('knock');
     feedback={s,state,kind,start:now};
   }
   function receive(event,frame){

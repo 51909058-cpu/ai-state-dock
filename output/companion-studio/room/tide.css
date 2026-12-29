@@ -70,6 +70,63 @@ body.manjing:not(.cinema){background:#61bcdc;color-scheme:light;}
 #demoUI.tide .tAudio{display:flex;align-items:center;justify-content:center;gap:.37cqw;flex:1}
 #demoUI.tide .tAudio i{width:.43cqw;height:2.26cqw;border-radius:100px;background:#726e59;box-shadow:inset 2px 2px 2px #2b352aaf,0 1.3px #fffff3,0 0 0 1px #c8bc9d;transform:rotate(21deg)}
 #demoUI.tide .tAux{display:flex;gap:1.2cqw;align-items:center}
+#demoUI.tide .arrivalToggle[aria-pressed=true]{color:#075f59;background:#c2eee0}
+#demoUI.tide .arrivalToggle[aria-pressed=true] .arrivalSlash{display:none}
+#demoUI.tide .arrivalToggle[data-blocked=true]{box-shadow:0 0 0 2px #e5a755}
+#work-config [data-group=arrival] p{font-size:13px;line-height:1.65;color:var(--ink-2);margin:10px 0}
+#work-config [data-group=arrival]{display:grid;gap:15px}
+#work-config .soundMain,#work-config .soundChoice,#work-config .soundSwitch,#work-config #quiet-times,#work-config #quiet-times label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#work-config .soundMain,#work-config .soundChoice{justify-content:space-between}
+#work-config .soundMain{border-radius:14px;padding:12px 16px;background:var(--panel-soft)}
+#work-config .soundSwitch{cursor:pointer;font-weight:600;font-size:14px;margin:0}
+#work-config .soundSwitch input{order:-1;flex:none}
+#work-config #quiet-times{width:100%;justify-content:flex-end;font-size:13px}
+#work-config [data-group=arrival] select{padding:6px 11px;max-width:100%;font-size:13px}
+#work-config .soundChannel{border-bottom:1px solid var(--border);padding:0 3px 13px}
+#work-config [data-group=arrival] .arrivalVolume{margin:9px 0 3px;gap:12px}
+#work-config [data-group=arrival] .arrivalVolume input{padding:0;height:19px;cursor:pointer}
+#work-config [data-group=arrival] .arrivalVolume output{text-align:right}
+#work-config .soundChannel small,#work-config #sound-hint{font-size:12px;color:var(--ink-2);line-height:1.5}
+#work-config #sound-hint:empty{display:none}
+#work-config #sound-hint{width:100%;text-align:right;color:var(--accent)}
+#work-config .arrivalVoice h3{margin:0 0 10px}
+#work-config #greeting-say{margin:0;padding:7px 14px;font-size:13px}
+#work-config [data-group=arrival]>*{min-width:0}
+@media(max-width:560px){
+ #work-config .soundMain,#work-config .soundChoice{align-items:stretch;flex-direction:column}
+ #work-config #quiet-times{justify-content:space-between;gap:6px}
+ #work-config .arrivalPower select{min-width:0}
+}
+#work-config .arrivalPower,#work-config .arrivalVolume,#work-config .arrivalClip>div{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+#work-config .arrivalPower{justify-content:space-between;font-weight:600;background:var(--panel-soft);padding:10px 15px;border-radius:14px}
+#work-config .soundSwitch input{appearance:none;width:42px;height:24px;border-radius:16px;padding:3px;margin:0;background:var(--muted);cursor:pointer;border:0}
+#work-config .soundSwitch input:before{content:"";display:block;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .16s;box-shadow:0 1px 3px #354b5040}
+#work-config .soundSwitch input:checked{background:#228579}
+#work-config .soundSwitch input:checked:before{transform:translateX(18px)}
+#work-config .arrivalVolume{font-size:14px;margin:18px 0}
+#work-config .arrivalVolume input{flex:1;min-width:70px;accent-color:var(--accent)}
+#work-config .arrivalVolume output{font-variant-numeric:tabular-nums;min-width:44px;color:var(--ink-2)}
+#work-config .arrivalClip{border:1px solid var(--border-hi);border-radius:16px;padding:5px 16px 16px}
+#work-config .arrivalClip select{flex:1;min-width:104px}
+#work-config .arrivalClip button{margin:0;font-size:13px;background:var(--panel-soft);color:var(--ink);padding:9px 13px}
+#work-config #greeting-listen{background:var(--accent);color:var(--accent-ink);min-width:82px}
+#work-config .arrivalClip button:disabled{opacity:.46;cursor:default}
+#work-config .arrivalClip blockquote{font-size:15px;color:var(--ink);border-left:3px solid var(--accent);padding-left:12px;line-height:1.5;margin:18px 0}
+#work-config .arrivalClip small{color:var(--muted);font-size:12px}
+#work-config .arrivalBank{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;font-size:14px}
+#work-config .arrivalBank select{max-width:72%;min-width:130px;padding:7px 12px}
+#work-config #bank-note{display:block;margin-top:9px;line-height:1.5}
+@media(max-height:600px),(max-width:560px) and (max-height:900px){
+ #work-config [data-group=arrival] h3{margin:0 0 4px}
+ #work-config [data-group=arrival] p{font-size:12px;margin:5px 0;line-height:1.4}
+ #work-config .arrivalBank,#work-config .arrivalPower,#work-config .arrivalVolume{margin:6px 0;gap:7px}
+ #work-config .arrivalBank select,#work-config .arrivalPower{padding:6px 10px}
+ #work-config .arrivalClip{padding:1px 11px 7px}
+ #work-config .arrivalClip>div{margin:6px 0;gap:7px}
+ #work-config .arrivalClip blockquote{margin:9px 0}
+ #work-config .arrivalClip button,#work-config .arrivalClip select{padding:6px 10px}
+ #work-config #bank-note{margin-top:4px}
+}
 
 
 #demoUI.tide .tPanel{display:flex;flex-direction:column;align-items:center;position:relative;justify-content:space-between;padding:.4cqw .06cqw 1.9cqw;min-width:0}
@@ -516,4 +573,103 @@ html[lang=en] #demoUI.tide .tState{font-size:1.04cqw}
  }
  #demoUI.tide:not(.manualRoster) .statusPane{max-height:min(63svh,130cqw)}
  html[lang=en] #demoUI.tide .tState{font-size:2.87cqw}
+}
+/* The timer stays in the console bezel, outside the room and its alerts. */
+#demoUI .focusGroup,#focus-strip{display:flex;align-items:center;gap:1.55cqw}
+#focus-strip{--teal:#166f70;--track:#53aba3;position:relative;color:var(--teal);gap:0;border-radius:99px;background:#fffdf4;border:1px solid #d0c6a9;box-shadow:0 2px #c9bfa5,0 3px 5px #85663726;font:700 1.25cqw/1 var(--sans);white-space:nowrap}
+#demoUI.midnight #focus-strip{--teal:#a0eee2;--track:#7fe4cb;background:#1e3d52;border-color:#52758a;box-shadow:0 2px #0d192d}
+#demoUI #focus-strip button{border-radius:99px;height:3.12cqw;gap:.5cqw;padding:0 1cqw}
+#demoUI #focus-strip svg{width:1.72cqw;height:1.72cqw}
+#demoUI #focus-toggle>:is(svg,.focusLabel,.teaLabel){display:none}
+#demoUI #focus-strip[data-state=idle] :is(.timer,.focusLabel),
+#demoUI #focus-strip[data-state=running] .pause,
+#demoUI #focus-strip[data-state=paused] .play,
+#demoUI #focus-strip[data-state=tea] :is(.cup,.teaLabel){display:block}
+#demoUI #focus-strip:is([data-state=running],[data-state=paused]) #focus-toggle{padding:0 0 0 .76cqw}
+#demoUI #focus-strip #focus-cancel{padding:0 .78cqw;color:inherit;opacity:.82}
+#demoUI #focus-cancel svg{width:1.38cqw;height:1.38cqw}
+#focus-time{font:700 1.48cqw/1 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+#focus-time::after{content:'';height:max(2px,.22cqw);position:absolute;bottom:0;left:12%;width:76%;border-radius:10px;background:var(--track);transform-origin:left;transform:scaleX(var(--remaining))}
+#focus-strip[data-state=paused]{--track:#e7a058}
+#focus-strip .focusNotice{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:no-preference){
+ #focus-strip[data-state=tea] .cup{animation:focusTea 3.8s ease-out}
+}
+@keyframes focusTea{0%{opacity:.25;transform:translateY(16%)}35%{opacity:1;transform:translateY(-12%) rotate(-8deg)}70%{transform:translateY(0)}}
+@media(max-width:980px) and (orientation:landscape){
+ #demoUI #focus-strip button{height:4.1cqw}
+ #demoUI #focus-strip svg{width:2.15cqw;height:2.15cqw}
+ #demoUI #focus-strip,#focus-time{font-size:1.82cqw}
+}
+@media (max-width:760px) and (orientation:portrait), (max-width:599px){
+ #demoUI.tide .focusGroup{gap:2.2cqw}
+ #demoUI.tide .focusGroup .tBrand span,#demoUI #focus-strip #focus-toggle :is(.focusLabel,.teaLabel){display:none}
+ #demoUI #focus-strip button{height:9.1cqw;padding:0;width:9.1cqw}
+ #demoUI #focus-strip #focus-toggle:has(#focus-time:not([hidden])){width:auto;padding-left:1.8cqw;gap:1.35cqw}
+ #demoUI #focus-strip svg{width:4.8cqw;height:4.8cqw}
+ #focus-time{font-size:3.8cqw}
+ #demoUI.tide.fusion:is([data-tab=panel],:has(#focus-time:not([hidden]))) .top .toolsUI button.time{width:9.2cqw!important;min-width:0!important;padding:0}
+ #demoUI.tide.fusion:is([data-tab=panel],:has(#focus-time:not([hidden]))) .top button.time :is(time,svg.down){display:none}
+ #demoUI.tide.fusion:is([data-tab=panel],:has(#focus-time:not([hidden]))) .top button.time svg:first-child{display:block}
+ #demoUI.tide.fusion[data-tab=panel] .focusGroup:has(#focus-time:not([hidden])) .tBrand{display:none}
+}
+#focus-dialog{--teal:#146f6c;--tint:#def1e9;width:min(400px,92vw);padding:0;margin:auto;border-radius:23px;border:1px solid var(--border-hi);color:var(--ink);background:var(--panel);box-shadow:var(--shadow);font:14px/1.65 var(--font-sans)}
+html[data-theme=dark] #focus-dialog{--teal:#8de1d0;--tint:#1d3832}
+#focus-dialog::backdrop{background:#0d243467;backdrop-filter:blur(4px)}
+#focus-dialog form{padding:22px 24px 24px}
+#focus-dialog .focusHead,#focus-dialog button{display:flex;align-items:center;gap:9px;justify-content:center}
+#focus-dialog .focusHead{color:var(--teal)}
+#focus-dialog h2{font-size:19px;letter-spacing:.02em;margin:0 auto 0 0}
+#focus-dialog .focusHead button{padding:7px;border-radius:50%;min-height:0}
+#focus-dialog p{margin:14px 0 16px;color:var(--ink-2)}
+#focus-dialog fieldset{border:0;display:flex;gap:9px;margin:0;padding:0;min-width:0}
+#focus-dialog legend{font-weight:600;font-size:13px;padding:0 0 8px}
+#focus-dialog label{flex:1;position:relative;cursor:pointer}
+#focus-dialog input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+#focus-dialog label span{display:block;text-align:center;font-weight:600;padding:10px 0;border:1px solid var(--border-hi);border-radius:12px;background:var(--panel-hi)}
+#focus-dialog input:checked+span{background:var(--tint);border-color:var(--teal);color:var(--teal)}
+#focus-dialog input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+#focus-dialog #focus-start{width:100%;color:white;background:linear-gradient(#1b8785,#106a6d);border-color:#116164;border-radius:24px;box-shadow:inset 0 1px #ffffff4d,0 2px #0a5656;font-size:15px;font-weight:600;margin-top:22px;padding:10px}
+#focus-dialog #focus-start:hover{filter:brightness(1.08)}
+
+/* The regular album preserves its original download. A second dialog
+   previews only the exact pixels that go into the sharing PNG. */
+#demoUI.tide .photoUI footer{flex-wrap:wrap}
+#demoUI.tide .photoInfo{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+#demoUI.tide .photoUI footer :is(a,button),#demoUI.tide #instant-download{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:30px;padding:11px 16px;font:600 14px/1.4 var(--sans);white-space:nowrap;text-decoration:none}
+#demoUI.tide .photoUI footer a{color:#225852;background:#e9eddf}
+#demoUI.tide .photoUI footer button,#demoUI.tide #instant-download{color:#fff;background:#157a7b}
+#demoUI.tide #instant-card{position:fixed;inset:0;margin:auto;max-width:none;max-height:95svh;overflow:auto;width:min(94vw,100svh + 190px,980px);padding:21px 24px 26px;background:#fffcf1;color:#244846;border:none;border-radius:22px;box-shadow:0 20px 60px #123f4080;font:15px/1.45 var(--sans)}
+#demoUI.tide #instant-title{font-size:20px}
+#demoUI.tide #instant-close{font-size:14px;margin-left:auto;color:#246862;border-radius:20px;padding:7px 12px;background:#e9eddf}
+#demoUI.tide .instantBody{display:grid;grid-template-columns:minmax(0,1fr) clamp(225px,23vw,268px);gap:24px;margin-top:16px;align-items:center}
+#demoUI.tide .instantPrint{padding:5%;border-radius:16px;background:repeating-linear-gradient(0deg,#40625d0a 0 1px,transparent 1px 25px),repeating-linear-gradient(90deg,#40625d0a 0 1px,transparent 1px 25px),#e2eddf}
+#demoUI.tide #instant-preview{border-radius:0;aspect-ratio:1280/1120;box-shadow:0 8px 20px #174a4038,0 2px 4px #132b241f}
+#demoUI.tide .instantTools{display:grid;gap:14px}
+#demoUI.tide .instantTools label{display:flex;align-items:flex-start;gap:11px;padding:7px 0 17px;border-bottom:1px solid #dedfcf;cursor:pointer;font-weight:600}
+#demoUI.tide .instantTools small,#demoUI.tide .instantTools p{font-size:13px;line-height:1.55;font-weight:400;color:#506d65;display:block;margin:4px 0 0}
+#demoUI.tide .instantTools input{flex:none;accent-color:#187976;width:18px;height:18px;margin:2px 0 0;cursor:pointer}
+#demoUI.tide #instant-download{margin-top:4px;font-size:15px}
+#demoUI.tide #instant-download:hover{background:#116663}
+#demoUI.tide .photoUI footer a:focus-visible,#demoUI.tide #instant-download:focus-visible{outline:3px solid #f19039;outline-offset:3px}
+@media(max-width:680px){
+ #demoUI.tide .photoUI footer{gap:9px}
+ #demoUI.tide .photoUI footer .photoInfo{flex-basis:100%}
+ #demoUI.tide .photoUI footer :is(a,button){padding:10px 9px;gap:6px;font-size:13px;flex:auto}
+ #demoUI.tide #instant-card{padding:16px}
+ #demoUI.tide #instant-title{font-size:17px}
+ #demoUI.tide #instant-close{font-size:13px;padding:7px 10px}
+ #demoUI.tide .instantBody{display:block;margin-top:12px}
+ #demoUI.tide .instantTools{gap:9px;margin-top:10px}
+ #demoUI.tide .instantTools label{padding:6px 0 10px}
+ html[lang=zh-CN] #demoUI.tide .instantTools small{display:inline;margin-left:8px}
+ #demoUI.tide #instant-download{margin-top:0}
+}
+@media(max-height:575px) and (orientation:landscape){
+ #demoUI.tide .photoUI{padding:11px 14px;width:min(94vw,94svh)}
+ #demoUI.tide .photoUI .albumPic{margin:8px 0}
+ #demoUI.tide .photoUI footer{gap:6px}
+ #demoUI.tide .photoUI footer .photoInfo{flex-basis:100%}
+ #demoUI.tide .photoUI footer b,#demoUI.tide .photoUI small{font-size:12px}
+ #demoUI.tide .photoUI footer :is(a,button){font-size:13px;padding:7px 11px;flex:auto}
 }

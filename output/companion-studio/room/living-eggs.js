@@ -110,6 +110,13 @@ const living=(()=>{
      duet=prop=null;for(const s of people){s.after=null;s.swap=false;if(s.moment)delete s.moment.aside}
      return;
    }
+   // An explicit prop click can still play. Discard idle lines instead of
+   // queuing the whole room's chatter for the end of a session.
+   if(focusMode.quiet){
+     duet=null;nextPair=now+10000;
+     for(const s of people){s.after=null;s.swap=false;s.angryAt=null}
+     return;
+   }
    for(const s of people){
      const a=s.position,st=mode(s),id=title(s);
      if(s.swap){if(id==='deepseek'&&st!=='done'&&!s.after)bubble(s,'dress',extras.claudeDressSwapLine);s.swap=false}

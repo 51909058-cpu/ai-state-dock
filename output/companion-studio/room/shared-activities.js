@@ -373,6 +373,21 @@ function updateSharedActivities(layout,slots,states,t,mode,testing=false,random=
     quietTurn=0; nextGame='board'; nextActivity=t+8; nextInvitation=t+(testing?31:49); nextPcGame=t;
   }
   if(!layout?.social)return;
+  // Release autonomous groups through the usual seat/route controller.
+  // Keep explicit rehearsals and user orders under their own controllers.
+  if(focusMode.quiet&&!previewTrial){
+    if(gathering)finishGathering(slots,t,8);
+    if(codingTogether){
+      for(const s of codingTogether.members){
+        const i=slots.indexOf(s);
+        if(i>=0&&states[i]==='coding'&&!s.directive)setDestination(s.position,'desk'+i,'work');
+      }
+      codingTogether=null;
+    }
+    discussionReadyAt=null;
+    nextActivity=Math.max(nextActivity,t+completeCycle(12));
+    return;
+  }
   advanceCodingDiscussion(layout,slots,states,realTime);
   const available=slots.filter((slot,i)=>slot.id&&!slot.directive&&!slot.position.quota&&states[i]==='idle');
   if(gathering&&gathering.phase!=='active'){
@@ -403,6 +418,7 @@ function sharedMedia(){
 }
 
 function sharedActivityCue(slot){
+  if(focusMode.quiet)return '';
   if(slot.position.socialLine)return slot.position.socialLine;
   if(gathering?.cheer?.speaker===slot&&gathering.members.includes(slot))return cueDefaults.cheer;
   return codingTogether?.speaker===slot?codingTogether.line:'';

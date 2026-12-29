@@ -108,7 +108,7 @@ window.addEventListener('pagehide',()=>{
 
 function updateTelevision(watching,playingGame,mode=tvMode.value) {
   const powered=Boolean(geometry().tv)&&(playingGame||mode==='on'||(mode==='auto'&&watching));
-  const playClip=powered&&!playingGame;
+  const playClip=powered&&!playingGame&&(!!videoObjectURL||!screenArt.ready());
   if(tvPowered===playClip)return powered;
   tvPowered=playClip;
   if(playClip)tvVideo.play().catch(error=>{
@@ -145,7 +145,7 @@ function safeOverlay(x,top,width,height,occupied,kind){
   return best;
 }
 
-function paintBadge(x,y,name,state,text,occupied,key,age=Infinity) {
+function paintBadge(x,y,name,state,text,occupied,key,age=Infinity,stage=-1) {
   const [,color]=modes[state];
   g.font='650 13px "Microsoft YaHei UI",sans-serif';
   const title=g.measureText(name).width;
@@ -161,14 +161,14 @@ function paintBadge(x,y,name,state,text,occupied,key,age=Infinity) {
   if(!pos)return;
   y=pos.y;x=pos.x+contents/2;
   hitAreas.push({key,x:x-contents/2,y,width:contents,height:26});
-  const needsAttention=state==='waiting'||state==='error';
+  const needsAttention=state==='waiting'&&stage!==2||state==='error';
   const doneHot=state==='done'&&age<DONE_DISPLAY_MS/1000;
   const busyHot=state==='busy'&&age<0.9;
-  const phase=performance.now()/165;
+  const phase=performance.now()/(stage===1?520:165);
   // The overhead status badge is the notification surface: urgent states keep
   // a gentle pulse, a completed/busy transition pops once, and the same badge
   // grows a glow instead of opening an OS notification.
-  const scale=needsAttention?1.07+0.035*Math.sin(phase)
+  const scale=stage===1?1.035:needsAttention?1.07+0.035*Math.sin(phase)
     :doneHot?1+0.16*Math.pow(1-age/(DONE_DISPLAY_MS/1000),2)
       :busyHot?1+0.08*(1-age/0.9):1;
   g.save();
@@ -177,7 +177,7 @@ function paintBadge(x,y,name,state,text,occupied,key,age=Infinity) {
     g.save();
     g.shadowColor=color;
     g.shadowBlur=needsAttention?18:11;
-    g.globalAlpha=needsAttention?0.68+0.18*Math.sin(phase):0.62;
+    g.globalAlpha=stage===1?.54+.1*Math.sin(phase):needsAttention?0.68+0.18*Math.sin(phase):0.62;
     rect(g,x-contents/2-3,y-3,contents+6,32,11,color+'55',color);
     g.restore();
   }
@@ -235,7 +235,10 @@ function paintActorBody(slot,i,state,t,dt) {
   const {y}=actor;
   const sitPart=seatEase((progress-.30)/.70);
   const moveIn=dock==='stool'?seatEase(progress):sitPart;
-  const x=seat?lerp(actor.x,sx(seat[1]),moveIn):actor.x;
+  // Finish the lateral step before switching to the tucked work pose.
+  // The up/down motion still follows the cushion contact curve.
+  const slide=site?.layer==='side'?seatEase((progress-.09)/.56):moveIn;
+  const x=seat?lerp(actor.x,sx(seat[1]),slide):actor.x;
   const naturalHeight=residentStandardContext.nominal;
   if(dock==='stool'&&(!actor.path.length||actor.sit>0)&&paintBayStool(slot,state,naturalHeight,seat,t))return;
   slot.bayStoolTrace=null;
@@ -246,8 +249,8 @@ function paintActorBody(slot,i,state,t,dt) {
   const bodyHeight=contact?spriteHeightAt(contact,contactCel,height):height;
   const hipToFeet=endHeight*(1-seatVerticalAnchor(seat));
   // Settle both the drawing and hit box onto the loaded cushion.
-  const softSeat=site?.role==='sofa'&&seat[0]!=='back'&&upholstery[apartment==='solo'?slot.id:apartment];
-  const sink=softSeat?height*softSeat[2]*.32*seatEase((progress-.58)/.38):0;
+  const softSeat=seatFabric(slot,site);
+  const sink=cushionSink(softSeat,progress,height);
   // Small preparatory bend, then release the weight at cushion contact.
   // A progress-only curve retraces cleanly when a seat is vacated mid-move.
   const approach=seat?.[0]==='front'?seatEase((progress-.19)/.19)*(1-seatEase((progress-.38)/.23)):0;
@@ -292,7 +295,9 @@ function paintActorBody(slot,i,state,t,dt) {
     const cx=sx(site.support[0]),cy=sy(site.support[1])+1;
     // Locked quota poses reuse the baked shade for pixel-stable holds.
     if(quotaSeated(actor))paintQuotaShade(cx,cy,height*.36);
-    else if(residentStandardContext.cushion){
+    else if(softSeat&&seat[0]==='back'){
+      contactShade(cx,cy+sink-height*.116,height*.405,height*.125,cushionLoad(progress)*.68);
+    }else if(residentStandardContext.cushion){
       const weight=seatEase((progress-.48)/.48);
       contactShade(cx,cy+sink+height*.024,height*.46,height*.098,weight*.69);
       contactShade(cx,cy+sink+height*.051,height*.32,height*.045,weight*.68);
@@ -337,7 +342,8 @@ function paintActorBody(slot,i,state,t,dt) {
       const shoeGap=key==='claude'?.052*height*(1-q):0;
       const sole=edge+hipToFeet-residentStandardContext.drape-shoeGap+
         height*lerp(lift+.018,-trim,q);
-      rearFootwork(slot,height,progress,0,sole);
+      if(site.role==='card')cardStoolFootwork(slot,height,progress,sole);
+      else rearFootwork(slot,height,progress,0,sole);
     }
     g.translate(0,edge);
     drawSeatedResident(slot,state,height,t,seat,holdingCards,seatEase((progress-.84)/.16));
@@ -404,29 +410,55 @@ function paintResidentCue(slot,state,t,now,occupied) {
   const moment=!extra&&!living.reserved(slot)&&!response&&!sharedLine&&!finished&&state!=='waiting'&&state!=='error'?slot.moment:null;
   const egg=living.line(slot);
   if(!(extra||egg||response||state==='waiting'||state==='error'||finished||sharedLine||moment))return;
-  const message=response?.message||extra||egg||(moment?sayScene(slot,moment.code,moment):
+  const stage=waitingStage(slot,state);
+  const quiet=stage===2;
+  const reminder=stage>0&&!response&&!extra&&!egg&&!sharedLine;
+  const jumpTs=state==='waiting'&&!response&&!extra&&!egg&&!sharedLine?waitingWindow.stamp(slot):0;
+  const arrow=jumpTs?18:0;
+  const message=reminder&&quiet?waitLabel(stage)+' · '+elapsed(slot.since):
+    response?.message||extra||egg||(moment?sayScene(slot,moment.code,moment):
     customLine(slot,state==='waiting'?cueDefaults.confirm:state==='error'?cueDefaults.help:finished?cueDefaults.done:sharedLine,sharedLine?slot.socialEvent:slot.visualSince));
   if(!message)return;
   if(livingEnabled)livingPlus.spoken(slot,message);
-  const centerY=Math.max(28,(slot.reaction?-13:0)-(livingEnabled?livingPlus.headroom(slot):0)+(slot.drawnTop??a.y-106)-19+2*Math.sin(2.8*t));
+  const centerY=Math.max(28,(slot.reaction?-13:0)-(livingEnabled?livingPlus.headroom(slot):0)+(slot.drawnTop??a.y-106)-19+(quiet?0:2*Math.sin(2.8*t)));
   const accent=modes[state][1];
   g.save();
   g.font='600 13px "Microsoft YaHei UI",sans-serif';
   const portrait=response&&residentPortrait(slot);
-  const lines=wrapResidentLine(message);
+  let lines=wrapResidentLine(message);
+  if(reminder&&stage===1)lines=[...lines,waitLabel(stage)];
+  const mark=reminder&&quiet?'sigh':finished&&!response&&!extra&&!egg?slot.finishKind:null;
   const heading=moment?.title?21:0;
-  const height=25+(lines.length-1)*17+heading;
-  const width=Math.max(88,...lines.map(line=>g.measureText(line).width+18))+(portrait?29:0)+(moment&&!heading?29:0);
-  const pos=safeOverlay((slot.drawnX??a.x)+(sharedLine?0:41),centerY+13-height,width,height,occupied,'bubble');
+  let height=25+(lines.length-1)*17+heading;
+  let width=Math.max(88,...lines.map(line=>g.measureText(line).width+18))+(portrait?29:0)+(moment&&!heading?29:0)+(mark?22:0);
+  width+=arrow;
+  const targetX=(slot.drawnX??a.x)+(sharedLine?0:41);
+  let pos=safeOverlay(targetX,centerY+13-height,width,height,occupied,'bubble');
+  if(!pos&&(reminder||jumpTs)){
+    // Four occupied desks can leave no room for a multi-line speech bubble.
+    // Keep the short prompt, with the resident name if it has to move away.
+    if(!quiet){
+      lines=[waitLabel(stage)];height=25;width=g.measureText(lines[0]).width+18+arrow;
+      pos=safeOverlay(targetX,centerY+13-height,width,height,occupied,'bubble');
+    }
+    if(!pos){
+      lines=[nameOf(slot)+' · '+lines[0]];
+      width=g.measureText(lines[0]).width+18+(mark?22:0)+arrow;
+      pos=safeOverlay(targetX,centerY+13-height,width,height,occupied,'badge-edge');
+    }
+  }
   if(!pos){g.restore();return;}
   const x=pos.x+width/2,y=pos.y+height/2;
-  // Head-top cue: waiting/error keep a soft pulse+glow; a freshly completed
-  // task pops larger once. The bubble itself is the notification.
+  // Only the initial wait and errors pulse. Later waits tap, then settle.
   const cueAge=Math.max(0,(now-(slot.visualSince??now))/1000);
-  const urgent=state==='waiting'||state==='error';
+  const urgent=stage===0||state==='error';
   const pop=state==='done'&&finished?1+0.22*Math.pow(1-cueAge/(DONE_DISPLAY_MS/1000),2):1;
-  const cueScale=urgent?1.1+0.04*Math.sin(now/165):pop;
+  const cueScale=stage===1?1.035:urgent?1.1+0.04*Math.sin(now/165):pop;
   g.save();
+  // A restrained double knock, then several seconds of stillness.
+  const beat=now%5200;
+  const lift=stage===1&&beat<720?3*Math.sin(beat*Math.PI/360)**2:0;
+  if(lift)g.translate(0,-lift);
   g.translate(x,y);g.scale(cueScale,cueScale);g.translate(-x,-y);
   if(urgent||pop>1){
     g.save();
@@ -436,7 +468,8 @@ function paintResidentCue(slot,state,t,now,occupied) {
     rect(g,pos.x-3,pos.y-3,width+6,height+6,13,accent+'55',accent);
     g.restore();
   }
-  rect(g,pos.x,pos.y,width,height,11,'#222026ee',accent);
+  rect(g,pos.x,pos.y,width,height,11,'#222026ee',quiet?'#d0ad84a0':accent);
+  if(mark)paintStatusMark(g,mark,pos.x+16,y,cueAge,accent);
   g.textAlign='center';g.textBaseline='middle';
   if(moment){
     const age=Math.max(0,(now-moment.start)/1000);
@@ -448,7 +481,16 @@ function paintResidentCue(slot,state,t,now,occupied) {
     }
     g.restore();
   }
-  g.fillStyle=accent;lines.forEach((line,i)=>g.fillText(line,x+(portrait||moment&&!heading?13:0),pos.y+13+i*17+heading));
+  lines.forEach((line,i)=>{
+    g.fillStyle=reminder&&stage===1&&i===lines.length-1?'#fff6dd':accent;
+    g.fillText(line,x-arrow/2+(portrait||moment&&!heading?13:mark?11:0),pos.y+13+i*17+heading);
+  });
+  if(jumpTs){
+    const right=pos.x+width-10;
+    g.strokeStyle=accent;g.lineWidth=1.7;g.lineCap='round';g.lineJoin='round';
+    g.beginPath();g.moveTo(right-8,y+4);g.lineTo(right,y-4);
+    g.moveTo(right-7,y-4);g.lineTo(right,y-4);g.lineTo(right,y+3);g.stroke();
+  }
   if(portrait){
     const left=x-width/2+5;
     g.beginPath();g.arc(left+12,y,11,0,Math.PI*2);g.clip();
@@ -458,7 +500,88 @@ function paintResidentCue(slot,state,t,now,occupied) {
   }
   g.restore();
   g.restore();
-  hitAreas.push({key,x:pos.x,y:pos.y,width,height});
+  hitAreas.push(jumpTs?{key,jumpTs,x:x-width*cueScale/2,y:y-height*cueScale/2-lift,
+    width:width*cueScale,height:height*cueScale}:{key,x:pos.x,y:pos.y,width,height});
+}
+
+function roomMotionState(slot,state,now){
+  // Reuse the original work/discussion motion, but keep the event name and
+  // all visible text honest for a task that did not explicitly say "code".
+  // Free movement is visual only. A process is not proof of an idle
+  // model. Keep the authoritative state unknown and never unlock a task.
+  if(state==='unknown'&&localClients.only(slot)&&!slot.message)return 'idle';
+  return state==='busy'?'coding':state==='done'&&now-slot.visualSince>=DONE_DISPLAY_MS?'idle':state;
+}
+
+function paintRoomLayers(plate,motionStates,seconds,dt,now){
+  const legacyQuad=apartment==='quad'&&!currentSharedLayout();
+  const layers=legacyQuad?[
+    [260,()=>drawOccluder(g,room,5)],
+    [432,()=>drawOccluder(g,room,6)],
+    [347,()=>drawOccluder(g,room,7)],
+    [550,()=>drawOccluder(g,room,9)],
+    [551,()=>drawOccluder(g,room,10)],
+    [307,()=>drawOccluder(g,room,11)],
+    [285,()=>drawOccluder(g,room,12)]
+  ]:littleRoomLayers(plate,motionStates,seconds,activityClock);
+  if(legacyQuad) STATIONS.forEach(([,y],i)=>{
+    layers.push([y+42,()=>drawOccluder(g,room,i+1)]);
+  });
+  if(now!=null)deskContext.layers(layers,now);
+  slots.forEach((slot,i)=>{
+    if(slot.id) layers.push([sofaContactDepth(slot.position)??slot.position.y,()=>living.actor(slot,()=>paintRoomActor(slot,i,motionStates[i]==='rest'?'idle':motionStates[i],seconds,dt))]);
+  });
+  layers.sort((a,b)=>a[0]-b[0]);
+  layers.forEach(([,draw])=>draw());
+}
+
+// Repaint only the room and posed residents on demand. Never copy the live
+// canvas: its labels, dialogue and video may contain private information.
+// This path must not tick simulation, interactions, timers or journal events.
+function captureJournalScene(){
+  const image=styleMakeCanvas(canvas.width,canvas.height);
+  const now=renderAt.previous??performance.now(),seconds=(now-start)/1000;
+  const sky=renderAt.sky??(skyControl.value==='auto'?skyAtHour(new Date().getHours()):skyControl.value);
+  const dusk=Math.min(1,(now-(renderAt.skySince??now-650))/650),fade=dusk*dusk*(3-2*dusk);
+  const states=slots.map(s=>s.visualState??s.state);
+  const motion=states.map((state,i)=>roomMotionState(slots[i],state,now));
+  const stage=g,areas=hitAreas,party=gathering,cue=livingPlus.current;
+  // Pose renderers update registration, hand contacts, bounds and the
+  // current card deal. Keep actor identity for social and affection poses.
+  const restore=slots.map(s=>[s,{...s}]);
+  if(cue)restore.push([cue,{...cue}]);
+  try{
+    g=image.getContext('2d');
+    hitAreas=[];
+    if(party)gathering={...party};
+    for(const s of slots){
+      const a=s.position;
+      s.position={...a};
+      if(a.quota){
+        // Retain the seat orientation but omit the quota-specific face.
+        s.position.riseFromQuota=a.node;
+        s.position.quota=false;
+      }
+      if(s.upperBody)s.upperBody={...s.upperBody};
+      if(s.anchorMemory)s.anchorMemory={...s.anchorMemory};
+    }
+    const plate=apartmentPlate(sky);
+    drawRoomPlate(plate);
+    drawWeather(sky,seconds,fade,plate);
+    if(sky!=='night'||!currentSharedLayout())paintDeskLights(states,seconds);
+    const {powered,playingGame}=renderAt.media||{};
+    // Only built-in painted reels and games are eligible for the card.
+    television(g,{readyState:0},powered&&(playingGame||!videoObjectURL),playingGame,seconds);
+    paintRoomLayers(plate,motion,seconds,0,null);
+    roomLight(sky,fade);
+  }finally{
+    g=stage;hitAreas=areas;gathering=party;
+    for(const [item,before] of restore){
+      for(const key of Object.keys(item))if(!Object.hasOwn(before,key))delete item[key];
+      Object.assign(item,before);
+    }
+  }
+  return image;
 }
 
 function renderAt(now) {
@@ -480,8 +603,10 @@ function renderAt(now) {
   const lightFade=dusk*dusk*(3-2*dusk);
   hitAreas=[];
   const plate=baySeatMode?baySeatPlate(dt):apartmentPlate(sky);
+  if(baySeatMode)deskContext.clear();
   drawRoomPlate(plate);
   drawWeather(sky,seconds,lightFade,plate);
+  focusMode.paintLight();
   syncQuotaResidents();
   if(previewOnly||realtimeTrial)updatePreviewTrial(activityClock,seconds);
   const rotation=demoStart===null?null:Math.max(0,Math.floor((now-demoStart)/DEMO_INTERVAL));
@@ -495,17 +620,14 @@ function renderAt(now) {
     const slot=slots[i];
     if(slot.visualState!==state) {
       slot.visualState=state;
-      slot.visualSince=now;
+      slot.visualSince=state==='done'&&slot.finishKind==='past'?now-DONE_DISPLAY_MS:now;
     }
-    // Reuse the original work/discussion motion, but keep the event name and
-    // all visible text honest for a task that did not explicitly say "code".
-    // Free movement is visual only. A process is not proof of an idle
-    // model. Keep the authoritative state unknown and never unlock a task.
-    if(state==='unknown'&&localClients.only(slot)&&!slot.message)return 'idle';
-    return state==='busy'?'coding':state==='done'&&now-slot.visualSince>=DONE_DISPLAY_MS?'idle':state;
+    return roomMotionState(slot,state,now);
   });
   updateDirections(states,now);
-  living.begin(now,states,sky);
+  // A reconnected snapshot may still say "done". Preserve its status, but
+  // do not count it as another finish in the optional celebration hooks.
+  living.begin(now,states.map((st,i)=>st==='done'&&slots[i].finishKind==='past'?'idle':st),sky);
   if(livingEnabled){livingPlus.frame(now);livingPlus.windowArt()}
   if(baySeatMode){
     syncBaySeat(slots[0],motionStates[0]);
@@ -525,24 +647,8 @@ function renderAt(now) {
     const playingGame=mediaMode==='game'||(mediaMode==='auto'&&media==='console');
     const powered=updateTelevision(watching,playingGame,mediaMode);
     television(g,tvVideo,powered,playingGame,seconds);
-    const legacyQuad=apartment==='quad'&&!shared;
-    const layers=legacyQuad?[
-      [260,()=>drawOccluder(g,room,5)],
-      [432,()=>drawOccluder(g,room,6)],
-      [347,()=>drawOccluder(g,room,7)],
-      [550,()=>drawOccluder(g,room,9)],
-      [551,()=>drawOccluder(g,room,10)],
-      [307,()=>drawOccluder(g,room,11)],
-      [285,()=>drawOccluder(g,room,12)]
-    ]:littleRoomLayers(plate,motionStates,seconds,activityClock);
-    if(legacyQuad) STATIONS.forEach(([,y],i)=>{
-      layers.push([y+42,()=>drawOccluder(g,room,i+1)]);
-    });
-    slots.forEach((slot,i)=>{
-      if(slot.id) layers.push([sofaContactDepth(slot.position)??slot.position.y,()=>living.actor(slot,()=>paintRoomActor(slot,i,motionStates[i]==='rest'?'idle':motionStates[i],seconds,dt))]);
-    });
-    layers.sort((a,b)=>a[0]-b[0]);
-    layers.forEach(([,draw])=>draw());
+    renderAt.media={powered,playingGame};
+    paintRoomLayers(plate,motionStates,seconds,dt,now);
   }
   roomLight(sky,lightFade);
   living.paint();
@@ -567,7 +673,7 @@ function renderAt(now) {
     const badgeY=profileChair?Math.max(actor.y,sy(785))+15:chairSeat?Math.max(actor.y,sy(744))+15:baySeatMode?slot.drawnBottom+14:atCardTable&&!shared.cardBackSeats.includes(actor.node)?slot.drawnTop-28:
       (fitted?slot.drawnBottom:Math.max(actor.y,slot.drawnBottom))+14;
     paintBadge(slot.drawnX??actor.x,badgeY,nameOf(slot),state,I18n.t(label),occupied,rosterKey(slot),
-      Math.max(0,(now-(slot.visualSince??now))/1000));
+      Math.max(0,(now-(slot.visualSince??now))/1000),waitingStage(slot,state));
   }
   stepMoments(now,states);
   living.cues();
@@ -579,6 +685,7 @@ function renderAt(now) {
   }
   paintTapGuide(now);
   hitAreas=cameraHits(hitAreas);
+  waitingWindow.refresh();
   updateLife(now,states);
   manJing.refresh(now);
   captureDisplay(now,states);
@@ -725,6 +832,7 @@ function connect() {
   ws.addEventListener('close',()=>{
     if(socket!==ws) return;
     socket=null; connected=false; messages.clear();
+    deskContext.clear();presenceBySource={};
     info.textContent='连接断开，正在重连';
     syncLive();
     retry=setTimeout(connect,2000);
@@ -757,6 +865,7 @@ function setLive(enabled) {
     connect();
   } else {
     localClients.reset();
+    deskContext.clear();
     const previous=socket;
     socket=null; connected=false; messages.clear();
     if(previous) previous.close();
@@ -769,6 +878,7 @@ function setLive(enabled) {
 }
 function setDemo(enabled) {
   demoStart=enabled?performance.now():null;
+  dailyJournal.observe();
   demoButton.setAttribute('aria-pressed',String(enabled));
   demoButton.textContent=enabled?'停止状态演示':'播放状态演示';
     if (!liveMode) info.textContent=enabled?'状态演示 · 自动切换':previewOnly?'测试预览 · 模拟状态':'手动预览';

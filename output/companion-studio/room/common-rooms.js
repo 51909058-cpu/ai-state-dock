@@ -15,6 +15,16 @@ const sharedLayouts={
 const postSeats=ROOM_ANCHORS.rooms.duo.seats;
 Object.assign(sharedLayouts.duo,{
   taskLamps:[null,[1558,411]],
+  // Separate loose back cushions, between the players and the embroidered
+  // frame. The lower edges tuck under the frame, not over the rolled arms.
+  cinemaPads:{
+    seat3:[[91,707],[90,689],[91,682],[94,674],[98,669],[104,665],[112,662],
+      [123,661],[167,662],[191,663],[206,665],[216,667],[224,671],[230,677],
+      [235,685],[231,698],[232,714],[103,713]],
+    seat4:[[231,714],[231,693],[234,685],[240,678],[246,673],[253,670],[264,668],
+      [279,668],[314,670],[335,672],[352,675],[361,678],[368,683],[373,689],
+      [377,700],[380,715],[359,736],[310,731]]
+  },
   chairs:[
     {seat:'seat5',depth:831,
       outline:[[1057,656],[1060,640],[1071,630],[1089,624],[1115,623],[1139,632],[1151,644],[1174,674],

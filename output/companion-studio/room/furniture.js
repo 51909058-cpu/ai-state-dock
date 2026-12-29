@@ -2,96 +2,157 @@ function drawOccluder(g,room,index) {
   g.drawImage(room[index],...ROOM_GEOMETRY.cuts[index]);
 }
 
-function arcadeDemo(g,x,y,width,height,t) {
-  g.save();g.translate(x,y);g.scale(width/120,height/64);
-  g.fillStyle='#253555';g.fillRect(0,0,120,64);
-  g.fillStyle='#e8ac88';g.fillRect(91,8,14,14);
-  g.fillStyle='#465774';
-  for(let i=0;i<8;i++)g.fillRect(i*17,34-i%3*6,18,30);
-  g.fillStyle='#1f2941';g.fillRect(0,53,120,11);
-  g.fillStyle='#84dbc4';g.fillRect(0,52,120,2);g.fillRect(35,43,18,3);g.fillRect(72,40,21,3);
-  g.fillStyle='#ffe4a3';
-  for(let i=0;i<7;i++)g.fillRect(11+i*16,29+i%3*3,2,3);
-  for(const [index,color] of ['#fa916a','#75d8ef'].entries()){
-    const step=(t*.34+index*.14)%1, jump=Math.abs(Math.sin(step*4*Math.PI+index*.65));
-    const heroX=5+step*110, heroY=46-Math.floor(jump*16);
-    g.fillStyle=color;g.fillRect(heroX,heroY,6,6);
-    g.fillStyle='#fff3be';g.fillRect(heroX+3,heroY+1,2,2);
+function propFade(slot,kind,t){
+  if(slot.seatProp?.kind!==kind||t<slot.seatProp.since)slot.seatProp={kind,since:t};
+  return seatEase((t-slot.seatProp.since)/.2);
+}
+
+// World coordinates, relative to the seat support and the felt. Never use
+// the rectangle around hair or clothes to infer the position of a hand.
+function tableGrip(node,reach,slot){
+  const plan=roomPlan(),[view,cx,cy]=plan.seating[node],edge=plan.surfaces[node];
+  const x=sx(cx),y=sy(cy),h=standardCharacterHeight(slot);
+  const side=view==='right'||view==='left',rear=view==='back';
+  const sign=side?(view==='right'?1:-1):(cx<plan.cardTable[0]?-1:1);
+  const rootX=x+sign*h*(side?.102:rear?.18:.118);
+  const rootY=y-h*(side?.052:rear?.21:.088);
+  // The left stool is next to the canvas edge. Allow for the two tilted
+  // outer cards as well as the centre card when the fan is open.
+  const restX=Math.max(10.5,x+sign*h*(side?.134:rear?.297:.16));
+  const restY=y-h*(side?.094:rear?.312:.111);
+  // A rear hand reaches around the hair, then forward over the table.
+  const endX=rear?x+sign*h*.247:side?sx(edge[0]):x+sign*h*.235;
+  const endY=rear?sy(edge[1])-h*.078:side?sy(edge[1])-h*.068:y+h*.018;
+  return {rootX,rootY,sign,side,rear,x:lerp(restX,endX,reach),
+    y:lerp(restY,endY,reach)-h*.03*Math.sin(reach*Math.PI)};
+}
+// The two round stools have no back. Their front piping sits below the
+// support centre. Leave the overhanging sides of a skirt and tail free.
+const cardSeatPins={dsh:[4,5],glm:[-6,0],doubao:[-12,19],minimax:[0,12]};
+function cardStoolFace(){
+  const face=new Path2D();
+  face.moveTo(-sx(46),sy(2));
+  face.bezierCurveTo(-sx(43),sy(17),sx(43),sy(17),sx(46),sy(2));
+  face.lineTo(sx(46),sy(62));face.lineTo(-sx(46),sy(62));face.closePath();
+  return face;
+}
+function cardStoolFootwork(slot,height,p,sole){
+  const [x,y]=roomPlan().anchors.seats[slot.position.node].support;
+  const dx=sx(x)-slot.drawnX,dy=sy(y)-slot.drawnBottom+height*.18*(1-seatEase((p-.30)/.23));
+  // Tuck the shoes behind the piping before painting the skirt. The
+  // temporary clearance retraces the same arc when standing back up.
+  g.save();g.translate(dx,dy);
+  const feet=cardStoolFace();
+  feet.rect(-height,-height,2*height,2*height);
+  g.clip(feet,'evenodd');g.translate(-dx,-dy);
+  rearFootwork(slot,height,p,0,sole);
+  g.restore();
+}
+function cardStoolLayers(plan,layers){
+  for(const node of plan.cardBackSeats){
+    const slot=slots.find(s=>s.id&&s.position.node===node&&s.position.sit>.3);
+    if(!slot)continue;
+    const a=slot.position,[x,y]=plan.anchors.seats[node].support;
+    const weight=seatEase((a.sit-.38)/.5);
+    layers.push([a.y-.1,()=>{
+      g.save();g.translate(sx(x),sy(y));g.clip(cardStoolFace());
+      contactShade(0,sy(15),sx(57),sy(14),weight*.7);
+      g.restore();
+    }]);
   }
-  g.restore();
 }
-
-const shipColors=['#f2a9ff','#79f0fb','#ffd18b','#adf7a4'];
-
-function pixelShip(g,x,y,color,t){
-  g.fillStyle=color;g.fillRect(x,y,9,4);g.fillRect(x+3,y-2,3,8);
-  g.fillStyle='#e4fcff';g.fillRect(x+8,y+1,3,2);
-  g.fillStyle='#ffd18b';g.fillRect(x-4-Math.floor(t*12)%3,y+1,4,2);
+function playingCard(g,x,y,rotation,flat,red){
+  g.save();g.translate(x,y);g.rotate(rotation);g.scale(1,flat);
+  const paper=g.createLinearGradient(-2,-5,2,5.5);
+  paper.addColorStop(0,'#fffdf3');paper.addColorStop(.57,'#faebd5');paper.addColorStop(1,'#c6977f');
+  rect(g,-4,-5.7,8,11.4,1.1,paper);
+  g.lineWidth=.62;g.strokeStyle='#68443f';g.stroke();
+  const ink=red?'#b54e44':'#355575';
+  g.fillStyle=ink;g.fillRect(-2.8,-4.3,1.45,1.5);
+  g.rotate(Math.PI/4);g.fillRect(-1.4,-1.4,2.8,2.8);g.restore();
 }
-
-function pcGameScreen(g,[x,y,width,height],t,match){
-  g.save();g.translate(x,y);g.scale(width/64,height/36);
-  g.fillStyle=match?'#222451':'#251944';g.fillRect(0,0,64,36);
-  g.fillStyle=match?'#5367a7':'#7863b9';g.fillRect(0,28,64,8);
-  g.fillStyle='#c7b2ff';
-  for(let i=0;i<12;i++)g.fillRect(((i*17-t*7)%64+64)%64,(i*13)%26,1,i%4===0?2:1);
-  if(match){
-    for(const player of match.players){
-      const color=shipColors[player];
-      g.fillStyle=color;g.fillRect(3+player*7,2,5,3);
-      const shipX=9+player%2*13;
-      const shipY=10+player*5+Math.round(Math.sin(t*3+player)*2);
-      pixelShip(g,shipX,shipY,color,t);
-      if(match.started){
-        g.fillStyle=color;
-        g.fillRect(36+(t*23+player*8)%20,shipY+1,3,1.5);
-      }
+// Centres of the extended cards on the clean 192px cels. The entire
+// forearm is part of the exposure. Repaint just the part over the felt
+// with the very same transform instead of drawing another limb.
+// [card centre x/y, exposed sleeve outline]. The lower contours exclude
+// hair, knees and skirts that have to stay below the table edge.
+const dealScale={dsh:.983,qwen:.935,kimi:.945,grok:.944,doubao:.915,minimax:.925};
+const dealPins={
+  gpt:[39,109,'M16 95H79V119L67 139L58 142L54 138L55 118L16 122Z'],
+  deepseek:[28,109,'M8 95H82V118L56 124L46 119L8 124Z'],
+  dsh:[22,107,'M5 91L43 94L79 107V124L59 125L41 121H5Z'],
+  claude:[30,99,'M9 86H56L82 93V111L57 126L51 122L47 106L9 114Z'],
+  gemini:[35,103,'M15 90H55L77 98V112L65 122L55 120L51 115H15Z'],
+  glm:[28,117,'M11 98H76V119L55 124L50 116H40L34 131H11Z'],
+  qwen:[18,115,'M3 96H76V126L47 137L44 114L33 111L27 127H3Z'],
+  kimi:[18,115,'M3 97H77V120L52 124L39 114L31 111L25 127H3Z'],
+  grok:[26,114,'M9 98H82V118L56 126L50 114L38 111L32 125H9Z'],
+  doubao:[18,108,'M3 94H37L56 104L80 105V123L53 128L34 119L3 122Z'],
+  minimax:[39,111,'M24 97H48L60 110H82V130L64 129L57 122H24Z']
+};
+function registerDeal(slot,art,f,[left,top,w,h],turn){
+  const [px,py,outline]=dealPins[outfitKey(slot)];
+  const u=w/(f.right-f.left),v=h/(f.bottom-f.top);
+  const matrix=g.getTransform().translate(left-f.left*u,top-f.top*v).scale(u,v);
+  const p=matrix.transformPoint({x:px,y:py});
+  slot.seatProp={kind:'deal',turn,art,matrix,outline,start:f.start,
+    x:p.x*WIDTH/g.canvas.width,y:p.y*HEIGHT/g.canvas.height};
+}
+function paintTableHand(slot,round,t){
+  const active=slot===round.player,motion=active&&boardCardMotion(round.part);
+  const reach=motion?.reach||0;
+  const {rootX,rootY,sign,side,rear,x,y}=tableGrip(slot.position.node,reach,slot);
+  const [,,,,,,,cloth,ink,trim]=cups[outfitKey(slot)]||dragonFront;
+  const hx=x+sign*(side?-2:2),hy=y+4;
+  const dealt=side&&residentPoseImage(slot,'cards');
+  if(dealt){
+    const hold=slot.seatProp;
+    if(active&&!motion.released&&hold?.kind==='deal'&&hold.turn===round.turn){
+      contactShade(hold.x,hold.y+7,12,4,.57);
+      g.save();g.setTransform(hold.matrix);g.clip(new Path2D(hold.outline));
+      g.drawImage(hold.art,hold.start,80,84,64,0,80,84,64);
+      g.restore();
     }
-    g.fillStyle='#c2d7ff';g.fillRect(40,3,20,2);
-    g.fillStyle=match.celebrating?'#fff4ab':match.started?'#82e8ff':'#8f9bc6';
-    g.fillRect(40,3,match.celebrating?20:4+16*match.progress,2);
-    if(match.celebrating){
-      for(let i=0;i<7;i++){
-        const px=30+i*5,py=9+(i*11+Math.floor(t*6))%21;
-        g.fillRect(px-1,py,4,1);g.fillRect(px,py-1,2,3);
-      }
-    }
-  }else pixelShip(g,15,17+Math.round(Math.sin(t*2.8)*7),'#e8a5f8',t);
-  const marble=62-(t*19)%55;
-  g.fillStyle='#ffd18b';
-  g.fillRect(marble,10,4,4);g.fillRect(62-(t*8+12)%48,23,3,3);
-  g.restore();
-}
-
-function drawPlayingCards(g,x,y,height,count=3) {
-  g.save();g.translate(x,y);g.scale(height/105,height/105);
-  for(let i=0;i<count;i++){
-    g.save();g.rotate((i-(count-1)/2)*.38);
-    rect(g,-3,-12,8,12,1,'#fff1d9','#4f3d42');
-    rect(g,-.5,-9,3,3,.5,i===1?'#426595':'#b85758');
+    return;
+  }
+  g.save();g.globalAlpha*=propFade(slot,'cards',t);
+  g.lineCap='round';
+  contactShade(hx,hy+3,11,4,.65);
+  const elbowX=lerp(rootX,hx,.43),elbowY=Math.max(rootY,hy)+(side?3:1);
+  const shade=g.createLinearGradient(rootX,hy-5,rootX,hy+6);
+  shade.addColorStop(0,'#ffefd9');shade.addColorStop(.36,cloth);shade.addColorStop(1,ink);
+  for(const [color,width] of [[ink,8.3],[shade,7.2]]){
+    g.beginPath();g.moveTo(rootX,rootY);g.quadraticCurveTo(elbowX,elbowY,hx,hy);
+    g.strokeStyle=color;g.lineWidth=width;g.stroke();
+  }
+  g.save();g.translate(hx,hy);g.rotate(Math.atan2(elbowY-hy,elbowX-hx));
+  line(g,5,-3.5,5,3.5,trim,2.4);line(g,3.6,-3.7,3.6,3.7,'#fff2d9',1.7);
+  disc(g,5,-1.2,.85,.85,'#ffd88e');g.restore();
+  disc(g,hx,hy,3.8,3.25,'#ffdec5',ink,.85);
+  if(!active||motion.released&&reach<.35){
+    g.save();if(active)g.globalAlpha*=seatEase(1-reach/.35);
+    for(const i of [-1,0,1])playingCard(g,x+i*3.7,y+Math.abs(i)*.8,i*.34,.98,i!==0);
     g.restore();
-  }
+  }else if(!motion.released)playingCard(g,x,y,0,1,round.turn%2===1);
+  // Fingers in front, cuff and the rest of the palm behind the card.
+  g.translate(hx,hy);g.scale(sign*.71,.71);servingHand(0,-.7,side?-1:1,ink);
   g.restore();
 }
-
-function drawTableCards(g,x,y,{turn,part},edge) {
+function drawTableCards(g,x,y,{turn,part,seat,player}) {
   const {released,flight}=boardCardMotion(part);
-  g.save();g.translate(x,y);g.scale(1,.66);
-  for(let i=0;i<=Math.min(turn,5);i++){
-    const color=i%2?'#b25454':'#3c6373';
+  const hand=player?.seatProp;
+  const start=hand?.kind==='deal'&&hand.turn===turn?hand:tableGrip(seat,1,player);
+  for(let i=Math.max(0,turn-5);i<=turn;i++){
     const fresh=i===turn;
     if(fresh&&!released)continue;
-    const targetX=(i-2)*4,targetY=(i%2)*4;
-    const startX=edge?edge[0]-x:i%2?12:-12;
-    const startY=edge?(edge[1]-y)/.66:-6;
-    g.save();
-    g.translate(fresh?lerp(startX,targetX,flight):targetX,fresh?lerp(startY,targetY,flight):targetY);
-    g.rotate((i%3-1)*.18);
-    rect(g,-4,-5,8,11,1,'#fff1d8','#735852');
-    rect(g,-1.2,-2,2.6,4,.6,color);
+    const u=fresh?flight:1,arc=Math.sin(u*Math.PI);
+    const cx=lerp(start.x,x+(i%6-2)*4,u),cy=lerp(start.y,y+i%2*2.6,u);
+    contactShade(cx,cy+2,6.8,4.8,.64-.36*arc);
+    g.save();g.translate(cx,cy-7*arc);
+    if(start.kind==='deal')g.scale(1+.82*(1-u),1+.39*(1-u));
+    playingCard(g,0,0,((i%3-1)*.18)*u+.22*arc,1-.34*u,i%2===1);
     g.restore();
   }
-  g.restore();
 }
 
 function drawKeyboardTray(g,x,y,width,mount=0){
@@ -132,24 +193,89 @@ function drawDeskTouch(g,x,y,span,state,playing,t,index){
   }
 }
 
-function drawController(g,x,y,t){
-  rect(g,x-6,y-3,12,6,2.5,'#283143','#afacc9');
-  ellipse(g,x-2.7,y,1.45,1.35,'#bab3c7');
-  ellipse(g,x+3,y,1.15,1.05,Math.sin(t*8)>0?'#f1b584':'#7ddacf');
+// Each controller has a matching space on the shelf. Cover it with the
+// adjoining strip of clear wood only while that player actually has it.
+const emptyShelves=new WeakMap();
+function consoleShelf(g,plate,t){
+  let wood=emptyShelves.get(plate);
+  if(!wood){
+    wood=styleMakeCanvas(228,76);
+    const d=wood.getContext('2d');
+    d.setTransform(2,0,0,2,-276,-1078);
+    d.drawImage(plate,plate.width*242/1619,plate.height*539/971,
+      plate.width*93/1619,plate.height*38/971,138,539,114,38);
+    d.globalCompositeOperation='destination-in';
+    for(const [axis,fade] of [[[138,0,252,0],.105],[[0,539,0,577],.20]]){
+      const alpha=d.createLinearGradient(...axis);
+      for(const [k,a] of [[0,0],[fade,1],[1-fade,1],[1,0]])alpha.addColorStop(k,'rgba(0,0,0,'+a+')');
+      d.fillStyle=alpha;d.fillRect(138,539,114,38);
+    }
+    emptyShelves.set(plate,wood);
+  }
+  for(const s of slots){
+    if(!s.id||!playingAtSeat(s,'console'))continue;
+    const left=s.position.node==='seat3';
+    g.save();
+    g.globalAlpha*=propFade(s,'console',t);
+    const u=left?0:56,w=left?56:58;
+    g.drawImage(wood,u*2,0,w*2,76,sx(138+u),sy(539),sx(w),sy(38));
+    g.restore();
+  }
+}
+
+function paintConsoleHands(slot,height,t,ready){
+  const sign=slot.position.node==='seat3'?-1:1;
+  const [,,,,,,,cloth,ink,trim]=cups[outfitKey(slot)]||dragonFront;
+  const tap=screenArt.jumpPress(t,sign===1?1:0);
+  g.save();g.globalAlpha*=ready*propFade(slot,'console',t);
+  // Lift into view next to the outer sleeve, leaving the inner grip
+  // occluded by the near shoulder and hair.
+  const reach=({glm:32,qwen:34,kimi:32,minimax:30,doubao:sign<0?41:35})[slot.id]??38;
+  g.scale(sign*height/124,height/124);g.translate(reach,-35+.85*tap);g.rotate(-.25+.08*tap);
+  g.lineCap='round';
+  const sleeve=g.createLinearGradient(0,3,0,15);
+  sleeve.addColorStop(0,'#ffebd8');sleeve.addColorStop(.34,cloth);sleeve.addColorStop(1,ink);
+  for(const d of [-1,1]){
+    for(const [color,size] of [[ink,10],[sleeve,8.8]]){
+      g.beginPath();g.moveTo(-18,7);g.quadraticCurveTo(7*d,10,9*d,2);
+      g.strokeStyle=color;g.lineWidth=size;g.stroke();
+    }
+    line(g,3*d,5,9*d,7.2,trim,2.7);
+    line(g,4*d,3.5,10*d,5.7,'#ffeedb',2.3);
+    disc(g,8*d,1,4,4,'#ffddc6',ink,.7);
+  }
+  const shell=g.createLinearGradient(0,-5,0,4);
+  shell.addColorStop(0,'#fffaf0');shell.addColorStop(.54,'#ede4d5');shell.addColorStop(1,'#978b92');
+  rect(g,-10,-5.2,20,10,4.5,shell,'#35283a');
+  rect(g,-3,-4.6,6,4.7,1.6,'#332f40');
+  line(g,-7,-1,-3.5,-1,'#362c3b',1.1);line(g,-5.3,-2.8,-5.3,.7,'#362c3b',1.1);
+  ellipse(g,4,-1,1.2,1,tap>.25?'#ec7021':'#136383');ellipse(g,6,-2.6,1,1,'#a33a52');
+  for(const d of [-1,1])disc(g,d*3,1.4,1.4,1.1,'#27203a','#524f64',.5);
+  for(const d of [-1,1]){
+    g.save();g.scale(d,1);g.translate(9,2);g.scale(.7,.68);
+    servingHand(0,0,1,ink);g.restore();
+    disc(g,7*d,.3+tap*d,2.2,1.6,'#ffe3cf','#965d58',.52);
+  }
+  g.restore();
 }
 
 function television(g,video,powered,playingGame,t) {
+  // The light from the TV also falls on the cleared shelf.
+  if(apartment==='duo'&&gathering?.kind==='console')consoleShelf(g,packImages.get(sharedLayouts.duo.art),t);
   if(!powered||!geometry().tv) return;
   const [x,y,width,height]=geometry().tv;
   g.save();
   g.beginPath();g.roundRect(x,y,width,height,1.75);g.clip();
   rect(g,x,y,width,height,0,'#465c7d');
   if(playingGame)arcadeDemo(g,x,y,width,height,t);
+  else if(!videoObjectURL&&screenArt.ready())screenArt.paint(screenArt.film,g,x,y,width,height,t);
   else if(video.readyState>=2&&video.videoWidth)g.drawImage(video,x,y,width,height);
   g.restore();
   const glow=g.createRadialGradient(x+width/2,y+height+10,1,x+width/2,y+height+10,width*.65);
-  glow.addColorStop(0,'#aacfff23');glow.addColorStop(1,'#aacfff00');
+  const tint=playingGame?'#76ffdf':videoObjectURL?'#aacfff':Math.floor(t/12)%2?'#90dfff':'#ffb878';
+  glow.addColorStop(0,tint+'42');glow.addColorStop(1,tint+'00');
   g.save();
+  g.globalAlpha*=.85+.12*Math.sin(t*(playingGame?5.6:1.7));
   g.beginPath();g.rect(x-width*.20,y+height,width*1.4,41);g.clip();
   g.fillStyle=glow;g.fillRect(x-width*.20,y+height,width*1.4,41);
   g.restore();

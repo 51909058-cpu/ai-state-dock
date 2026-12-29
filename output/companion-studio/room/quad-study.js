@@ -1,27 +1,32 @@
-// Reuse the guild hall's original upholstery, walnut, brass and laptop sprites.
-// All art, masks and contacts share the 1619 x 971 floor plan. Composite once.
+// Reuse the guild hall's original upholstery, walnut and brass.
+// All art, masks and contacts share the 1619 x 971 floor plan.
 const studySeats=ROOM_ANCHORS.rooms.quad.seats;
-const studyLaptops=[
-  [[1200,541],[1236,553],[1224,601],[1185,608],[1154,598],[1154,592],[1191,583]],
-  [[1463,554],[1499,542],[1510,585],[1550,593],[1550,598],[1520,610],[1477,603]]
-];
-const studyScreens=[
-  [[1203,545],[1232,557],[1221,594],[1191,584]],
-  [[1467,556],[1497,545],[1508,585],[1479,595]]
-];
+// Local hinge coordinates. The lid, screen, keyboard and deck have one
+// placement on each side. Reflect the geometry, never the screen lettering.
+function studyHinge(i){
+  const [x,y]=studySeats['desk'+i].surface;
+  return [x+(i?-25:25),y-21];
+}
+const studyLid=[[26,-53],[89,-32],[75,24],[12,3]];
+const studyGlass=[[30,-48],[84,-30],[72,16],[18,-2]];
+const studyDeckTransform=[75/100,24/100,-66/80,23/80,0,0];
+const studyKey=(row,col)=>[5+col*7.55,7+row*12.3,row===4&&col===3?36.5:6.3,8.6];
+const studyLaptops=[0,1].map(()=>[...studyLid.slice(0,3),[75,28],[9,51],[-66,27],[-66,23],[0,0]]);
+const studyScreens=[studyGlass,[studyGlass[1],studyGlass[0],studyGlass[3],studyGlass[2]]];
 function placeStudyLaptop(points,i){
-  const [x,y]=studySeats['desk'+i].screen;
-  return points.map(([u,v])=>[u+x-[1190,1467][i],v+y-[543,545][i]]);
+  const [x,y]=studyHinge(i);
+  return points.map(([u,v])=>[x+(i?-u:u),y+v]);
 }
 // A compact writing table sits ahead of the two fixed wall desks. Geometry
 // is shared between the painted furniture and the occlusion pass. Only props
 // change scale here. Residents keep the same world-space scale throughout.
-const studyTop=[[1125,602],[1132,589],[1160,578],[1203,569],[1275,564],[1448,564],[1524,571],[1566,584],[1572,600],
-  [1566,618],[1554,629],[1511,635],[1466,637],[1206,637],[1154,627],[1133,619]];
-const studyLegs=[
-  [[1155,622],[1205,628],[1201,729],[1190,739],[1164,739],[1156,729]],
-  [[1494,626],[1551,619],[1548,728],[1537,739],[1501,739],[1494,729]]
-];
+const studyTop=[[1125,602],[1132,589],[1160,578],[1203,569],[1275,564],[1448,564],[1524,572],[1557,583],[1572,600],
+  [1566,618],[1554,618],[1511,615],[1466,620],[1206,620],[1154,616],[1133,619]];
+const studyApron=[[1099,642],[1166,653],[1292,653],[1418,653],[1485,642],[1484,657],[1464,668],[1420,671],
+  [1164,671],[1120,668],[1100,657]];
+// The left foot is a reflection of the intact right foot on the source plate.
+// Use that same reflection for the mask, including the three-row offset.
+const studyLeg=[[1494,626],[1551,619],[1548,728],[1537,739],[1501,739],[1494,729]];
 const studyFront=[
   [[1210,657],[1221,651],[1224,637],[1235,628],[1253,624],[1306,624],[1325,628],[1338,641],[1338,651],
    [1347,660],[1342,672],[1332,727],[1336,776],[1329,779],[1322,771],[1316,732],[1246,732],[1241,778],
@@ -32,8 +37,8 @@ const studyFront=[
 ];
 const studyMeetingSeats=[studySeats.meetLeftSeat,studySeats.meetRightSeat];
 const studyOuterSeats=[studySeats.desk0,studySeats.desk1];
-const studyTopMatrix=[.60,1,1307,584,1349,564];
-const studyLegMatrix=i=>[.64,.92,i?1410:1205,645,i?1522:1180,622];
+const studyTopMatrix=[.97,1.47,1292,579,1349,564];
+const studyLegMatrix=i=>[i?.64:-.64,.92,i?1410:1205,645,1522,i?622:619];
 const studyFrontMatrix=i=>[.71,.86,...studyMeetingSeats[i].support,i?1446:1278,689];
 function studyPlacement(points,[w,h,x,y,u,v]){
   return points.map(([a,b])=>[x+(a-u)*w,y+(b-v)*h]);
@@ -42,19 +47,54 @@ function studySidePlacement(i,points){
   const [x,y]=studyOuterSeats[i].support;
   return points.map(([a,b])=>[x+(i?-a:a),y+b]);
 }
-// The side support has its own depth. The low rail is drawn on the lap
-// only after the knees have cleared it (the polygons live in anchors.json).
+// Follow the near arm down into the chair's seat rail. The inner contour
+// winds in reverse so the live skirt remains visible through the opening.
+const studyArms=studyOuterSeats.map(({backrest,support:[x,y]},i)=>{
+  const arm=new Path2D(),sign=i?-1:1;
+  for(const path of backrest){
+    for(const [j,[u,v]] of path.entries()){
+      if(j)arm.lineTo((u-x)*sign,v-y);else arm.moveTo((u-x)*sign,v-y);
+    }
+    arm.closePath();
+  }
+  return arm;
+});
+// Paint the same arm on both passes. Sampling the finished room here
+// would also pick up the sofa cushions in front of the unoccupied chair.
+function paintStudyArm(d,i){
+  const studyArm=studyArms[i];
+  d.save();d.translate(...studyOuterSeats[i].support);if(i)d.scale(-1,1);
+  const grain=d.createLinearGradient(0,-26,0,37);
+  ['#e9a35d','#82411e','#431f0e','#87421d','#6a3315','#a7592b','#401e0c'].forEach((c,j)=>grain.addColorStop(j/6,c));
+  d.lineJoin='round';
+  d.save();d.translate(.4,1.25);d.fillStyle='#38140948';d.fill(studyArm);d.restore();
+  d.fillStyle=grain;d.fill(studyArm);d.strokeStyle='#582610';d.lineWidth=1.25;d.stroke(studyArm);
+  d.clip(studyArm);
+  for(let j=0;j<4;j++){
+    d.beginPath();d.moveTo(-84,-25+3*j);d.quadraticCurveTo(-63,-20+3*j,-4,-16+3*j);
+    d.strokeStyle=j%2?'#5f200a60':'#ffcd84b0';d.lineWidth=j===0?2.5:1;d.stroke();
+  }
+  d.beginPath();d.moveTo(-12,-6);d.quadraticCurveTo(-8,5,-12,24);
+  d.moveTo(-75,-15);d.lineTo(-72,22);d.moveTo(-72,26);d.quadraticCurveTo(-46,32,-5,30);
+  d.strokeStyle='#e5994a';d.lineWidth=1.5;d.stroke();
+  for(const y of [-12,31]){
+    const pin=d.createLinearGradient(0,y-3,0,y+3);
+    pin.addColorStop(0,'#ffe2a0');pin.addColorStop(.5,'#c38842');pin.addColorStop(1,'#793715');
+    d.beginPath();d.arc(-11,y,3.5,0,Math.PI*2);d.fillStyle=pin;d.fill();d.strokeStyle='#542308';d.stroke();
+  }
+  d.restore();
+}
 const studySideOutline=[[-95,-63],[-89,-76],[-74,-82],[-57,-81],[-41,-74],[-22,-52],[-7,-37],
   [16,-28],[29,-10],[29,20],[22,25],[28,75],[21,75],[11,28],[-9,27],[-5,82],[-14,82],[-22,27],
   [-61,25],[-70,82],[-78,81],[-73,24],[-85,0]];
 const studySofaEnd=[[933,676],[944,660],[989,652],[1026,661],[1081,648],[1073,675],[1106,681],
   [1129,694],[1149,713],[1165,741],[1173,769],[1178,817],[928,814]];
+const studyLegs=studyOuterSeats.map((_,i)=>studyPlacement(studyLeg,studyLegMatrix(i)));
 const studyCuts=[
   ...studyOuterSeats.map((_,i)=>[654,studySidePlacement(i,studySideOutline)]),
   [646,studyPlacement(studyTop,studyTopMatrix)],
-  [646,[[1194,641],[1416,641],[1416,658],[1194,658]]],
-  ...studyLegs.map((p,i)=>[646,studyPlacement(p,studyLegMatrix(i))]),
-  ...studyOuterSeats.map(({surface:[x,y,w]})=>[646,[[x-w-5,y-10],[x+w+5,y-10],[x+w+5,y+10],[x-w-5,y+10]]]),
+  [646,studyApron],
+  ...studyLegs.map(p=>[646,p]),
   ...studyFront.map((p,i)=>[studyMeetingSeats[i].floor[1]+2,studyPlacement(p,studyFrontMatrix(i))])
 ];
 const studyPlates=new WeakMap();
@@ -187,58 +227,68 @@ function quadStudyPlate(base){
   }
   castShadow(1307,745,178,27);
   castShadow(1205,751,31,8);castShadow(1410,751,31,8);
-  placedPiece(studyLegs[1],studyLegMatrix(1));
-  // Restore the little brass foot on the left. In the original plate the
-  // sofa overlapped this side of the leg.
-  d.save();d.translate(1205,0);d.scale(-1,1);
-  placedPiece(studyLegs[1],[.64,.92,0,645,1522,619]);d.restore();
+  for(const i of [0,1])placedPiece(studyLeg,studyLegMatrix(i));
   placedPiece(studyTop,studyTopMatrix);
   // A continuous walnut apron replaces the strip of old chair upholstery
   // baked into the front edge of the original tabletop.
-  const apron=new Path2D();
-  apron.roundRect(1193,641,224,18,7);
-  panel(apron,shade(641,18,['#d78b48','#814118','#532611','#4c210d','#9d5723']),'#58240d',1.4);
-  for(let j=0;j<4;j++){
-    d.beginPath();d.moveTo(1202,645+3*j);d.quadraticCurveTo(1306,649+2*j,1410,645+3*j);
-    d.strokeStyle=j%2?'#b9683275':'#411f146c';d.lineWidth=1;d.stroke();
+  const apron=shape(studyApron);
+  panel(apron,shade(643,28,['#d78b48','#814118','#63290f','#4c210d','#9d5723']),'#58240d',1.2);
+  d.save();d.clip(apron);
+  for(let j=0;j<5;j++){
+    d.beginPath();d.moveTo(1099,642+3*j);
+    d.bezierCurveTo(1170,658+3*j,1414,658+3*j,1485,642+3*j);
+    d.strokeStyle=j===0?'#ffdc99':j%2?'#b9683275':'#411f146c';d.lineWidth=j===0?2:1;d.stroke();
   }
-  oval(1307,649,9,5,'#753514','#edbd72',1.1);oval(1307,649,3,2,'#ffdd8d');
-  for(const x of [1204,1248,1364,1408])oval(x,649,1.8,1.8,'#ffe0a6','#713715',.7);
-  // Brass compass rose between laptop mats, still on the original walnut.
-  d.save();d.beginPath();d.ellipse(1306,610,53,24,0,0,Math.PI*2);
-  d.clip();d.drawImage(base,1262,562,172,54,1251,586,110,49);d.restore();
-  for(const [i,seat]of studyOuterSeats.entries()){
-    const [x,y]=placeStudyLaptop(studyLaptops[i],i)[0], [u,v]=studyLaptops[i][0];
-    const mat=shape(i?[[1340,593],[1412,596],[1440,617],[1415,631],[1354,634],[1334,619]]:
-      [[1183,610],[1195,598],[1261,591],[1274,617],[1257,635],[1207,634],[1173,623]]);
-    panel(mat,shade(592,44,['#182528','#334b43','#182b2c']),'#5c2c1a',2);
+  d.restore();
+  for(const x of [1125,1459]){
+    oval(x,657,12,5,'#9b5122','#e6a349',1.3);
+    oval(x,657,6,6,shade(651,12,['#fff0bd','#edae51','#81441f']),'#69340d',1.3);
+    oval(x-1,654,2,1.4,'#ffefbf');
+  }
+  oval(1292,661,9,5,'#753514','#edbd72',1.1);oval(1292,661,3,2,'#ffdd8d');
+  for(const x of [1220,1257,1327,1364])oval(x,660,1.8,1.8,'#ffe0a6','#713715',.7);
+  // Original brass compass rose in a continuous walnut surround.
+  d.save();d.beginPath();d.ellipse(1292,616,97,36,0,0,Math.PI*2);
+  d.clip();d.drawImage(base,1257,562,185,55,1195,580,194,72);d.restore();
+  for(const i of [0,1]){
+    const [x,y]=studyHinge(i);
+    d.save();d.translate(x,y);if(i)d.scale(-1,1);
+    const mat=shape([[-68,8],[-32,-22],[36,-30],[82,4],[85,23],[19,48],[-11,45],[-68,28]]);
+    panel(mat,shade(-30,74,['#36504c','#29483f','#1d3130']),'#5c2c1a',1.5);
     d.save();d.clip(mat);
-    for(let j=0;j<480;j++){
-      d.fillStyle=j%2?'#F5CB9812':'#130B0955';
-      d.fillRect((i?1332:1171)+j*53%111,592+j*23%46,1+(j%3),.8);
+    for(let j=0;j<460;j++){
+      d.fillStyle=j%2?'#ffe4b311':'#0f1a1960';
+      d.fillRect(-65+j*53%102,-24+j*43%63,1+j%3,.65);
     }
+    castShadow(17,2,60,23,'#100b087c');
     d.restore();
-    const mid=i?1385:1220;
-    d.save();d.setLineDash([3,2]);d.translate(mid,613);d.scale(.94,.87);d.translate(-mid,-613);
-    d.lineWidth=1;d.strokeStyle='#eab475';d.stroke(mat);d.restore();
-    piece(studyLaptops[i],x-u,y-v);
-  }
-  // Two slide-out key trays bridge the extra space. The laptops sit farther
-  // back and cannot cover fingers, even in the largest tapping cel.
-  for(const {surface:[x,y,w]}of studyOuterSeats){
-    const sign=x<1300?1:-1;
-    d.save();d.translate(x,y);d.scale(sign,1);
-    panel(shape([[0,-9],[57,-7],[62,4],[56,13],[-4,10]]),
-        shade(-8,23,['#dfa468','#743315','#371807']),'#492410',1.8);
-    d.transform(1,.095,-.48,1,0,0);
-    const tray=new Path2D();tray.roundRect(-w-4,-9,2*w+8,21,4);
-    panel(tray,shade(-9,21,['#d9a16d','#6e3316','#47230f']),'#53250e',1);
-    const keys=new Path2D();keys.roundRect(-w,-8,2*w,15,2);
-    panel(keys,shade(-8,15,['#202121','#3e3736','#262021']),'#e4b579',1);
-    for(let r=0;r<3;r++)for(let k=0;k<13;k++){
-      d.fillStyle=r===0?'#887767':'#afa392';
-      d.fillRect(-w+2+k*(2*w-3)/13,-6+r*4,3.8,2.4);
+    d.save();d.setLineDash([2,2]);d.translate(.3,.8);d.scale(.95,.91);
+    d.lineWidth=.8;d.strokeStyle='#d8a369';d.stroke(mat);d.restore();
+
+    // Single brushed-metal chassis with a thin reflected edge.
+    castShadow(0,33,80,21,'#160904c8');
+    const rim=shape([[-66,23],[9,47],[75,24],[75,28],[9,51],[-66,27]]);
+    panel(rim,shade(20,31,['#6c5143','#261918','#936553','#46312d']),'#241510',1.3);
+    const deck=shape([[0,0],[75,24],[9,47],[-66,23]]);
+    panel(deck,shade(0,48,['#674e45','#ab8d7b','#e8d4bf','#ad8c76']),'#e8c8a7',.8);
+    d.save();d.transform(...studyDeckTransform);
+    const keywell=new Path2D();keywell.roundRect(3,5,94,64,3);
+    panel(keywell,'#251e20','#ebcaae',1.2);
+    for(let r=0;r<5;r++)for(let k=0;k<12;k++){
+      if(r===4&&k>3&&k<8)continue;
+      const [left,top,w,h]=studyKey(r,k);
+      d.fillStyle=r%2?'#51494a':'#474244';d.fillRect(left,top,w,h);
+      d.fillStyle='#94857a';d.fillRect(left,top,w,1.6);
+      d.fillStyle='#c6b6a0';d.fillRect(left+w*.38,top+4,w>12?0:1.8,1.4);
     }
+    const pad=new Path2D();pad.roundRect(36,70,28,8,2);
+    panel(pad,'#c6af9f','#705146',1);
+    d.restore();
+    const lid=shape(studyLid);
+    panel(lid,shade(-59,78,['#ffd09d','#aa8362','#382b27','#2c1b19']),'#3e2b21',1.6);
+    panel(shape([[27.5,-51],[87,-31],[74,22],[14,2]]),'#241c1d');
+    panel(shape(studyGlass),shade(-48,60,['#25313b','#151720','#100e16']),'#100e12',.65);
+    oval(57,-40,.95,.94,'#867e7a');
     d.restore();
   }
   for(const [i,points]of studyFront.entries()){
@@ -246,22 +296,28 @@ function quadStudyPlate(base){
     castShadow(cx,cy+74,71,12);
     placedPiece(points,studyFrontMatrix(i));
   }
-  // Only this low rail and its support cross the lap. The tall upholstered
-  // pad always remains behind the shoulders, including when turning.
-  for(const seat of [studySeats.desk0,studySeats.desk1]){
-    const [rail,post]=seat.backrest;
-    panel(shape(post),shade(642,30,['#301309','#91431e','#47200d']),'#482210',1.4);
-    panel(shape(rail),shade(620,25,['#793813','#edb273','#863e19','#4e1e0b']),'#4e220c',1.4);
-    d.save();d.clip(shape(rail));
-    const [startX,startY]=rail[0], [x,y]=rail[3];
-    for(let j=0;j<5;j++){
-      d.beginPath();d.moveTo(startX,startY+3+j*2);d.quadraticCurveTo(rail[1][0],startY+10+j*2,x,y-2+j*2);
-      d.strokeStyle=j%2?'#5c230f55':'#ffd69680';d.lineWidth=j===0?1.6:.6;d.stroke();
-    }
-    d.restore();
-    d.beginPath();d.arc(x+(x<1300?-7:7),y+3,2.2,0,Math.PI*2);d.fillStyle='#e9b468';d.fill();
-  }
+  for(const i of [0,1])paintStudyArm(d,i);
   // The sofa in the foreground always wins against the left chair's feet.
   piece(studySofaEnd);
   studyPlates.set(base,c);return c;
+}
+
+function paintStudyContact(i,sit){
+  const [x,y,w]=studyOuterSeats[i].surface;
+  contactShade(sx(x),sy(y+6),sx(w*.81),sy(6),.62*seatEase((sit-.45)/.18));
+}
+
+// Project each press back onto its keycap. This layer stays below both arms.
+function paintStudyKeys(i,state,playing,t){
+  const [x,y]=studyHinge(i);
+  g.save();g.translate(sx(x),sy(y));g.scale(sx(i?-1:1),sy(1));
+  g.transform(...studyDeckTransform);
+  g.fillStyle=playing?'#bda8fabc':'#edc57cba';
+  for(const hand of [0,1]){
+    const tap=deskKeystroke(t,i,state,playing,hand);
+    if(!tap)continue;
+    g.save();g.globalAlpha*=tap;
+    g.fillRect(...studyKey(hand?4:3,hand?3:1));g.restore();
+  }
+  g.restore();
 }

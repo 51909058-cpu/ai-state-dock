@@ -24,8 +24,8 @@ const report=await p.evaluate(()=>{
   'gemini/desk0':{wood:[[262,551],[215,569],[296,574],[251,596],[222,619],[280,631],[260,655]]},
   'duo/desk0':{wood:[[1332,501],[1306,523],[1346,518],[1360,539],[1328,545]]},
   'duo/desk1':{wood:[[1500,501],[1478,524],[1516,521],[1524,541],[1495,545]]},
-  'quad/desk0':{wood:[[1026,631],[1046,633],[1068,636],[1086,638],[1085,657]],gaps:[[1095,576],[1109,598]]},
-  'quad/desk1':{wood:[[1578,631],[1558,633],[1536,636],[1518,638],[1519,657]],gaps:[[1574,576],[1560,598]]}
+  'quad/desk0':{wood:[[1026,631],[1046,633],[1068,636],[1086,638],[1085,657],[1021,657],[1044,679],[1084,681]],gaps:[[1095,576],[1109,598],[1038,655],[1065,665]]},
+  'quad/desk1':{wood:[[1578,631],[1558,633],[1536,636],[1518,638],[1519,657],[1583,657],[1560,679],[1520,681]],gaps:[[1574,576],[1560,598],[1566,655],[1539,665]]}
  };
  const errors=[],records=[];let probes=0,actorPixels=0;
  const test=(ok,msg)=>{probes++;if(!ok&&errors.length<100)errors.push(msg)};
@@ -61,9 +61,14 @@ const report=await p.evaluate(()=>{
     const diff=(A,B,j)=>Math.max(Math.abs(A[j]-B[j]),Math.abs(A[j+1]-B[j+1]),Math.abs(A[j+2]-B[j+2]));
     // Independent reference for anti-aliased edges. Measure the transmission
     // of the unlit plate through this clip over black and over white.
+    const framed=name.startsWith('quad/');
     const on=bg=>{
      g.save();g.fillStyle=bg;g.fillRect(0,0,WIDTH,HEIGHT);
-     g.clip(mask);g.drawImage(plate,0,0,WIDTH,HEIGHT);g.restore();
+     // Sample the isolated frame, including the translucent shadow, without
+     // copying unrelated pixels of the nearby sofa into the reference.
+     if(framed){g.scale(WIDTH/1619,HEIGHT/971);paintStudyArm(g,i);}
+     else{g.clip(mask);g.drawImage(plate,0,0,WIDTH,HEIGHT);}
+     g.restore();
      return g.getImageData(x0,y0,w,h).data;
     };
     drawRoomPlate(plate);
@@ -73,22 +78,25 @@ const report=await p.evaluate(()=>{
     const L=on('#000'),H=on('#fff');
     const E=render(false,true);render(true,false);
     const C=render(true,false),F=render(true,true),again=render(true,true);
-    g.save();g.lineWidth=2.1*WIDTH/canvas.width;
+    // The wood outline has a 1.25 master-pixel drop shadow.
+    g.save();g.lineWidth=2.1*WIDTH/canvas.width+(framed?2.7*WIDTH/1619:0);
     let wood=0,gap=0,changed=0,unstable=0,outside=0,edgeMix=0,foreign=0;
     for(let j=0;j<C.length;j+=4){
      if(diff(F,again,j)>2)unstable++;
      if(diff(F,C,j)<=3)continue;
      changed++;
      const xx=x0+(j/4)%w,yy=y0+Math.floor(j/4/w);
-     if(g.isPointInStroke(mask,xx+.5,yy+.5)){
+     const edge=g.isPointInStroke(mask,xx+.5,yy+.5);
+     if(!edge&&!g.isPointInPath(mask,xx+.5,yy+.5))outside++;
+     if(edge||framed){
       // AA may blend the foreground and the moving sprite within one output pixel.
       // Reject colors taken from somewhere else on the plate.
-      edgeMix++;
+      if(edge)edgeMix++;
       for(let d=j;d<j+3;d++){
        const value=L[d]+(H[d]-L[d])*C[d]/255;
        if(Math.abs(value-F[d])>4){if(!foreign&&errors.length<12)errors.push(tag+' '+[xx,yy,d-j,C[d],E[d],L[d],H[d],F[d],Math.round(value)]);foreign++}
       }
-     }else if(!g.isPointInPath(mask,xx+.5,yy+.5))outside++;
+     }
     }
     g.restore();
     for(const [j,[x,y]] of marks.entries()){

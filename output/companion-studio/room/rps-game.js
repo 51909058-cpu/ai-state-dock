@@ -111,6 +111,8 @@ const rps=(()=>{
    if(q.phase!=='beat'||t<q.reveal)return;
    const {id,h,player,npc}=q,result=outcome(npc,player);
    q.phase='result';q.result=result;
+   // outcome() is from the resident's perspective. The journal is yours.
+   dailyJournal.record(result==='输'?'win':result==='赢'?'loss':'draw');
    const repeat=result===h.result,count=(h.count||0)+1;
    history.set(q.key,{npc,player,result,count,samePlayer:player===h.player?h.samePlayer+1:1,
      sameNpc:npc===h.npc?h.sameNpc+1:1});

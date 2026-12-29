@@ -13,6 +13,9 @@ https://www.apache.org/licenses/LICENSE-2.0
 
 部分房间与姿态使用图像生成工具辅助创作。气泡来自本地剧本或使用者在本机编写的句子，演示不会调用模型。与 AI State Dock 共用的代码中，原已按 MIT 授权的部分保留其版权与许可文本，见 AI-State-Dock-MIT.txt 和两个 HTML 的源码末尾。本文不改变已有授权，也不对其他内容另授许可。
 
+内置的 11 条开场问候由 Qwen3-TTS VoiceDesign 根据文字描述离线生成，未使用参考录音。播放无需模型或联网。语音默认关闭，可在「工作室设置 → 开场问候」开启。
+https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign
+
 网页另有项目作者拍摄的早期触屏原型短片与封面，已剪辑、静音并加注原型标识。它们展示早期交互，不代表最新版本硬件实测。
 
 Unofficial fan project. No affiliation with the named brands. Character designs are adapted from CrossPet, 上善无形, ZipZipPipe and the wider fan community. Poses, outfits and staging were adapted for Qiguang Studio. Character art and related derivative screenshots and video are shared under CC BY-NC-SA 4.0. Sky palettes reference ZysinESP Studio v2, commit 7b0ae14 (Apache-2.0). The simulation does not use an AI account. Existing MIT notices for shared AI State Dock code are preserved in AI-State-Dock-MIT.txt and the two HTML files. See the links above for attribution and terms.

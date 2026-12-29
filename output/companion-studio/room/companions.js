@@ -30,51 +30,138 @@ function scoreNote(x,y,s,ink){
  disc(g,-2,0,3.3,2.15,ink,'#41394c',.65);
  line(g,.6,0,.6,-11,ink,1.8);line(g,.6,-11,5,-8,ink,2);g.restore();
 }
+// The hands and their objects live in the same 200-unit portrait space.
+// The back of the palm goes under the object, the thumb wraps over its edge.
+function routineNotebook(q,lift){
+ // Trace the lines in order, lifting the nib on the return stroke.
+ const p=cups.glm,x=p[0]-1,y=p[1]+42-9*lift;
+ // Two full writing cycles finish before the arms lower.
+ const t=Math.max(0,Math.min(4.8,q-.52))%2.4,row=Math.floor(t/.8),f=t/.8-row;
+ const write=seatEase(f/.72),back=seatEase((f-.72)/.28);
+ const px=x-7+15*write*(1-back),py=y-6+5*lerp(row,(row+1)%3,back)+
+   .7*Math.sin(q*37)-3*Math.sin(back*Math.PI);
+ const grip=[px+8,py-6];
+ servingArm(p,-1,x-17,y+4,lift,true);
+ servingShadow(x,y+6,27,16);
+ rect(g,x-17,y-12,34,25,2,'#263348','#151b34');
+ rect(g,x-15,y-11,30,21,1,'#344760','#c1becd');
+ for(let i=0;i<=row;i++)line(g,x-9,y-6+i*5,i===row?x-7+15*write:x+8,y-6+i*5,i===1?'#ffdc91':'#91dfd3',1.6);
+ for(let i=-1;i<=1;i++)line(g,x-18,y+5*i,x-14,y+5*i,'#dbc195',1.7);
+ servingHand(x-16,y+3,-1,p[8]);
+ servingShadow(grip[0]+2,grip[1]+3,9,6);
+ servingArm(p,1,...grip,lift,true);
+ g.lineCap='round';
+ line(g,px,py,px+16,py-12,'#643b39',3.6);
+ line(g,px+2,py-1.5,px+16,py-12,'#f9c574',2.1);
+ servingHand(...grip,1,p[8]);
+}
+function routineClapper(q,lift){
+ const t=q%2.4,open=personalBeat(t,.27,1.48,.19)*lift;
+ const p=cups.minimax,x=p[0]-19,y=p[1]+41-10*lift+1.8*personalBeat(t,1.43,1.63,.085);
+ const a=-.44*open,tip=[x+34*Math.cos(a),y+34*Math.sin(a)];
+ servingArm(p,-1,x,y+9,lift,true);servingArm(p,1,...tip,lift,true);
+ servingShadow(x+18,y+12,30,14);
+ rect(g,x,y,37,19,2,'#262635','#fbecde');
+ line(g,x+5,y+6,x+31,y+6,'#f2d8c6',1.5);
+ line(g,x+5,y+10,x+19,y+10,'#f2d8c6',1);
+ line(g,x+23,y+10,x+31,y+10,'#f2d8c6',1);
+ g.save();g.translate(x,y);g.rotate(a);
+ rect(g,0,-6,37,6,1,'#413842','#fff1db');
+ for(let i=3;i<34;i+=8)line(g,i,0,i+4,-6,'#ffefda',3);
+ g.restore();
+ disc(g,x+1,y,2.5,2.5,'#dfb379','#312e42');
+ servingHand(x+1,y+10,-1,p[8]);servingHand(...tip,1,p[8]);
+}
+function routineBook(slot,q,open){
+ // Retire the vertical cover as the book opens, retaining the real gloves.
+ g.save();g.globalAlpha*=open;
+ g.save();g.beginPath();g.moveTo(65,105);g.lineTo(88,104);
+ g.lineTo(93,134);g.lineTo(70,135);g.closePath();g.clip();
+ g.drawImage(cupMaster(slot,'claude'),0,0,200,200);g.restore();
+ g.translate(88,120);g.rotate(-.075);g.scale(1.59,1.39);
+ rect(g,-11,-3,24,13,2,'#4821306b');
+ personalBook(g,seatEase((q%2.6-1)/.68),'#733921');
+ g.restore();
+ for(const [x,y] of [[69.5,124.5],[106.5,126]]){
+   g.save();g.beginPath();g.ellipse(x,y,5,5.3,0,0,2*Math.PI);g.clip();
+   g.drawImage(standingFront(slot),0,0,200,200);g.restore();
+ }
+}
+function routineFan(slot,q){
+ // The lower end stays in Qwen's left fist while the silk pivots above it.
+ // Clear only the old outstretched fingertips behind the closed grip.
+ g.save();g.beginPath();g.moveTo(54,141);g.lineTo(58,138);g.lineTo(68,141);
+ g.lineTo(67,146);g.lineTo(54,146);g.closePath();g.clip();
+ g.drawImage(cupMaster(slot,'qwen'),0,0,200,200);g.restore();
+ g.translate(63,143);g.rotate(.41*Math.sin(4.5*q)-.32);
+ ellipse(g,.7,-21,14.5,14,'#261d544b');
+ line(g,0,5,0,-19,'#643f39',3.5);line(g,0,5,0,-19,'#dfad70',1.7);
+ const silk=g.createLinearGradient(-13,-26,12,-19);
+ silk.addColorStop(0,'#ffd9be');silk.addColorStop(.6,'#fff5df');silk.addColorStop(1,'#eab48d');
+ disc(g,0,-24,13.5,13.5,silk,'#735175',1.1);
+ disc(g,0,-24,11.7,11.7,null,'#b58e61',.7);
+ line(g,-9,-30,8,-17,'#9e6055',1.2);line(g,0,-23,5,-28,'#9e6055',.9);
+ for(const [x,y,r] of [[-5,-28,2.7],[5,-28,2.1],[-.5,-22,2.4]]){
+   for(let i=0;i<5;i++){
+     const a=i*Math.PI*2/5;
+     ellipse(g,x+r*Math.cos(a),y+r*Math.sin(a),r*.7,r*.7,'#e08089');
+   }
+   disc(g,x,y,r*.6,r*.6,'#d79945');
+ }
+ g.scale(.8,.8);servingHand(0,0,-1,'#844655');
+}
+function routineTray(q){
+ // The base rests on Doubao's open palm. Tilt around that same contact.
+ g.translate(139,142);g.rotate(.044*Math.sin(q*4.5));
+ ellipse(g,0,0,7.5,1.6,'#642c414c');
+ disc(g,0,-3,16,4,'#a7cddb','#41436c',1);
+ disc(g,0,-5,17,4,'#f4fff5','#565987',1);
+ for(let i=-1;i<=1;i++){
+   const x=i*8,y=-10+Math.abs(i);
+   ellipse(g,x,-5,5.5,1.3,'#66383657');
+   disc(g,x,y,5.4,5.3,['#8cc79d','#ffcf9c','#efa0b6'][i+1],'#713d54',.95);
+   ellipse(g,x-1.5,y-2,1.65,1.15,'#fffce8ab');
+ }
+ disc(g,-5,-.4,3.1,1.9,'#ffe1cd','#884a50',.75);
+}
 function paintRoutine(slot,h,age){
  const id=slot.id,q=age%5.9,w=Math.sin(q*4.5),u=personalBeat(q,.35,5.85,.48);
- if(id==='gemini'&&residentPoseImage(slot,'pet')){
-   const art=residentPoseImage(slot,'pet'),n=spriteMetrics.get(art).frames.length;
-   fitSprite(art,Math.floor(q*4)%n,h,.5);return;
+ if(id==='gemini'&&drawOriginalCat(slot,h,age))return;
+ if(id==='gpt'){
+   return dragonFrontAction(slot,h,heldFrame(q,dragonMotion.idle)>=6,()=>{
+     // Gather the sparks just above the joined palms in idle cel 0.
+     g.translate(87,124);g.scale(176/124,176/124);g.globalAlpha*=u;
+     for(let i=0;i<5;i++){
+       const p=(q*.38+i/5)%1;
+       glint((i%2?-1:1)*(38+5*Math.sin(i))*Math.sin((1-p)*2.08),-62*(1-p),6*Math.sin(Math.PI*p),'#ffeca2');
+     }
+     disc(g,0,0,8+w,8+w,'#fff8db91');glint(0,0,7,'#fff7cc');
+   });
  }
- g.save();
- if(id==='gpt')fitSprite(dragonSheets.get('idle'),heldFrame(q,dragonMotion.idle),h,.5);
- else frontBody(slot,h,cups[outfitKey(slot)],0,()=>{});
- g.scale(h/124,h/124);
- g.globalAlpha*=u;
- if(id==='claude'){
-   g.translate(-11,-46);g.rotate(-.13);
-   personalBook(g,seatEase((q%2.6-1)/.68),'#934627');
- }else if(id==='gpt'){
-   for(let i=0;i<5;i++){
-     const p=(q*.38+i/5)%1;
-     glint(35*Math.cos(i*2.4)*(1-p),-113+47*p,6*Math.sin(Math.PI*p),'#ffeca2');
+ const key=outfitKey(slot),p=cups[key],raised=id==='glm'||id==='minimax';
+ frontBody(slot,h,p,0,()=>{
+   if(id==='claude')return routineBook(slot,q,u);
+   if(!raised)g.globalAlpha*=u;
+   if(id==='glm')routineNotebook(q,u);
+   else if(id==='qwen')routineFan(slot,q);
+   else if(id==='doubao')routineTray(q);
+   else if(id==='minimax')routineClapper(q,u);
+   else if(id==='kimi'){
+     for(let i=0;i<4;i++){const p=(q*.51+i/4)%1;scoreNote(i%2?164:35,96-p*54,1.26*Math.sin(p*Math.PI),'#ffe5ff')}
+   }else if(id==='grok'){
+     // Keep the lower point above the palm while the spark pulses.
+     g.translate(66,137+1.4*w);g.rotate(.16*w);g.scale(1+.18*w,1+.18*w);g.translate(6,-13);
+     const glow=g.createRadialGradient(0,9,1,0,9,20);
+     glow.addColorStop(0,'#ffbe4788');glow.addColorStop(1,'#ffb44200');
+     ellipse(g,0,9,20,20,glow);
+     g.beginPath();for(const [x,y] of [[-2,-11],[6,-11],[0,-2],[6,-2],[-6,13],[-2,2],[-8,2]])g.lineTo(x,y);
+     g.closePath();g.fillStyle='#ffe886';g.fill();g.strokeStyle='#854127';g.stroke();
+   }else if(id==='dsh'){
+     rect(g,78,113,30,24,2,'#263348','#d5bcb7');
+     for(let i=0;i<3;i++)line(g,83,118+5*i,83+Math.min(19,((q*22+55-i*15)%55)),118+5*i,i===1?'#ffdc91':'#91dfd3',1.5);
+     glint(110,108,4+2*w,'#98e6f2');
    }
-   disc(g,1,-51,8+w,8+w,'#fff8db91');glint(1,-51,7,'#fff7cc');
- }else if(id==='glm'||id==='dsh'){
-   rect(g,-12,-52,24,18,2,'#263348','#d5bcb7');
-   for(let i=0;i<3;i++)line(g,-8,-48+4*i,-8+Math.min(15,((q*22+55-i*15)%55)),-48+4*i,i===1?'#ffdc91':'#91dfd3',1.5);
-   if(id==='glm')line(g,5+w*3,-38,16+w*3,-52,'#f9c574',2.7);
-   else glint(16,-58,4+2*w,'#98e6f2');
- }else if(id==='kimi'){
-   for(let i=0;i<4;i++){const p=(q*.51+i/4)%1;scoreNote(i%2?34:-37,-65-p*44,Math.sin(p*Math.PI),'#ffe5ff')}
- }else if(id==='grok'){
-   g.translate(-32,-94);g.rotate(.16*w);g.scale(1+.22*w,1+.22*w);
-   g.beginPath();for(const [x,y] of [[-2,-11],[6,-11],[0,-2],[6,-2],[-6,13],[-2,2],[-8,2]])g.lineTo(x,y);
-   g.closePath();g.fillStyle='#ffe886';g.fill();g.strokeStyle='#854127';g.stroke();
- }else if(id==='doubao'){
-   g.translate(25,-49-4*w);disc(g,0,1,12,4,'#f4fff5','#73698a',1);
-   for(let i=-1;i<=1;i++)disc(g,6*i,-3-Math.abs(i),4,4,['#79b58a','#ffcf9c','#ec91a2'][i+1],'#653443',.7);
- }else if(id==='qwen'){
-   g.translate(-21,-40);g.rotate(.32*w-.48);
-   line(g,0,2,0,-13,'#7a5542',2);disc(g,0,-17,11,11,'#fff1d7','#735175',1);
-   line(g,-7,-22,5,-13,'#9e6055',1);for(let i=0;i<3;i++)disc(g,i*3-4,i*2-21,2,2,'#e28a8b');
- }else if(id==='minimax'){
-   g.translate(-14,-46);rect(g,0,0,28,16,2,'#262635','#fbecde');
-   line(g,5,6,22,6,'#f2d8c6',1.5);line(g,5,10,15,10,'#f2d8c6',1);
-   g.rotate(-.53*personalBeat(q%2.4,.26,1.44,.17));rect(g,0,-5,28,5,1,'#413842','#fff1db');
-   for(let i=2;i<26;i+=6)line(g,i,0,i+3,-5,'#ffefda',2);
- }
- g.restore();
+ },raised);
 }
 function groupPerformance(members,kind,elapsed){
  const beat=kind==='musicCircle'?1.75:3.5,turn=Math.floor(elapsed/beat);

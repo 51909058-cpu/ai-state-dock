@@ -84,6 +84,7 @@ def check_host(directory, snapshot, sdk):
 using System;
 class Probe {
     public static void Main() {
+        CheckWaitingWindow.Verify();
         string input;
         while ((input = Console.ReadLine()) != null)
             Console.WriteLine(LiveCompanion.Project(input) ?? "null");
@@ -96,6 +97,8 @@ class Probe {
                     "/out:" + str(exe), "/reference:System.Net.Http.dll",
                     "/reference:System.Web.Extensions.dll", "/reference:System.Management.dll",
                     *["/reference:" + str(p) for p in directory.glob("*.dll")],
+                    ROOT / "desktop/CodexWindows.cs", ROOT / "desktop/WaitingWindow.cs",
+                    ROOT / "output/companion-studio/tests/CheckWaitingWindow.cs",
                     ROOT / "output/companion-studio/room/RunningClients.cs",
                     ROOT / "output/companion-studio/room/LiveCompanion.cs", probe], check=True)
     stamps = [snapshot["observed_at"], "2026-01-01T08:00:00.123+08:00",
@@ -103,6 +106,7 @@ class Probe {
     data = "".join(json.dumps({"codex": dict(snapshot, observed_at=t)}) + "\n" for t in stamps)
     result = subprocess.run([exe], input=data, text=True, capture_output=True, check=True)
     rows = [json.loads(line) for line in result.stdout.splitlines()]
+    print("PASS Windows waiting message, source validation, MSIX images and window selection")
     assert rows[4:] == [None, None, None]
     for row, stamp in zip(rows[:4], [1767225600123, 1767225600123, *stamps[2:4]]):
         assert row == {"type": "codex-limits", "codex": {"observed_at": stamp, "windows": [

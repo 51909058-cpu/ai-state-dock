@@ -12,6 +12,9 @@ legacy=root/'output/room-25d'/studio.name
 legacy.parent.mkdir(exist_ok=True)
 shutil.copyfile(studio,legacy)
 html=studio.read_text(encoding='utf-8')
+# Test and P4 demo pages have no greeting player. Keep local audio out of both.
+start=html.index('const STUDIO_GREETINGS = ')
+html=html[:start]+'const STUDIO_GREETINGS = STUDIO_ORIGINAL;'+html[html.index('\n',start):]
 def inject(a,b):
     global html
     if html.count(a)!=1:raise RuntimeError('Missing or ambiguous lab insertion point: '+a)

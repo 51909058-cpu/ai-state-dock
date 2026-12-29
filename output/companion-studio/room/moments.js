@@ -12,7 +12,7 @@ function stepMoments(now,states){
  const candidates=[];
  for(const [i,s] of slots.entries()){
    const a=s.position,state=states[i],id=s.id&&deskPersona(s);
-   if(!s.id||a.quota||!deskThoughts[id]){s.moment=null;s.rhythm=null;continue}
+   if(focusMode.quiet||!s.id||a.quota||!deskThoughts[id]){s.moment=null;s.rhythm=null;continue}
    const coding=(state==='coding'||state==='busy')&&a.activity==='work'&&a.node==='desk'+i&&!a.path.length&&a.sit>=.995;
    const leisure=['idle','rest'].includes(state)&&!a.social&&!a.pendingGoal&&!a.courtesy&&s.directive?.mode!=='pick';
    const key=coding?'work':!leisure?'':a.path.length?(a.activity==='roam'?'walk':''):

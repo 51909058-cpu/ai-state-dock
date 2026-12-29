@@ -15,6 +15,7 @@
 
 | 内容 | 来源与适用条款 |
 | --- | --- |
+| [开场问候](output/companion-studio/room/assets/hello/) | 使用 [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) 通过原创台词和音色描述离线生成。未使用参考录音。仅随附 11 条合成语音，不含模型权重。 |
 | 工作室角色、造型和设定及相关衍生画面 | 参考 [CrossPet](https://github.com/lokicorvus/crosspet)、上善无形、ZipZipPipe 与社区创作。基于署名素材重新绘制并调整动作、服装和座姿。相关衍生素材按 CC BY-NC-SA 4.0 提供，须署名、非商业使用、相同方式共享。详见[角色来源与作者清单](output/companion-studio/room/assets/CROSSPET-LICENSE.md)。 |
 | 当前状态台与历史桌宠 | 当前角色同上，按 CC BY-NC-SA 4.0 提供。旧版图集未随包分发，保留 [mascots/NOTICE.md](mascots/NOTICE.md) 与 [CC BY-NC 4.0 许可文本](mascots/LICENSE)供追溯。 |
 | 潮汐掌机外景和界面 | 日间和星夜海岸背景为本项目使用生成式 AI 制作的美术素材。界面代码采用 MIT，角色头像、房间缩略图和截图沿用各自的素材条款。 |

@@ -162,7 +162,7 @@ function paintBayChairActor(slot,site,state,t){
  const sheet=residentPoseImage(slot,'desk-straight'),metrics=spriteMetrics.get(sheet);
  const press=hand=>typing?deskKeystroke(t,0,state,play,hand):0;
  const frame=Math.round(press(0)*(metrics.frames.length-1));
- const f=metrics.frames[frame],u=H/metrics.restHeight,w=u*outfitBreadth(key,'desk-straight');
+ const f=metrics.frames[frame],u=H/sheetSpan(key,sheet,metrics),w=u*outfitBreadth(key,'desk-straight');
  const sole=hipY+(f.bottom-hy)*u,top=hipY+(f.top-hy)*u;
  slot.seatProp=null;slot.bayStoolTrace=null;slot.anchorMemory=null;
  slot.drawnX=x;slot.drawnTop=top;slot.drawnBottom=sole;slot.drawnHeight=sole-top;

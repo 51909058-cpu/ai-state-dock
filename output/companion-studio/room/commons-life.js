@@ -24,7 +24,8 @@ function paintCommons(plan,states,t){
   for(const [i,[x,y]] of signals.entries()){
     const replying=party&&gathering.beat?.active===slots[i]&&['mail','voyage'].includes(gathering.kind);
     const color=slots[i]?.id?(commonSignal(states[i])||(replying?'#fff7b6':null)):null;
-    const pulse=.5+.5*Math.sin(t*(states[i]==='waiting'?3.5:1.8)+i);
+    const stage=states[i]==='waiting'?waitingStage(slots[i]): -1;
+    const pulse=stage===2?.22:.5+.5*Math.sin(t*(stage===0?3.5:1.8)+i);
     if(mail)envelope(x,y,color);
     else{
       line(g,x,y,x,y+8,'#d89b44',1);

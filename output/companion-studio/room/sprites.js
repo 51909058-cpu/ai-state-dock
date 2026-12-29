@@ -168,37 +168,42 @@ function drawSeatProjection(image,sx,sy,sw,sh,x,y,w,h,bend,drape=0,crown=0,span=
   band(b,sh,knee,sole);
 }
 
-function fitSprite(image,index,height,anchor=.5,verticalAnchor=1,widthScale=null,cel=image){
+function fitSprite(image,index,height,anchor=.5,verticalAnchor=1,widthScale=null,cel=image,
+                   bend=residentStandardContext?.seatBend){
   const metrics=spriteMetrics.get(image);
   if(!metrics)return;
   const frame=metrics.frames[index];
   if(!frame)return;
   const width=frame.right-frame.left, tall=frame.bottom-frame.top;
   const c=residentStandardContext;
-  const scale=c?Math.min(height/metrics.restHeight,height*1.7/width):metrics.registered?height/metrics.restHeight:
+  const stride=c&&strideRig(c.key,image,index);
+  const span=stride?.span??(c?sheetSpan(c.key,image,metrics):metrics.restHeight);
+  const scale=c||metrics.registered?height/span:
     Math.min(height/Math.max(metrics.restHeight*.96,Math.min(metrics.restHeight*1.04,tall)),height*1.7/width);
-  // Optional horizontal-only scale: lets a short walking cel be stretched
-  // vertically to the common height without widening the body or head.
   const scaleX=widthScale??scale*spriteBreadth(c,image);
-  const x=metrics.registered?frame.left-metrics.cell*anchor:-width*anchor;
-  const y=metrics.registered?frame.top-image.height+7+(1-verticalAnchor)*metrics.restHeight:-tall*verticalAnchor;
+  const x=stride&&anchor===.45?frame.left-stride.pivot:metrics.registered?frame.left-metrics.cell*anchor:-width*anchor;
+  const y=stride?frame.top-stride.sole:
+    metrics.registered?frame.top-image.height+7+(1-verticalAnchor)*span:-tall*verticalAnchor;
   const fold=Math.min(c?.fold||0,tall*scale*.10);
   const rawTall=tall*scale;
   const shift=c?.timeline?stableArtOffset(c,image,x*scaleX+(frame.headCenter-frame.left)*scaleX,
-    y*scale+fold+(c.seatBend?.drop||0)):[0,0];
+    y*scale+fold+(bend?.drop||0)):[0,0];
   const left=x*scaleX+shift[0],top=y*scale+shift[1],w=width*scaleX;
-  const bend=c?.seatBend;
   const bounds=[left,top+fold+(bend?.drop||0),w,rawTall-fold];
-  const head=c&&standardSpriteHead(image,frame,scaleX);
-  if(c)c.slot.uniformHeadTrace={...head,rendered:head?.actual||0,
+  const angle=c&&standardFacing(image,c);
+  if(c)c.slot.uniformHeadTrace={angle,rendered:frame.headWidth*scaleX,
     art:residentStandardTags.get(image),body:bounds.slice(),frame:index,nominal:c.nominal};
   const draw=(a,b,dx,dy,h)=>g.drawImage(cel,frame.start+frame.left,frame.top+a,width,b-a,left+dx,top+dy,w,h);
+  if(stride&&!c.slot.position.sit){
+    const gap=height*(index%8===0?.143:.036);
+    for(const side of [-1,1])contactShade(side*gap,0,height*.097,height*.021,.53);
+  }
   if(bend){
     drawSeatProjection(cel,frame.start+frame.left,frame.top,width,tall,left,top,w,rawTall,bend,c.drape);
   }else if(c?.drape){
     // Let the skirt unfold from the waist while keeping the torso rigid.
     const waist=Math.round(tall*.70),waistY=waist*scale;
-    draw(0,waist,0,0,waistY+.03);
+    draw(0,waist,0,0,waistY);
     draw(waist,tall,0,waistY,rawTall-waistY-c.drape);
   }else if(fold<=.01)draw(0,tall,0,0,rawTall);
   else{
@@ -207,10 +212,10 @@ function fitSprite(image,index,height,anchor=.5,verticalAnchor=1,widthScale=null
     // These landmarks are normalized because the original atlases have no rig.
     const pelvis=Math.round(tall*.73),knee=Math.round(tall*.89);
     if(pelvis<=0||knee<=pelvis||knee>=tall){draw(0,tall,0,0,rawTall);return bounds;}
-    const side=head?.angle==='side';
+    const side=angle==='side';
     const pY=pelvis*scale+fold,kY=knee*scale+fold*.46;
     const bend=side?Math.min(4.5,fold*.62):0;
-    draw(0,pelvis,0,fold,pelvis*scale+.025);
+    draw(0,pelvis,0,fold,pelvis*scale);
     const band=(a,b,y0,y1,x0,x1)=>{
       for(let j=0;j<4;j++){
         const u=j/4,v=(j+1)/4,p=Math.round(lerp(a,b,u)),q=Math.round(lerp(a,b,v));

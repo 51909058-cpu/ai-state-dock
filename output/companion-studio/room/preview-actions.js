@@ -15,6 +15,7 @@ const liveTrialAvailable=()=>!displayWorker&&(offlineStudio&&!baySeatMode||socke
 function setRealtimeTrial(enabled){
   if(enabled===realtimeTrial||!realtimeTrialToggle)return;
   if(enabled){
+    deskContext.clear();
     realtimeTrialPrevious={pace:paceControl.value,demo:demoStart!==null,manual:new Map(slots.map(s=>[rosterKey(s),s.state]))};
     setDemo(false);
     realtimeTrial=true;
@@ -38,6 +39,7 @@ function setRealtimeTrial(enabled){
     }
   }
   syncQuotaResidents();
+  dailyJournal.observe();
   demoButton.disabled=liveButton.disabled=enabled;
   realtimeTrialToggle.setAttribute('aria-pressed',String(enabled));
   realtimeTrialToggle.textContent=enabled?'退出测试，恢复状态':'开启本页动作测试';

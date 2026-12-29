@@ -438,15 +438,14 @@ function paintRiceSheet(slot,height,age){
   fitSprite(art,frame,height,.45);
   return true;
 }
-// GPT has a dedicated 9-frame front-facing water cycle (lift, eyes closed,
-// sip, lower) in the night art pack. Play it instead of pinning a glass onto
-// the mid-stride walk cel; it reads as drinking at any display size.
+// Keep the original drink clock. Move the clean cup and sleeves together
+// over GPT's standing portrait rather than replaying the double exposures.
 function paintDragonDrink(slot,height,age,time){
   if(slot.id!=='gpt'||!dragonSheets.get('water'))return false;
   slot.dragonAction='water';
   // Hold the lowered original cel once the first sip has finished.
   slot.dragonStart=time-Math.min(age,3.4);
-  drawDragon(g,slot,'idle',height,time);
+  paintDragonCup(slot,height,age);
   return true;
 }
 

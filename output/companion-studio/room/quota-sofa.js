@@ -6,6 +6,7 @@ const quotaTrial=document.querySelector('#quota-trial');
 const quotaNote=document.querySelector('#quota-note');
 let quotaDemo=false,quotaSeen=false,quotaTimer=0,quotaProbe=0;
 let codexQuota={at:0,empty:false,required:[]};
+const isCodexSource=source=>/^(codex|codex-cli|gpt|gpt-desktop|chatgpt)$/i.test(source||'');
 function restoreQuota(){
   if(previewOnly)return;
   try{
@@ -54,18 +55,19 @@ function mountQuota(){
   if(!previewOnly&&!directFeed&&['127.0.0.1','localhost','[::1]'].includes(location.hostname)&&
      location.pathname==='/studio'){
     async function poll(){
-      const request=++quotaProbe;
+      const request=++quotaProbe,connection=socket;
       try{
         const response=await fetch('/usage',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(4000)});
-        if(response.ok){
-          const data=await response.json();
-          if(request===quotaProbe)updateCodexQuota(data.codex);
-        }
-      }catch{}
+        const data=response.ok?await response.json():null;
+        if(request!==quotaProbe)return;
+        const wasEmpty=codexQuota.empty;
+        const accepted=updateCodexQuota(data?.codex);
+        if(connection===socket)deskContext.update(data?.ledger,accepted&&wasEmpty&&!codexQuota.empty);
+      }catch{if(request===quotaProbe)deskContext.clear()}
       if(request===quotaProbe)quotaTimer=setTimeout(poll,5000);
     }
     poll();
-    window.addEventListener('pagehide',()=>{quotaProbe++;clearTimeout(quotaTimer)});
+    window.addEventListener('pagehide',()=>{quotaProbe++;clearTimeout(quotaTimer);deskContext.clear()});
     window.addEventListener('pageshow',e=>{if(e.persisted)poll()});
   }
   quotaTrial.addEventListener('click',()=>{
@@ -100,7 +102,7 @@ function syncQuotaResidents(){
   for(const s of slots){
     const a=s.position;
     const source=mapped?.get(s);
-    const locked=Boolean(s.id==='gpt'&&blocked&&(simulated||/^(codex|codex-cli|gpt|gpt-desktop|chatgpt)$/i.test(source||'')||
+    const locked=Boolean(s.id==='gpt'&&blocked&&(simulated||isCodexSource(source)||
       (a.quota&&!source&&rosterKey(s)==='gpt')));
     if(Boolean(a.quota)===locked)continue;
     if(locked){

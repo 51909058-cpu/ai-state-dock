@@ -14,6 +14,10 @@ const visibleSky=()=>skyControl.value==='auto'?skyAtHour(new Date().getHours()):
 let active=false,n=1,focus='gpt',hide=false,weather=0,signature='',lastID='',lastGame=null,lastTick=0;
 
 const svgs={
+ timer:'<circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m6 2 2-2M12 10v4l3 2"/>',
+ pause:'<path stroke-width="3" d="M8 5v14m8-14v14"/>',
+ play:'<path fill="currentColor" d="m7 5 11 7-11 7Z"/>',
+ journal:'<path d="M6 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 3v18M12 8h5m-5 4h3"/><path d="M2 7h3m-3 5h3m-3 5h3"/>',
  pulse:'<path d="M2 12h5l3-8 4 16 3-8h5"/>', monitor:'<rect x="2" y="4" width="20" height="14" rx="3"/><path d="M8 21h8M12 18v3"/>',
  room:'<path d="m2 11 10-9 10 9M5 9v12h14V9M10 21v-7h4v7"/>',
  solo:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/>',
@@ -82,7 +86,7 @@ function navTime(){
 function tools(){
  const langLabel=I18n.lang==='en'?'中文':'EN';
  const langTitle=I18n.lang==='en'?'切换到中文':'Switch to English';
- return '<div class="toolsUI">'+navTime()+btn('lang','<span class="langMark">'+langLabel+'</span>',langTitle,'tool langTool')+tool('pure','expand','纯画面')+tool('settings','gear','偏好设置')+'</div>'
+ return '<div class="toolsUI">'+navTime()+tool('journal','journal','今日手账')+btn('lang','<span class="langMark">'+langLabel+'</span>',langTitle,'tool langTool')+tool('pure','expand','纯画面')+tool('settings','gear','偏好设置')+'</div>'
 }
 function actions(playing=false){
  const keys=playing?['rock','rps','pat','close']:['pat','praise','rps'];
@@ -234,12 +238,13 @@ function toggleTest(){
 function buildPrefs(){
  prefs=document.createElement('dialog');prefs.id='work-config';
  prefs.setAttribute('aria-label','工作室设置');
- const groups=[['staff','住客与工位','duo'],['appearance','外观与窗景','palette'],['routine','陪伴动作','cup'],['voices','互动台词','praise'],['language','语言 / Language','cube'],['debug','调试与测试','code'],['license','素材与许可','cube']];
+ const groups=[['staff','住客与工位','duo'],['appearance','外观与窗景','palette'],['arrival','声音','sound'],['routine','陪伴动作','cup'],['voices','互动台词','praise'],['language','语言 / Language','cube'],['debug','调试与测试','code'],['license','素材与许可','cube']];
  prefs.innerHTML='<div class="configTop"><h2>'+icon('gear',19)+' 工作室设置</h2>'+tool('close','close','关闭设置')+'</div>'+
   '<div class="configGrid"><nav>'+groups.map(([k,v,i])=>btn(k,icon(i,17)+v,v)).join('')+'</nav>'+
   '<div class="configBody"><section data-group="staff"><h3>房间与住客</h3><div id="peopleHost"><div id="deskPeople"></div></div><h3>状态来源</h3><div class="bindHost"></div></section>'+
   '<section data-group="appearance"><h3>外观与窗景</h3><div class="appHost"></div><label class="toggle"><input type="checkbox" id="useRim">住客专属画框</label><label class="toggle"><input type="checkbox" id="useDrift">外景动效</label><h3>电视</h3><div class="movieHost"></div></section>'+
   '<section data-group="routine"><h3>陪伴动作</h3><div class="routineHost"></div></section>'+
+  '<section data-group="arrival" hidden></section>'+
   '<section data-group="language"><h3>语言 / Language</h3><p>界面文字切换后立即生效；剧情台词与角色语音保持原文。</p><div class="langChoices"><button type="button" data-do="lang-zh" aria-pressed="'+(I18n.lang!=='en')+'">中文</button><button type="button" data-do="lang-en" aria-pressed="'+(I18n.lang==='en')+'">English</button></div></section>'+
   '<section data-group="debug"><h3>调试与测试</h3><div class="debugHost"></div><p>测试时显示动作面板，退出后自动收起。</p><button id="toggleTest" type="button" data-do="test">进入测试</button></section>'+
   '<section data-group="license"><h3>素材与许可</h3><div class="legalHost"></div></section></div></div>';
@@ -280,6 +285,7 @@ function buildPrefs(){
  prefs.onclose=()=>syncRail();
 }
 function configure(key){
+ if(key==='arrival')arrivalVoice.focus(selection());
  for(const pane of prefs.querySelectorAll('[data-group]'))pane.hidden=pane.dataset.group!==key;
  for(const b of prefs.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.dataset.do===key));
  if(!prefs.open)prefs.showModal();
@@ -319,6 +325,7 @@ function refresh(now,force=false){
  if(!mark.hidden){mark.style.left=(body.x+body.width/2)/WIDTH*100+'%';mark.style.top=body.y/HEIGHT*100+'%'}
  const round=livingPlus.current?.round;
  if(!force&&lastID===player&&!!round===lastGame&&now>=lastTick&&now-lastTick<100)return;
+ arrivalVoice.sync();
  lastTick=now;focus=s?.id||'gpt';
  if(lastID!==player||force){frameStyle(focus);lastID=player}
  syncRail();updateCards();
@@ -351,6 +358,7 @@ function run(cmd){
  if(cmd.startsWith('tab-')){showPage(cmd.slice(4));return}
  if(cmd.startsWith('inspect')){root.classList.add('showDetail');const item=roster()[+cmd.slice(7)];if(item)chooseResident(rosterKey(item),false);updateCards();return}
   if(cmd==='staff'){lobby.toggle();return}
+  if(cmd==='journal'){dailyJournal.open();return}
   if(cmd==='lang'){I18n.toggle();return}
   if(cmd==='settings'||cmd==='routine'){configure(cmd==='settings'?'staff':cmd);return}
  if(cmd==='exitTest'){toggleTest();return}
@@ -407,6 +415,12 @@ async function mount(){
    if(!root.hidden)window.scrollTo(0,0);
  }).observe(document.body,{attributes:true,attributeFilter:['class']});
  installTide();
+ dailyJournal.mount(icon,pic);
+ focusMode.mount(qs('.tBrand'),icon);
+ const soundPanel=prefs.querySelector('[data-group=arrival]');
+ ambientAudio.mount(soundPanel,tideAudioState,tideNote);
+ arrivalVoice.mount(soundPanel,qs('.tAux'),
+   ()=>page==='room'&&!root.hidden,rosterAll);
  active=true;document.body.classList.add('manjing');refresh(performance.now(),true);
 }
 // __TIDE_SHELL__

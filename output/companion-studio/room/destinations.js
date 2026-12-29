@@ -5,6 +5,7 @@ const sofaBounds={
  attic:[986,475,461,262],glm:[165,562,340,245],qwen:[166,461,362,255],
  kimi:[1130,440,373,241],grok:[171,363,395,266],doubao:[136,411,364,244],minimax:[834,419,438,241]
 };
+const recordPlayerBox=(x,y)=>[x-102,y-79,204,143];
 function roomTargets(slot){
   const plan=roomPlan(),{seats,stations}=plan.anchors,targets=[];
   const add=(node,action,label,box,pin,show=true)=>{
@@ -36,7 +37,7 @@ function roomTargets(slot){
         add(key,'water','吃白饭',[x-98,y-116,196,158],[x,y-54]);
         add(key,'tea','喝茶',[x-92,y+43,184,78],[x,y+82]);
       }else add(key,'tea','喝茶',[x-108,y-130,216,183],[x,y-43]);
-    }else if(key==='music')add(key,'music','听唱片',[x-102,y-79,204,143]);
+    }else if(key==='music')add(key,'music','听唱片',recordPlayerBox(x,y));
     else if(key==='pet'&&slot.id==='gemini')add(key,'pet','陪猫',[x-78,y-85,156,137]);
     else if(site.actions.includes('signature')&&routineTarget(slot)[0]===key)
       add(key,'signature',routines[slot.id][0],[x-68,y-46,136,92]);
@@ -58,14 +59,29 @@ function furnitureAt(targets,x,y){
   const fits=near.length?near:targets.filter(p=>x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=p.y+p.h);
   return fits.sort((a,b)=>Math.hypot(a.cx-x,a.cy-y)-Math.hypot(b.cx-x,b.cy-y))[0];
 }
-function directTap(x,y,areas){
+function directingResident(){
+  return picking||slots.find(r=>r.id&&r.directive?.mode==='go'&&rosterKey(r)===selectedResident&&!r.directive.arrived);
+}
+function roomSoundAt(x,y){
+  const layout=photoLayout();
+  if(!layout||!document.body.classList.contains('manjing')||livingPlus.current?.round)return false;
+  const player=layout.surfaces.music;
+  if(player){
+    const [left,top,w,h]=scaleRect(recordPlayerBox(...player));
+    if(x>=left&&x<=left+w&&y>=top&&y<=top+h)return true;
+  }
+  // Match the weather mask, including gaps between panes. isPointInPath
+  // takes canvas pixels even though glassClip is drawn in world units.
+  return layout.window&&g.isPointInPath(glassClip(layout),x*canvas.width/WIDTH,y*canvas.height/HEIGHT,'evenodd');
+}
+function directTap(x,y,areas,localTap=null){
   if(areas!==hitAreas){
     areas=areas.map(r=>({...r,x:r.x*WIDTH/canvas.width,y:r.y*HEIGHT/canvas.height,width:r.width*WIDTH/canvas.width,height:r.height*HEIGHT/canvas.height}));
     x=x*WIDTH/canvas.width;y=y*HEIGHT/canvas.height;
   }
   if(x<0||y<0||x>=WIDTH||y>=HEIGHT)return;
   const key=residentAt(x,y,areas);
-  const s=picking||slots.find(r=>r.id&&r.directive?.mode==='go'&&rosterKey(r)===selectedResident&&!r.directive.arrived);
+  const s=directingResident();
   if(s&&freeToDirect(s)){
     if(testHints()&&y<52&&x>WIDTH-112){
       if(picking)cancelDirection();else endDirection(s);
@@ -84,7 +100,9 @@ function directTap(x,y,areas){
     }
   }
   if(!key&&!picking&&living.touch(x,y))return;
+  if(localTap&&!key&&!s&&roomSoundAt(x,y)&&ambientAudio.shortcut(localTap))return;
   chooseResident(key,true);
+  if(localTap&&key&&!s&&tapSession?.count===1&&tapSession.slot)arrivalVoice.greet(tapSession.slot);
 }
 function drawNavOverlay(){
   const floor=movementSurface(roomPlan());

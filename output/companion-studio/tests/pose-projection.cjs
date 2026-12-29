@@ -73,13 +73,18 @@ const fs=require('fs'),{chromium}=require('playwright-core'),{pathToFileURL}=req
  const tag=process.argv[3]||'after',base='../evidence/pose-';
  photos.forEach((data,i)=>fs.writeFileSync(base+tag+i+'.jpg',Buffer.from(data.split(',')[1],'base64')));
  fs.writeFileSync(base+tag+'.json',JSON.stringify(rows,null,2));
- const assert=require('node:assert/strict');
+ const assert=require('node:assert/strict'),reference=require('./portrait-reference.cjs');
  assert.equal(rows.length,65);
  if(tag!=='before'){
-   const file=base+'before.json',before=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):null;
+   // An old local capture can belong to a different rig. Only run the
+   // historical knee-change comparison when given that reference file.
+   const file=process.argv[4],before=file?JSON.parse(fs.readFileSync(file)):null;
    let adjusted=0;
    for(const [i,v] of rows.entries()){
      const k=[v.look,v.size,v.node].join(' ');
+     // Independent standing measurements from the original room camera.
+     const [solo,shared]=reference[v.look];
+     assert(Math.abs(v.nominal-(v.size===1?solo:shared))<.01,k+' changed stature');
      if(v.view==='front')assert(v.visible>=107&&v.visible<=113,k+' lap height '+v.visible);
      if(v.view==='away-left')assert(v.visible>=107&&v.visible<=114,k+' stool height '+v.visible);
      if(v.view==='back')assert(v.visible>=97&&v.visible<=113,k+' rear height '+v.visible);

@@ -165,82 +165,189 @@ function teaBody(slot,p,g){
  }
 }
 
-// The cup lifts both forearms. Mask only the resting hands/cuffs, using
-// the adjacent fold of each original skirt behind the moving wrist.
-// Each half is measured from the centre of the front master, in art units.
+// Original wrist registration in 200-unit master space. Only the old
+// sleeve is replaced. Continue the garment from below the wrist and the
+// hair from just outside the elbow, keeping the background transparent.
+// [inner, outer, top, bottom, mouthY, axis, shoulder, skirt edge at wrist]
 const teaCuffs={
- glm:[26,39,134,146,94],qwen:[26,46,134,147,95],kimi:[23,43,134,146,94],
- grok:[27,44,137,149,96],doubao:[26,48,134,148,93],minimax:[25,42,135,149,94]
+ glm:[23,43,122,147,92,100,15,33],qwen:[24,49,122,147,93,100,16,41],
+ kimi:[22,46,122,147,93,100,15,37],grok:[25,44,124,149,95,100,17,41],
+ doubao:[23,49,120,148,92,100,15,37],minimax:[25,43,120,150,94,100,15,31],
+ 'deepseek-amber':[24,40,110,126,87,97,13,30],
+ 'gemini-starlight':[21,37,111,136,88,93,13,22],
+ gemini:[20,37,116,138,101,92,15,27]
 };
 const teaMasters=new Map();
 function cupMaster(slot,key){
  if(teaMasters.has(key))return teaMasters.get(key);
- const source=standingFront(slot),art=styleMakeCanvas(400,400),ctx=art.getContext('2d');
+ const source=standingFront(slot),cuff=teaCuffs[key];
+ if(!cuff&&key!=='claude')return source;
+ const art=styleMakeCanvas(400,400),ctx=art.getContext('2d');
  ctx.drawImage(source,0,0);
- const [inner,outer,top,end]=teaCuffs[key];
+ if(key==='claude'){
+   // The closed book covers the left half of the bodice. The original
+   // right half has the matching seam, sash and cuff.
+   ctx.save();ctx.beginPath();ctx.rect(123,209,66,56);ctx.clip();
+   ctx.translate(378,0);ctx.scale(-1,1);ctx.drawImage(source,0,0);ctx.restore();
+   ctx.save();ctx.scale(2,2);
+   for(const side of [-1,1]){
+     ctx.save();ctx.translate(94,0);ctx.scale(side,1);
+     ctx.beginPath();ctx.moveTo(8,120);ctx.lineTo(24,118);ctx.lineTo(29,130);
+     ctx.lineTo(15,136);ctx.lineTo(7,131);ctx.closePath();ctx.clip();
+     ctx.drawImage(source,202,268,36,24,7,117,25,22);ctx.restore();
+   }
+   ctx.restore();
+   teaMasters.set(key,art);return art;
+ }
+ const [inner,outer,top,end,,axis,shoulder,edge]=cuff;
  for(const side of [-1,1]){
-   ctx.save();ctx.scale(2,2);ctx.translate(100,0);ctx.scale(side,1);
-   ctx.beginPath();ctx.moveTo(inner-5,top-4);ctx.lineTo(outer-5,top-4);
-   ctx.lineTo(outer,top+4);ctx.lineTo(outer,end);ctx.lineTo(inner,end);
-   ctx.closePath();ctx.clip();
+   ctx.save();ctx.scale(2,2);ctx.translate(axis,0);ctx.scale(side,1);
+   ctx.beginPath();ctx.moveTo(shoulder,top);ctx.lineTo(28,top);
+   ctx.lineTo(outer,end-7);
+   ctx.lineTo(outer,end-2);ctx.lineTo(Math.min(edge+1,outer),end);ctx.lineTo(inner,end);ctx.closePath();ctx.clip();
    ctx.clearRect(0,0,60,200);
-   // Continue the same seam up to the elbow, tapering into the torso.
-   // Do not reflect a second hem or a second tail behind the cup.
    ctx.scale(side,1);
-   for(let row=0;row<2*(end-top+4);row++){
-     const y=end-(row+1)*.5,delta=(end-y)*.83;
-     ctx.drawImage(source,0,end*2,400,2,-100-side*delta,y,200,.55);
+   const hair=!['grok','doubao','minimax'].includes(key);
+   const short=key==='deepseek-amber';
+   for(let y=top;y<end;y+=.5){
+     const t=(end-y)/(end-top),hem=lerp(edge,shoulder+1,t);
+     // A narrow sliver of the adjacent lock fills the space left by
+     // the extended arm. Keep open air around the shorter hairstyles.
+     if(hair){
+       // Continue the locks until they curve back into the skirt.
+       const taper=short?seatEase((t-.12)*2.6):1;
+       const width=(outer-hem)*taper,trim=width*.48;
+       const from=short?y-8:key==='glm'?y:y-4,edgeX=outer-(short?6:key==='gemini-starlight'?1:3);
+       if(width>.25)ctx.drawImage(source,2*(axis+(side<0?-edgeX-trim:edgeX)),from*2,2*trim,1,
+         side<0?-hem-width:hem,y,width,.5);
+     }
+     ctx.drawImage(source,2*(axis+(side<0?-edge:0)),2*end+Math.floor(t*5),edge*2,1,
+       side<0?-hem:0,y,hem,.5);
    }
    ctx.restore();
  }
  teaMasters.set(key,art);return art;
 }
-function teaHands(p,lift,age,raised=false){
+// The forearm starts at the sleeve. Resolve the cuff from the grip,
+// so it stays behind the fingers when the wrist turns.
+function servingArm(p,side,hx,hy,lift,raised=false){
  const [x,y,,,,,,cloth,ink,band]=p;
- const fabric=raised&&p===cups.qwen?'#514978':raised&&p===cups.kimi?'#292957':
-    raised&&p===cups.minimax?'#ffd8df':cloth;
- if(!raised&&(p===cups.claude||p===cups.glm||p===cups.minimax)){
-   rect(g,x-14,y+14,30,22,5,fabric,ink);
-   for(const d of [-1,1])disc(g,x+6*d,y+26,6,4,band,ink,.6);
-   disc(g,x,y+27,3,3,'#ffce86',ink,.8);
+ const fabric=raised&&p===cups.qwen?'#48467e':raised&&p===cups.kimi?'#2d2a5c':
+   raised&&p===cups.minimax?'#ffe2e2':raised&&p===cups.glm?'#fff8f6':cloth;
+ const ex=x+side*(22+2*lift),ey=y+(raised?38:31)-lift*(raised?6:5);
+ const sx=x+side*18,sy=y+(raised?22:17);
+ const dx=ex-hx,dy=ey-hy;
+ const angle=Math.atan2(dy,dx),reach=Math.min(5,Math.hypot(dx,dy)*.65);
+ const wx=hx+reach*Math.cos(angle),wy=hy+reach*Math.sin(angle);
+ const silk=g.createLinearGradient(ex+side*7,ey,ex-side*7,ey);
+ const fold=p===cups.glm?'#bbb4c6':p===cups.claude?'#dfb28b':p===cups['deepseek-amber']?'#c8875a':
+   p===cups.doubao?'#bcc9f3':p===cups.minimax?'#eeb0b5':ink;
+ silk.addColorStop(0,fold);silk.addColorStop(.43,fabric);silk.addColorStop(1,fabric);
+ g.save();g.lineCap='round';g.lineJoin='round';
+ g.beginPath();g.moveTo(sx,sy);g.quadraticCurveTo(ex,sy+5,ex,ey);
+ g.quadraticCurveTo(ex,ey+3,wx,wy);
+ for(const [color,size] of [[ink,14.5],[silk,12.5]]){
+   g.lineWidth=size;g.strokeStyle=color;g.stroke();
  }
- const cx=x,cy=y+lerp(20,-1,lift);
- for(const d of [-1,1]){
-   g.save();g.translate(x,y);g.scale(d,1);
-   const v=cy-y+9;
-   g.lineCap='round';g.lineJoin='round';
-   for(const [stroke,size] of [[ink,15],[fabric,12.5]]){
-     g.strokeStyle=stroke;g.lineWidth=size;g.beginPath();
-     if(raised){
-       g.moveTo(19,24);g.quadraticCurveTo(28,42,20,41);g.quadraticCurveTo(17,41,12,v);
-     }else{
-       g.moveTo(18,17);g.quadraticCurveTo(25,33,19,34);g.quadraticCurveTo(16,34,12,v);
-     }g.stroke();
-   }
-   line(g,23,23,21,30,'#ffffff66',2);
-   if(raised){
-     const cuff=lerp(v,41,.23);
-     line(g,10,cuff+1,18,cuff-1,'#fff8eb',2.8);
-     line(g,11,cuff+3,18,cuff+1,band,1.4);
-     disc(g,22,35,1.6,1.6,'#ffd586',ink,.5);
-   }else line(g,15,30,20,32,band,1.5);
-   disc(g,13,v+3,7,5,'#fff5e6',ink,1.1);
-   g.restore();
- }
- g.save();g.translate(cx,cy);
- const grad=g.createLinearGradient(-11,0,11,0);
- grad.addColorStop(0,'#ddcaba');grad.addColorStop(.35,'#fffdf2');grad.addColorStop(1,'#dccbbe');
- rect(g,-11,0,22,18,5,grad,'#513441');
- rect(g,-10,10,20,3,1,band);
- disc(g,0,0,11,3.8-lift*2,'#fff3df','#50313f',1.3);
- disc(g,0,.3,9,2.5-lift*1.9,'#b46529');
- disc(g,0,6,1.8,1.8,band);
- drinkSteam(age,{steam:'#fff6e1'},.85*(1-lift));
- for(const d of [-1,1]){
-   disc(g,d*11,8,5.1,5.2,'#ffe0cd',ink,1.15);
-   disc(g,d*9.3,6,2.9,2.5,'#ffead6',ink,.6);
- }
+ line(g,ex-side*2,ey-6,ex,ey-3,'#ffffff66',1.3);
+ g.save();g.globalAlpha*=.48;
+ line(g,ex-side*3,ey+1,ex,ey,fold,1.3);g.restore();
+ g.translate(wx,wy);g.rotate(angle);
+ rect(g,-2.8,-6.1,5.7,12.2,2.4,'#fff5e6',ink);
+ line(g,1.2,-4.2,1.2,4.2,band,1.2);
  g.restore();
+}
+function servingShadow(x,y,rx,ry){
+ g.save();g.translate(x,y);g.scale(rx,ry);
+ const shadow=g.createRadialGradient(0,0,0,.05,0,1);
+ shadow.addColorStop(0,'#201322a6');shadow.addColorStop(.62,'#30182963');shadow.addColorStop(1,'#34172200');
+ disc(g,0,0,1,1,shadow);g.restore();
+}
+// Wrap the fingers around the near edge. The thumb crosses the glaze.
+function servingHand(x,y,side,ink){
+ g.save();g.translate(x,y);g.scale(side,1);g.lineCap='round';
+ servingShadow(-2,2,7,6);
+ const skin=g.createLinearGradient(0,-4,0,5);
+ skin.addColorStop(0,'#fff2e5');skin.addColorStop(.62,'#ffe4d3');skin.addColorStop(1,'#f7bda9');
+ g.beginPath();g.moveTo(3,-3);
+ g.bezierCurveTo(-1,-8,-6,-4,-4,-2);
+ g.bezierCurveTo(-7,0,-5,4,-2,4.5);
+ g.bezierCurveTo(4,6,7,1,3,-3);
+ g.fillStyle=skin;g.fill();g.strokeStyle=ink;g.lineWidth=1;g.stroke();
+ line(g,-4,-2,-1,-1,'#c77e6d',.7);
+ line(g,-4,1,-2,1.6,'#e4a28a',.6);
+ g.restore();
+}
+function teaHands(p,lift,age,raised){
+ const [x,y]=p,ink=p[8],band=p[9];
+ const cy=y+lerp(20,-1,lift);
+ if(lift>.7){
+   // Hide the open smile as the lips meet the rim, including when
+   // the cup tips forwards and the rear rim becomes edge-on.
+   g.save();g.globalAlpha*=seatEase((lift-.7)/.3);
+   disc(g,x,y,6.5,5.3,p===cups.minimax||p===cups.grok?'#ffe4d9':'#ffebe4');g.restore();
+ }
+ // Tip the cup only once the rim has reached the lips. Its base then
+ // rises towards the viewer while the point of contact stays still.
+ const tip=drinkBeat(age).tilt,base=18-2.7*tip,rim=lerp(3.8,2,lift)-.95*tip;
+ servingShadow(x,cy+base*.7,22,16);
+ for(const d of [-1,1])servingArm(p,d,x+d*11,cy+base*.5,lift,raised);
+ g.save();g.translate(x,cy);
+ const glaze=g.createLinearGradient(-11,0,11,0);
+ glaze.addColorStop(0,'#c8aba2');glaze.addColorStop(.36,'#fffdf2');
+ glaze.addColorStop(.64,'#fff8df');glaze.addColorStop(1,'#b68f82');
+ disc(g,0,base-1,6,1.7+tip,'#e7d8c4',ink,1);
+ g.beginPath();g.moveTo(-11,0);g.quadraticCurveTo(-10,base,0,base);
+ g.quadraticCurveTo(10,base,11,0);g.closePath();
+ g.fillStyle=glaze;g.fill();g.strokeStyle=ink;g.lineWidth=1.1;g.stroke();
+ g.beginPath();g.moveTo(-7,base*.66);g.quadraticCurveTo(0,base*.88-tip*4,7,base*.66);
+ g.strokeStyle=band;g.lineWidth=1.8;g.stroke();
+ disc(g,0,0,11,rim,'#fff3df',ink,1.1);
+ if(rim>1.1){
+   disc(g,0,.3,9,rim-.9,'#ae5725');
+   line(g,-4,-.2,-1,-.4,'#f6cd7d',.8);
+ }
+ disc(g,0,base*.39,1.6,1.6,band);
+ drinkSteam(age,{steam:'#fff6e1'},.85*(1-lift));
+ for(const d of [-1,1])servingHand(d*10.4,base*.5,d,ink);
+ g.restore();
+}
+// Register the 192-unit source on the exact idle cel used by portraitMaster.
+// Blink only the eye area. The other cels move the head, hem and horns.
+function dragonFrontAction(slot,height,closed,paint){
+ drawFrontLayers(slot,height,()=>{
+   g.drawImage(standingFront(slot),0,0,200,200);
+   g.translate(100,20);g.scale(160/176,160/176);g.translate(-96,-10);
+   if(closed){
+     g.save();g.beginPath();g.roundRect(61,68,58,27,8);g.clip();
+     g.drawImage(dragonSheets.get('idle'),8*192+61,71,58,27,61,68,58,27);
+     g.restore();
+   }
+   paint();
+ });
+}
+function paintDragonCup(slot,height,age){
+ const water=dragonSheets.get('water');
+ const phase=Math.min(3.4,age),k=heldFrame(phase,dragonMotion.water);
+ const lift=seatEase((phase-.28)/.64)*(1-seatEase((phase-2.12)/.76));
+ dragonFrontAction(slot,height,k>=6,()=>{
+   // Intermediate water cels contain two cups. Use the intact grip and
+   // both hanging sleeves in frame 4, with the waist behind them.
+   const raised=()=>g.drawImage(water,4*192,0,192,192,0,0,192,192);
+   g.save();g.beginPath();g.moveTo(78,117);g.lineTo(94,117);
+   g.lineTo(108,140);g.lineTo(86,142);g.lineTo(69,139);g.closePath();g.clip();
+   raised();g.restore();
+   g.translate(1.5*(1-lift),17.5*(1-lift));
+   servingShadow(87,113,18,9);
+   g.beginPath();
+   g.moveTo(75,99);g.lineTo(76,95);g.quadraticCurveTo(86,91,97,95);
+   g.lineTo(97,99);g.quadraticCurveTo(122,106,121,143);
+   g.quadraticCurveTo(98,142,94,114);
+   g.lineTo(80,114);g.quadraticCurveTo(76,141,55,143);
+   g.quadraticCurveTo(52,109,75,99);
+   g.closePath();g.clip();raised();
+ });
+ slot.teaTrace={key:'gpt',k,close:Number(k>=6),rimOffset:(16.5-17.5*lift)*height/176};
 }
 function paintFrontTea(slot,height,age){
  const key=outfitKey(slot),p=cups[key];
@@ -248,59 +355,74 @@ function paintFrontTea(slot,height,age){
  const k=heldFrame(Math.min(3.4,age),dragonMotion.water);
  const lift=k/8,close=seatEase((lift-.60)/.36);
  const nominal=height/160;
- frontBody(slot,height,p,close,()=>teaHands(p,lift,age),!!frontCuts[key]);
+ frontBody(slot,height,p,close,()=>teaHands(p,lift,age,!!frontCuts[key]),!!frontCuts[key],true);
  slot.teaTrace={key,k,close,rimOffset:(20-21*lift)*nominal};
  return true;
 }
 // Tea and rice use one portrait, with the same soles, face, hem and tail.
-function frontBody(slot,height,p,closed,drawHands,raised=false){
- const unit=height/160;
- g.save();
- g.scale(unit*outfitBreadth(outfitKey(slot),'water'),unit);
+function frontBody(slot,height,p,closed,drawHands,raised=false,holding=raised){
  const key=outfitKey(slot);
- g.translate(-100+(frontCuts[key]?0:(100-p[0])*.6),-180);
- g.drawImage(raised?cupMaster(slot,key):standingFront(slot),0,0,200,200);
- teaFace(g,p,closed,key);
- if(raised)g.translate(100-p[0],teaCuffs[key][4]-p[1]);
- drawHands();
- g.restore();
+ drawFrontLayers(slot,height,()=>{
+   g.drawImage(holding?cupMaster(slot,key):standingFront(slot),0,0,200,200);
+   teaFace(g,p,closed,key);
+   if(raised)g.translate(100-p[0],teaCuffs[key][4]-p[1]);
+   drawHands();
+ });
 }
 function frontMeal(slot,height,age){
  const p=cups[outfitKey(slot)];
  if(!p)return false;
  const {lift,scoop,chew,bite,phase,active}=riceMealPose(age);
  const closed=seatEase((lift-.68)/.32);
+ // After the bite, clear the lips before chewing. The spoon returns
+ // empty. At the end of the third bite leave the bowl empty, too.
+ const transfer=active?seatEase((phase-1.27)/.19):0;
+ const retreat=transfer*lift;
+ const taken=!active&&age>=10.24?3:bite-1+(active?seatEase((phase-.46)/.38):0);
  frontBody(slot,height,p,closed,()=>{
-   const [x,y,,,,,,cloth,ink,band]=p;
+   const [x,y]=p,ink=p[8],band=p[9];
    const bx=x+6,by=y+24-2*lift;
-   const tipX=lerp(bx-5,x,lift)+scoop*3,tipY=lerp(by-4,y+1+chew,lift)+scoop*4;
+   const tipX=lerp(bx-5,x,lift)+scoop*3-7*retreat;
+   const tipY=lerp(by-4,y,lift)+scoop*4+8*retreat;
    const gripX=tipX-19-3*lift,gripY=tipY+7*lift-5;
-   const skin='#ffdec3';
+   if(retreat>0){
+     g.save();g.globalAlpha*=retreat;
+     disc(g,x,y,6,4.7,p===cups['deepseek-amber']?'#ffe2d4':'#ffebe4');
+     disc(g,x,y+chew,1.7+chew,.55,'#b27162');g.restore();
+   }
    g.lineCap='round';
-   const arm=(side,tx,ty)=>{
-    for(const [color,w] of [[ink,15],[cloth,12]]){
-     g.beginPath();g.moveTo(x+side*18,y+17);
-     g.quadraticCurveTo(x+side*29,y+39,tx,ty);g.strokeStyle=color;g.lineWidth=w;g.stroke();
-    }
-    disc(g,tx,ty+2,6,6,'#fff4e7',ink,1);
-   };
-   arm(1,bx+15,by+7);arm(-1,gripX,gripY+2);
+   servingShadow(bx,by+10,23,13);
+   servingArm(p,1,bx+15,by+7,.12*lift);
+   servingArm(p,-1,gripX,gripY,lift);
    g.save();g.translate(bx,by);
    const glaze=g.createLinearGradient(-17,0,17,0);
    glaze.addColorStop(0,p===cups.dsh?'#bca78c':'#bac6df');glaze.addColorStop(.4,'#fffef4');glaze.addColorStop(1,p===cups.dsh?'#cfbfa7':'#b2c0db');
    rect(g,-8,12,16,4,2,band,ink,1);
    g.beginPath();g.moveTo(-18,0);g.bezierCurveTo(-16,19,16,19,18,0);g.closePath();
    g.fillStyle=glaze;g.fill();g.strokeStyle=ink;g.lineWidth=1.4;g.stroke();
-   disc(g,0,0,18,5,band,ink,1);
-   const amount=8-(bite-1)*1.7-1.6*(active&&phase>.54?seatEase((phase-.54)/.4):0);
-   disc(g,0,-1,15,amount,'#fffef1','#d2c5af',.7);
-   for(let i=-2;i<=2;i++)disc(g,i*5,-amount*(1-.12*i*i),3,1.7,'#fffdf4');
+   disc(g,0,0,18,5,band,ink,1);disc(g,0,0,16.7,4.1,'#d4c3a9');
+   if(taken<3){
+     const amount=7.3-1.7*taken;
+     g.save();g.globalAlpha*=Math.min(1,(3-taken)*3);
+     disc(g,0,-1,15,amount,'#fffef1','#d2c5af',.7);
+     for(let i=-2;i<=2;i++)disc(g,i*5,-amount*(1-.12*i*i),3,1.7,'#fffdf4');
+     g.restore();
+   }
    g.beginPath();g.arc(0,-16,26,1.12,2.02);g.strokeStyle=band;g.lineWidth=1.8;g.stroke();
-   disc(g,15,6,5,5,skin,ink,1);g.restore();
+   servingHand(15,6,1,ink);g.restore();
+   servingShadow(tipX,tipY+2,8,4);
    line(g,gripX-4,gripY-1,tipX,tipY,ink,4);line(g,gripX-4,gripY-1,tipX,tipY,'#efbb79',2);
    disc(g,tipX,tipY,5,2.6,'#dbac75',ink,1);
-   if(active&&phase>.26&&phase<1.5)disc(g,tipX,tipY-2,4.4,2.6,'#fffdf4','#cebb9f',.6);
-   disc(g,gripX,gripY,5.3,5,skin,ink,1);
- });
+   if(active&&phase>.26&&phase<1.46){
+     g.save();g.globalAlpha*=seatEase((phase-.26)/.17)*(1-transfer);
+     disc(g,tipX,tipY-2,4.4,2.6,'#fffdf4','#cebb9f',.6);g.restore();
+   }
+   // The near mound occludes the dipping spoon, then reveals it.
+   if(scoop>0){
+     g.save();g.globalAlpha*=scoop;
+     disc(g,tipX,tipY+2,6,2.6,'#fffef1');g.restore();
+   }
+   servingHand(gripX,gripY,-1,ink);
+ },false,true);
  return true;
 }

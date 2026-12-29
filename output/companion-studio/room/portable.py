@@ -42,6 +42,19 @@ sources.update({name: root / name for name in runtime})
 for name, field in [(app,"sha256"), (book,"guideSha256")]:
     if hashlib.sha256(sources[name].read_bytes()).hexdigest() != report[field]:
         raise ValueError("Please regenerate evidence/report.json for " + name)
+# Strip the optional local bank from the archived copy only.
+page = sources[app].read_bytes()
+start = page.index(b"const STUDIO_GREETINGS = ")
+end = page.index(b"\n", start)
+if page[end-1:end] == b"\r":
+    end -= 1
+public = page[:start] + b"const STUDIO_GREETINGS = STUDIO_ORIGINAL;" + page[end:]
+overrides = {app: public}
+if public != page:
+    # Preserve the fingerprint of the tested source, and identify the sanitized copy separately.
+    report["packagedSha256"] = hashlib.sha256(public).hexdigest()
+    report["packagedChange"] = "Local greetings excluded"
+    overrides["验证摘要.json"] = json.dumps(report, ensure_ascii=False, indent=2).encode("utf-8")
 intro = """栖光工作室　·　AI State Dock　/　2026.12.21
 
 请先完整解压便携包。
@@ -90,12 +103,15 @@ draft = out.with_suffix(".build")
 with ZipFile(draft,"w") as archive:
     archive.writestr("先读我.txt",intro.encode("utf-8-sig"))
     for name, src in sources.items():
-        archive.write(src, name, compress_type=ZIP_DEFLATED if name.endswith(".html") else ZIP_STORED)
+        if name in overrides:
+            archive.writestr(name, overrides[name], compress_type=ZIP_DEFLATED)
+        else:
+            archive.write(src, name, compress_type=ZIP_DEFLATED if name.endswith(".html") else ZIP_STORED)
 with ZipFile(draft) as archive:
     if archive.testzip() or set(archive.namelist()) != set(sources) | {"先读我.txt"}:
         raise ValueError("Incomplete archive")
     for name, src in sources.items():
-        if archive.read(name) != src.read_bytes():
+        if archive.read(name) != (overrides[name] if name in overrides else src.read_bytes()):
             raise ValueError("Mismatch " + name)
     if "--verify" in sys.argv:
         with TemporaryDirectory(dir=root/"evidence") as scratch:

@@ -70,6 +70,7 @@ const livingPlus=(()=>{
  function perform(s,kind,t=performance.now()){
    if(!available(s,kind,t))return false;
    const id=deskPersona(s),pat=kind==='pat';
+   if(pat)ambientAudio.effect('pat');
    const n=pat&&t-(s.lastPat??-Infinity)<20000&&s.patId===id?s.patCount+1:1;
    s.lastPat=pat?t:undefined;s.patId=id;s.patCount=n;
    const variant=pat&&(id==='grok'?n%3===0:id==='glm'&&n>1);
@@ -77,6 +78,7 @@ const livingPlus=(()=>{
    selectedResident=rosterKey(s);tapSession=null;reply=null;s.scrollAt=null;
    now=t;show(s,kind,affection.text(s,kind,n),kind==='pat'?2300:kind==='praise'?2500:8000,variant);
    if(kind==='rps')rps.start(cue);
+   else dailyJournal.record(kind);
    cue.third=n%3===0;cue.source=s.message?.source;
    return true;
  }
@@ -246,11 +248,12 @@ const livingPlus=(()=>{
    }
    const interrupt=people.some(s=>s.reaction||responseFor(s,s.eggState,t)||s.after||
      tapSession?.slot===s&&tapSession.interact&&t-tapSession.at<2750);
+   if(focusMode.quiet&&!affection.is(cue))cue=null;
    if(affection.is(cue)){
      if(!careIdle(cue.s)||cue.source!==cue.s.message?.source||responseFor(cue.s,cue.s.eggState,t))cue=null;
    }else if(interrupt||living.prop)cue=null;
    if(cue?.round)rps.tick(cue,t);
-   const free=!stop&&!interrupt&&!living.prop&&(!living.duet||now>=living.duet.end);
+   const free=!focusMode.quiet&&!stop&&!interrupt&&!living.prop&&(!living.duet||now>=living.duet.end);
    let replacement=null;
    for(const [i,s] of people.entries()){
      const id=deskPersona(s),st=s.eggState,prev=s.plusState,k=key(s);
@@ -373,5 +376,6 @@ const livingPlus=(()=>{
    if(affection.is(cue))return cue.s===s&&careIdle(s)?cue.text:null;
    return cue?.s===s&&!blocked()&&!s.after&&!sharedActivityCue(s)?cue.text:null;
  }
- return {mount,frame,still,pat,perform,available,playKey,cancelCare,headroom,actor,paint,windowArt,spoken,tap,line:lineFor,speaking:()=>!!cue,get current(){return cue},get season(){return {snow,confetti,streak}}};
+ return {mount,frame,still,pat,perform,available,playKey,cancelCare,headroom,actor,paint,windowArt,spoken,tap,line:lineFor,speaking:()=>!!cue,get current(){return cue},get season(){return {snow,confetti,streak}},
+   get todayCranes(){return visitDay===new Date().toDateString()?streak:0}};
 })();

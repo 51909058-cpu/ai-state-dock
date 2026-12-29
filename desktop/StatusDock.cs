@@ -127,6 +127,7 @@ internal sealed class StatusDockWindow : Form
                 if (lifetime.IsCancellationRequested) return;
                 view.CoreWebView2.Settings.IsStatusBarEnabled = false;
                 view.CoreWebView2.Settings.AreHostObjectsAllowed = false;
+                view.CoreWebView2.Settings.IsWebMessageEnabled = true;
                 view.CoreWebView2.NavigationStarting += delegate(object _, CoreWebView2NavigationStartingEventArgs request)
                 {
                     Uri target;
@@ -165,6 +166,9 @@ internal sealed class StatusDockWindow : Form
                     if (result.IsSuccess) loading.Visible = false;
                     else ShowProblem("状态台页面加载失败，请重试。");
                 };
+                string studio = new Uri(Dashboard, "studio").AbsoluteUri;
+                await WaitingWindow.Attach(view, source => source == studio,
+                    () => !lifetime.IsCancellationRequested && !loading.Visible);
             }
             if (!lifetime.IsCancellationRequested) view.CoreWebView2.Navigate(Dashboard.AbsoluteUri);
         }

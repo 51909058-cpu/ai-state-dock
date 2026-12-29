@@ -13,6 +13,7 @@ if (not re.fullmatch(r'(?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){3}', ver
     raise SystemExit('QIGUANG_VERSION must be four numeric parts, e.g. 2026.12.28.1.')
 room = Path(__file__).resolve().parent
 root = room.parent
+desktop = room.parents[2] / 'desktop'
 sdk = root.parent / 'windows'
 out = root / '栖光实时陪伴.exe'
 csc = Path(os.environ['WINDIR']) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
@@ -32,7 +33,8 @@ with TemporaryDirectory(dir=root) as temp:
                     '/platform:x64', '/win32icon:../../../desktop/StatusDock.ico', '/out:' + str(out),
                     *['/reference:' + str(root / lib) for lib in libs], '/reference:System.Net.Http.dll',
                     '/reference:System.Web.Extensions.dll', '/reference:System.Management.dll',
-                    str(metadata), 'RunningClients.cs', 'LiveCompanion.cs'], cwd=room, check=True)
+                    str(metadata), str(desktop / 'CodexWindows.cs'), str(desktop / 'WaitingWindow.cs'),
+                    'RunningClients.cs', 'LiveCompanion.cs'], cwd=room, check=True)
 if '--check' in sys.argv:
     opts = subprocess.STARTUPINFO()
     opts.dwFlags |= subprocess.STARTF_USESHOWWINDOW

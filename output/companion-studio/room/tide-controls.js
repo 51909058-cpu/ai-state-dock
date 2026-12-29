@@ -13,7 +13,8 @@ function tPanelInput(kind){
  if(kind==='mute'){if(tVolume){tVolBefore=tVolume;tVolume=0}else tVolume=tVolBefore||4}
  else if(kind==='up'||kind==='down')tVolume=Math.max(0,Math.min(7,tVolume+(kind==='up'?1:-1)));
  else panelInput.receive({action:kind},tFrame);
- if(tVolume)tideTapSound(kind==='knock'?860:370+tVolume*47);
+ if(['mute','up','down'].includes(kind))ambientAudio.setVolume(tVolume);
+ if(tVolume&&!['knock','pat'].includes(kind))tideTapSound(370+tVolume*47);
  refresh(performance.now(),true);
 }
 function tBoard(){
