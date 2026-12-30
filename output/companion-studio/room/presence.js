@@ -189,6 +189,7 @@ function refreshPresence(states=slots.map(slot=>slot.state)) {
   const i=slots.findIndex(slot=>slot.id&&rosterKey(slot)===selectedResident);
   residentDetail.hidden=i<0;
   affection.card(slots[i]);
+  residentLife.card(slots[i]);
   const portraitPanel=document.querySelector('#gpt-portrait-panel');
   portraitPanel.hidden=i<0;
   if(i>=0){

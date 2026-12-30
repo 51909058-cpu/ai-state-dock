@@ -78,7 +78,10 @@ const livingPlus=(()=>{
    selectedResident=rosterKey(s);tapSession=null;reply=null;s.scrollAt=null;
    now=t;show(s,kind,affection.text(s,kind,n),kind==='pat'?2300:kind==='praise'?2500:8000,variant);
    if(kind==='rps')rps.start(cue);
-   else dailyJournal.record(kind);
+   else{
+     dailyJournal.record(kind);
+     residentLife.signal(id,kind);
+   }
    cue.third=n%3===0;cue.source=s.message?.source;
    return true;
  }
@@ -248,12 +251,13 @@ const livingPlus=(()=>{
    }
    const interrupt=people.some(s=>s.reaction||responseFor(s,s.eggState,t)||s.after||
      tapSession?.slot===s&&tapSession.interact&&t-tapSession.at<2750);
-   if(focusMode.quiet&&!affection.is(cue))cue=null;
+   const hush=focusMode.quiet||residentLife.quiet();
+   if(hush&&!affection.is(cue))cue=null;
    if(affection.is(cue)){
      if(!careIdle(cue.s)||cue.source!==cue.s.message?.source||responseFor(cue.s,cue.s.eggState,t))cue=null;
    }else if(interrupt||living.prop)cue=null;
    if(cue?.round)rps.tick(cue,t);
-   const free=!focusMode.quiet&&!stop&&!interrupt&&!living.prop&&(!living.duet||now>=living.duet.end);
+   const free=!hush&&!residentLife.speaking&&!stop&&!interrupt&&!living.prop&&(!living.duet||now>=living.duet.end);
    let replacement=null;
    for(const [i,s] of people.entries()){
      const id=deskPersona(s),st=s.eggState,prev=s.plusState,k=key(s);

@@ -5,6 +5,7 @@ import hashlib
 import json
 from html import escape
 from pathlib import Path
+from life_data import load_life_data
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "assets"
@@ -101,6 +102,9 @@ if "--local-voices" in sys.argv:
 sources.append("const STUDIO_GREETINGS = " + selected + ";")
 eggs = json.loads((ROOT / "part-b-data.json").read_text(encoding="utf-8"))
 sources.append("const LIVING_DATA = " + json.dumps(eggs, ensure_ascii=False).replace("<", r"\u003c") + ";")
+sources.append("const LIFE_DATA = " + json.dumps(load_life_data(ROOT), ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c") + ";")
+
+
 def bundle_script(name):
     text = (ROOT / name).read_text(encoding="utf-8-sig")
     if name == "manjing.js":
@@ -123,10 +127,14 @@ for marker, filename in (("@coast", "shore.png"), ("@midnight", "night.png")):
 sources.extend(bundle_script(name) for name in (
     "i18n.js", "ambient-audio.js", "arrival-voice.js", "navigation.js", "stations.js", "cast.js", "character-standard.js", "resident-motion.js", "room.js", "screen-art.js", "furniture.js", "movement.js", "sofa-depth.js", "front-knees.js", "sprites.js", "dragon.js",
     "room-decor.js", "window-motion.js", "window-reels.js", "studio-layouts.js", "personal-homes.js", "atelier.js", "quad-study.js", "common-rooms.js", "commons-life.js", "common-actions.js", "home-light.js", "room-signatures.js", "resident-style-lock.js", "apartments.js", "shared-activities.js", "presence.js",
-    "preview-actions.js", "panel-input.js", "display.js", "bay-driver.js", "bay-seat.js", "stool-motion.js", "bay-chair.js", "stable-motion.js", "personal-details.js", "tea.js", "front-pose.js", "companions.js", "profile-seat.js", "life.js", "quota-sofa.js", "context-feedback.js", "interactions.js", "destinations.js", "reactions.js", "dialogue.js", "moments.js", "living-eggs.js", "rps-game.js", "affection.js", "living-plus.js", "local-roster.js", "daily-journal.js", "instant-card.js", "focus-mode.js", "waiting-window.js", "manjing.js", "studio.js",
+    "preview-actions.js", "panel-input.js", "display.js", "bay-driver.js", "bay-seat.js", "stool-motion.js", "bay-chair.js", "stable-motion.js", "personal-details.js", "tea.js", "front-pose.js", "companions.js", "profile-seat.js", "life.js", "quota-sofa.js", "context-feedback.js", "interactions.js", "destinations.js", "reactions.js", "dialogue.js", "moments.js", "living-eggs.js", "rps-game.js", "affection.js", "living-plus.js", "local-roster.js", "daily-journal.js", "instant-card.js", "focus-mode.js", "waiting-window.js",
+    "life-ledger.js", "resident-life.js", "life-keepsakes.js", "life-book.js", "life-collection.js", "life-photo.js", "life-clips.js",
+    "manjing.js", "studio.js",
 ))
 template = (ROOT / "studio.html").read_text(encoding="utf-8-sig")
-template = template.replace("</style>", (ROOT / "manjing.css").read_text(encoding="utf-8") + "\n" + tide + "\n</style>")
+life_styles = "\n".join((ROOT / file).read_text(encoding="utf-8") for file in
+                        ("life-book.css", "life-collection.css", "life-photo.css"))
+template = template.replace("</style>", (ROOT / "manjing.css").read_text(encoding="utf-8") + "\n" + tide + "\n" + life_styles + "\n</style>")
 if "--room-only" not in sys.argv:
     make_guide(anchors, webp)
 template = template.replace("<!-- Upstream license -->", escape((ASSETS / "apartments/ZysinESP-LICENSE.txt").read_text(encoding="utf-8")))

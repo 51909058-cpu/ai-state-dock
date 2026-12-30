@@ -264,7 +264,10 @@ function advanceGathering(slots,available,t,mode,random,realTime){
   }
   if(phase==='active'){
     const elapsed=realTime-gathering.realStarted;
-    if(t>=until&&(!['musicCircle','stars','mail','voyage'].includes(kind)||elapsed>=14)&&(kind==='story'?elapsed>=12:kind!=='chat'||elapsed>=9)){finishGathering(slots,t,11);return;}
+    if(t>=until&&(!['musicCircle','stars','mail','voyage'].includes(kind)||elapsed>=14)&&(kind==='story'?elapsed>=12:kind!=='chat'||elapsed>=9)){
+      if(!gathering.trial)residentLife.together(remaining,'activity');
+      finishGathering(slots,t,11);return;
+    }
     if(kind==='board'){
       const turn=Math.floor(elapsed/6);
       if(turn!==gathering.turn){gathering.turn=turn;gathering.turnAt=realTime;}
@@ -375,7 +378,7 @@ function updateSharedActivities(layout,slots,states,t,mode,testing=false,random=
   if(!layout?.social)return;
   // Release autonomous groups through the usual seat/route controller.
   // Keep explicit rehearsals and user orders under their own controllers.
-  if(focusMode.quiet&&!previewTrial){
+  if((focusMode.quiet||residentLife.quiet())&&!previewTrial){
     if(gathering)finishGathering(slots,t,8);
     if(codingTogether){
       for(const s of codingTogether.members){
@@ -418,7 +421,7 @@ function sharedMedia(){
 }
 
 function sharedActivityCue(slot){
-  if(focusMode.quiet)return '';
+  if(focusMode.quiet||residentLife.quiet())return '';
   if(slot.position.socialLine)return slot.position.socialLine;
   if(gathering?.cheer?.speaker===slot&&gathering.members.includes(slot))return cueDefaults.cheer;
   return codingTogether?.speaker===slot?codingTogether.line:'';

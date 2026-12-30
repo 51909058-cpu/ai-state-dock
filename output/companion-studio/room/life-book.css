@@ -1,0 +1,123 @@
+/* The shortcut sits on Tide's existing divider, leaving the dial and keys in place. */
+#demoUI.tide .tLine.lbRoot{opacity:1;z-index:2}
+#demoUI.tide .lbRoot:before{display:none}
+#demoUI.tide .lbRoot .lbOpen,#demoUI.tide .lbInvite{
+ position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;
+ gap:.54cqw;white-space:nowrap;border:1px solid #d4c6a4;border-radius:4cqw;color:#176b66;
+ background:linear-gradient(#fffefa,#faf3d9);font:750 1.12cqw/1.2 var(--sans);
+ box-shadow:0 .21cqw .32cqw #7256272b,inset 0 1px #fff;padding:.55cqw 1.18cqw;min-height:2.68cqw
+}
+#demoUI.tide .lbOpen .lbIcon{display:flex;color:#ce832d}
+#demoUI.tide .lbOpen .lbIcon svg{width:1.37cqw;height:1.37cqw}
+#demoUI.tide .lbOpen:hover{border-color:#76aea1;box-shadow:0 2px 7px #508f7a40}
+#demoUI.tide .lbRoot:has(.lbInvite:not([hidden])) .lbOpen,#demoUI.tide .lbRoot [hidden]{display:none}
+#demoUI.tide .lbInvite{gap:0;padding:.23cqw;background:#fffaf0}
+#demoUI.tide .lbInvite button{background:transparent;color:#197771;font:inherit;min-height:2.2cqw;border:0;border-radius:4cqw;padding:0 .68cqw}
+#demoUI.tide .lbInvite button:first-child{color:white;background:#197771}
+#demoUI.tide .lbInvite button:last-child{color:#876947}
+#demoUI.tide.midnight .lbRoot .lbOpen{background:linear-gradient(#284962,#21334b);border-color:#76a2af;color:#d1f2e8}
+@media (max-width:760px) and (orientation:portrait),(max-width:599px){
+ #demoUI.tide .tLine.lbRoot{width:100%!important;height:9.6cqw;background:none;transform:none;grid-column:1;grid-row:2}
+ #demoUI.tide .lbRoot .lbOpen,#demoUI.tide .lbInvite{font-size:3.1cqw;gap:1.2cqw;padding:1cqw 2cqw;min-height:9.4cqw;border-radius:8cqw}
+ #demoUI.tide .lbOpen .lbIcon svg{width:4cqw;height:4cqw}
+ #demoUI.tide .lbRoot .lbInvite{white-space:normal;flex-wrap:wrap;width:105%;gap:.35cqw;padding:.5cqw}
+ #demoUI.tide .lbInvite button{min-height:6cqw;padding:0 1.2cqw}
+}
+@media(max-width:760px) and (min-height:641px),(max-width:640px){
+ #work-config:has([data-do=together]) nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #work-config:has([data-do=together]) nav button{white-space:normal;line-height:1.18;overflow-wrap:anywhere;min-width:0}
+ html[lang=en] #work-config:has([data-do=together]) nav svg{display:none}
+}
+#resident-memory{font-size:13px;margin:8px 0}
+#resident-memory p{white-space:pre-line}
+#life-book{--brass:#bd8844;--sea:#146f6b;--ink:#28494b;--edge:#e4d7bb;color:var(--ink);background:#fffaf0;
+ padding:0;width:min(510px,94vw);max-width:94vw;max-height:92dvh;border-radius:24px;border:1px solid #f7e9c7;
+ box-shadow:0 25px 90px #062e3490,0 0 0 5px #fff9e635;overflow:hidden;text-align:left;
+ font:500 14px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif;color-scheme:light}
+#life-book[open]{display:flex;flex-direction:column}
+#life-book::backdrop{background:#102c33a6;backdrop-filter:blur(5px)}
+#life-book *{box-sizing:border-box}
+#life-book :is(h2,h3,p){margin:0;color:inherit;letter-spacing:normal}
+#life-book small{font-size:12px;color:#746750}
+#life-book button,#daily-journal .lbJournal,#work-config [data-group=together] button,.lifeClip button{
+ color:#166a64;background:#fffdf5;border:1px solid #d9cda9;border-radius:11px;min-height:34px;font:650 13px/1.3 "Segoe UI","Microsoft YaHei UI",sans-serif;
+ padding:6px 11px;box-shadow:0 2px 2px #5843270b;cursor:pointer}
+#life-book button:hover:not(:disabled),#life-book button[aria-pressed=true]{border-color:#84b7a7;color:#11655e;background:#e1f0e7}
+#life-book button:focus-visible{outline:2px solid #d38c2c;outline-offset:1px}
+#life-book button:disabled{opacity:.52;cursor:default}
+#life-book :is(.lbTop,.lbTip,.lbHeading,.lbGoal,.lbFoot,.lbPair,.lbRow,.lbHistoryRow),.lbPref,.lifeClip .lbRow{
+ display:flex;align-items:center;justify-content:space-between;gap:10px}
+#life-book .lbTop{padding:18px 21px 14px;background:linear-gradient(105deg,#d5ece3,#f9efcc);border-bottom:1px solid #e6d7b8}
+#life-book .lbTip{justify-content:flex-start;flex:1;gap:13px}
+#life-book .lbFace{display:block;flex:none;width:58px;height:58px;border-radius:50%;background:radial-gradient(#9bdacb,#519990);overflow:hidden;border:2px solid #fffef8;box-shadow:0 1px 5px #536e6552}
+#life-book .lbFace img{width:100%;height:100%;object-fit:contain}
+#life-book .lbTitle h2{font-size:21px;font-weight:800;line-height:1.3}
+#life-book .lbTitle span{font-size:13px;color:#4d6862}
+#life-book .lbStamp{margin-left:auto;color:#8b561c;background:#fff9e4;border:1px solid #e4cc93;border-radius:25px;font-weight:700;display:flex;gap:6px;padding:6px 12px;white-space:nowrap}
+#life-book .lbIcon{display:flex;align-items:center;justify-content:center}
+#life-book .lbIcon svg{width:18px;height:18px}
+#life-book .lbClose{padding:8px;border-radius:50%}
+#life-book .lbTabs{display:flex;flex:none;gap:2px;background:#f4eddc;border-bottom:1px solid var(--edge);padding:6px 12px}
+#life-book .lbTabs button{flex:auto;display:block;font-size:14px;border:1px solid transparent;background:transparent;box-shadow:none;color:#6d6655;padding:6px 5px}
+#life-book .lbTabs button[aria-pressed=true],#life-book .lbTabs button[aria-pressed=true]:hover{background:var(--sea);color:#fffdf5;box-shadow:0 2px 4px #1b514630}
+#life-book .lbSheet{padding:18px 22px;overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-color:#bfccba transparent;scrollbar-width:thin}
+#life-book .lbGoal{background:linear-gradient(105deg,#fcf0cc,#faf2df);border:1px solid #ead4a7;padding:11px 15px;border-radius:14px}
+#life-book .lbGoal.done{background:#e6f2e7;border-color:#b0d5c1}
+#life-book .lbGoal b{display:block;font-size:16px;color:#674822}
+#life-book .lbSeal{white-space:nowrap;font-size:12px;color:#926029;font-weight:700;border:1px dashed #d7af74;border-radius:9px;padding:4px 9px}
+#life-book .lbGoal.done :is(b,.lbSeal){color:#146457;border-color:#84b7a7}
+#life-book .lbHeading{margin:16px 0 9px}
+#life-book .lbHeading:first-child{margin-top:0}
+#life-book .lbHeading h3{font-size:15px}
+#life-book .lbTags,#life-book .lbTray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#life-book .lbTags button{background:#fffdf7;border-color:#e2d8c4;padding:6px 3px}
+#life-book .lbCustom{margin-top:11px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 8px}
+#life-book input[type=text],#work-config .lbPref input{background:#fffef9;border-radius:10px;color:#38554e;border:1px solid #ddcfb8;font-size:13px;padding:8px 11px;min-width:0;width:100%}
+#life-book .lbCustom button{background:var(--sea);color:white}
+#life-book .lbConsent{display:flex;align-items:center;gap:6px;grid-column:1/-1;font-size:12px;color:#706553;cursor:pointer}
+#life-book .lbConsent input{margin:0;accent-color:#197771;width:15px;height:15px}
+#life-book .lbTray{grid-template-columns:repeat(6,minmax(0,1fr))}
+#life-book .lbTray button{padding:5px 0 7px;font-size:12px;background:#fdf3df;border-color:#e7d5af;color:#684826}
+#life-book .lbTray canvas{display:block;width:46px;max-width:90%;height:auto;aspect-ratio:auto;background:none;box-shadow:none;border:none;border-radius:0;margin:0 auto 4px}
+#life-book .lbReply{padding:10px 13px;background:#e7f3ea;margin-top:10px;border-radius:0 12px 12px 12px;border-left:3px solid #5fa88f;color:#295348;overflow-wrap:anywhere}
+#life-book .lbReply .lbDone{color:#875624}
+#life-book .lbFoot{padding:9px 21px;border-top:1px solid var(--edge)}
+#life-book .lbFoot button,#life-book .lbHistoryRow button{padding:5px 7px;min-height:29px;font-size:12px}
+#life-book .lbHistoryRow{padding:8px 0;border-bottom:1px dashed var(--edge)}
+#life-book .lbHistoryRow>div{flex:1;overflow-wrap:anywhere}
+#life-book .lbHistoryRow.isHere{background:#f9edc2}
+#life-book .lbRow{margin-top:14px;flex-wrap:wrap}
+#life-book .lbDelete,#work-config .lbDelete{color:#99483e}
+#life-book .lbConfirm,#work-config .lbConfirm{background:#ffe3d2}
+#life-book .lbPair{justify-content:flex-start;padding:7px 0}
+#life-book .lbPair .lbFace{width:39px;height:39px}
+#life-book .lbPair small{display:block}
+#life-book .lbPair .lbSeal{margin-left:auto}
+#life-book .lbEmpty{font-size:13px;color:#6b695a;padding:14px 0}
+#life-book .lbSecret{background:#f8edcf;padding:12px;margin:8px 0;border-radius:4px 12px 12px 4px;box-shadow:inset 3px 0 #dbb571}
+#life-book .lbSecret b{color:#b5793d;font:700 15px Georgia;margin-right:11px}
+#life-book .locked{filter:grayscale(.6);color:#7e776a}
+#work-config .lbPref,.lifeClip .lbRow{margin:12px 0;flex-wrap:wrap}
+#work-config .lbPref input{flex:1;min-width:120px}
+#work-config .lbPref button{flex:none}
+#daily-journal .lbJournal{margin-top:12px}
+#resident-memory summary,.lifeClip summary{cursor:pointer;font-weight:700}
+.lifeClip{margin:14px 0 0}
+.lifeClip p{font-size:13px}
+@media(max-width:490px){
+ #life-book .lbSheet{padding:14px}
+ #life-book .lbTop,#life-book .lbFoot{padding:10px 13px}
+ #life-book .lbTip{gap:8px}
+ #life-book .lbStamp{font-size:12px;padding:4px 7px}
+ #life-book .lbTitle h2{font-size:17px}
+ #life-book .lbTitle span,#life-book .lbTags button,#life-book .lbTabs button{font-size:12px}
+ #life-book .lbTray{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #life-book .lbFace{width:41px;height:41px}
+ #life-book .lbGoal{padding:10px;align-items:flex-start;flex-wrap:wrap;gap:6px}
+}
+@media(max-height:540px){
+ #life-book .lbTop,#life-book .lbFoot{padding:6px 12px}
+ #life-book .lbFace{width:36px;height:36px}
+ #life-book .lbTitle h2{font-size:17px}
+ #life-book .lbTabs{padding:3px 10px}
+}

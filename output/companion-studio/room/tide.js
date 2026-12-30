@@ -40,12 +40,16 @@ function tidePhoto(i){
  const item=tideShots[i]; if(!item)return;
  const d=qs('.photoUI');
  const go=(key,name)=>tideKey(key,name,key==='backShot'?'上一张':'下一张','paging');
- d.innerHTML='<div class="photoHead"><strong>相册</strong><small>'+(i+1)+' / '+tideShots.length+'</small>'+tideKey('closeAlbum','close','收起相册')+'</div>'+
-   '<div class="albumPic">'+go('backShot','prev')+'<img alt="房间快照" src="'+item.url+'">'+go('nextShot','next')+'</div>'+
+ const print=item.print;
+ const original='<a download="'+item.file+'" href="'+item.url+'">'+icon('shot',17)+(print?'原图（含状态）':'保存照片')+'</a>';
+ d.innerHTML='<div class="photoHead"><strong>相册</strong><small>'+(i+1)+' / '+tideShots.length+'</small>'+
+   (print?'<button type="button" data-photo-book>'+icon('journal',17)+'收藏册</button>':'')+tideKey('closeAlbum','close','收起相册')+'</div>'+
+   '<div class="albumPic">'+go('backShot','prev')+'<img alt="房间快照" src="'+(print?.url||item.url)+'">'+go('nextShot','next')+'</div>'+
    '<footer><div class="photoInfo"><b>'+escape(item.title)+'</b><small>'+item.when+'</small></div>'+
-   '<a download="'+item.file+'" href="'+item.url+'">'+icon('shot',17)+'保存照片</a>'+
+   (print?'<button type="button" data-photo-png>'+icon('shot',17)+'保存合照</button><button type="button" data-photo-save>收藏合照</button>':original)+
    (item.card?'<button type="button" data-tide="instant">'+icon('stack',18)+'导出拍立得卡片</button>':'')+'</footer>'+
-   '<small>原始照片可能包含昵称和状态文字。</small>';
+   (print?'<small role="status" data-photo-note></small><div class="photoOriginal"><small>原始照片可能包含昵称和状态文字。</small>'+original+'</div>':'<small>原始照片可能包含昵称和状态文字。</small>');
+ if(print)lifePhoto.album(d,print);
  d.querySelectorAll('.paging').forEach(b=>b.hidden=tideShots.length===1);d.dataset.index=i;
  if(!d.open)d.showModal();
 }
@@ -78,19 +82,22 @@ function tideInstant(card){
  update();panel.showModal();
 }
 function tideSnap(){
- const t=performance.now();if(lastTideShot&&t-lastTideShot<420)return;lastTideShot=t;
+ const t=performance.now();if(lastTideShot&&t-lastTideShot<420)return false;lastTideShot=t;
  const now=new Date(),url=canvas.toDataURL('image/png'),date=now.toLocaleDateString(), tm=now.toTimeString().slice(0,8);
- if(!url.startsWith('data:image'))return;
+ if(!url.startsWith('data:image'))return false;
+ const delay=residentLife.enabled&&lifePhoto.begin(roster())?620:0;
  const card=dailyJournal.photo(captureJournalScene(),now,visibleSky());
  card.faces=roster().map(s=>portraitMaster(s).art);
- tideShots.push({url,card,title:[locationTitle(),...roster().map(nameOf)].join(' · '),when:date+'   '+tm,file:'栖光-'+now.getTime()+'.png'});
+ const signed=residentLife.enabled?lifePhoto.print(card,selection()&&deskPersona(selection()),now.getTime()):null;
+ tideShots.push({url,card,print:signed,title:signed?locationTitle():[locationTitle(),...roster().map(nameOf)].join(' · '),when:date+'   '+tm,file:'栖光-'+now.getTime()+'.png'});
  if(tideShots.length>12)tideShots.shift();
  const print=qs('.tPrint');
- print.querySelector('img').src=url;print.querySelector('span').textContent=locationTitle()+'  ·  '+tm;
+ print.querySelector('img').src=signed?.url||url;print.querySelector('span').textContent=locationTitle()+'  ·  '+tm;
  print.hidden=false;print.getAnimations().forEach(a=>a.cancel());
- const anim=print.animate([{transform:'translateY(58px) rotate(8deg)',opacity:0},{transform:'translateY(-3px) rotate(3deg)',opacity:1,offset:.1},{transform:'rotate(4deg)',opacity:1,offset:.85},{transform:'translateY(20px) scale(.75)',opacity:0}],{duration:3000,easing:'ease-out'});anim.onfinish=()=>print.hidden=true;
- qs('.glass').animate([{filter:'brightness(3.5) saturate(0)'},{filter:'none'}],{duration:310});
+ const anim=print.animate([{transform:'translateY(58px) rotate(8deg)',opacity:0},{transform:'translateY(-3px) rotate(3deg)',opacity:1,offset:.1},{transform:'rotate(4deg)',opacity:1,offset:.85},{transform:'translateY(20px) scale(.75)',opacity:0}],{delay,duration:3000,easing:'ease-out',fill:'backwards'});anim.onfinish=()=>print.hidden=true;
+ qs('.glass').animate([{filter:'brightness(3.5) saturate(0)'},{filter:'none'}],{delay,duration:310});
  const count=qs('.albumCount');count.textContent=tideShots.length;count.hidden=false;ambientAudio.effect('shutter');
+ return true;
 }
 function tideInteract(key,event){
  const d=qs('.photoUI'),at=Number(d.dataset.index);
@@ -98,7 +105,7 @@ function tideInteract(key,event){
  case 'rotateBack':tideCycle(-1);return;
  case 'rotateNext':tideCycle(1);return;
  case 'snap':tideSnap();return;
- case 'album':if(tideShots.length)tidePhoto(tideShots.length-1);else tideNote('按下橘色快门，留下第一张照片');break;
+ case 'album':if(tideShots.length)tidePhoto(tideShots.length-1);else if(residentLife.enabled)lifePhoto.book();else tideNote('按下橘色快门，留下第一张照片');break;
  case 'nextShot':case 'backShot':tidePhoto((at+(key==='backShot'?-1:1)+tideShots.length)%tideShots.length);break;
  case 'closeAlbum':d.close();break;
  case 'instant':tideInstant(tideShots[at]?.card);break;
@@ -171,6 +178,7 @@ function installTide(){
  qs('.tKeys').append(qs('.actbox'));
  pane.insertAdjacentHTML('beforeend','<button type="button" class="tPrint" data-tide="album" hidden><img alt="快照"><span></span></button><div class="tNotice" role="status"></div>');
  root.insertAdjacentHTML('beforeend','<dialog class="photoUI" aria-label="房间相册"></dialog>');
+ if(residentLife.enabled)lifePhoto.mount(root,icon,tideSnap);
  wrap.insertAdjacentHTML('beforeend','<div class="tStuds" aria-hidden="true">'+('<i></i>'.repeat(4))+'</div>');
  const dial=qs('.tDial');let at=-1000,drag=null;
  dial.addEventListener('wheel',e=>{if(e.ctrlKey||!e.deltaY||page!=='room')return;e.preventDefault();if(performance.now()-at>280){at=performance.now();tideCycle(Math.sign(e.deltaY))}},{passive:false});

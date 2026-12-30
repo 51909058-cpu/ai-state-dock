@@ -363,7 +363,7 @@ function paintActorBody(slot,i,state,t,dt) {
     drawResidentWalk(slot,height,seat,false,.48);
   }else{
     actor.reactingOnFloor=Boolean(wave);
-    if(!affection.floor(slot,height)){
+    if(!affection.floor(slot,height)&&!lifePhoto.floor(slot,state,height)){
       if(!drawResidentDetail(slot,state,height,t))drawResidentWalk(slot,height,null,false);
       paintPersonalFloor(slot,state,height,t);
     }
@@ -406,7 +406,7 @@ function paintResidentCue(slot,state,t,now,occupied) {
   const finished=state==='done'&&now-slot.visualSince<DONE_DISPLAY_MS;
   const sharedLine=sharedActivityCue(slot);
   if(sharedLine!==slot.lastSocial){slot.lastSocial=sharedLine;slot.socialEvent={}}
-  const extra=livingEnabled&&livingPlus.line(slot);
+  const extra=livingEnabled&&(livingPlus.line(slot)||residentLife.line(slot));
   const moment=!extra&&!living.reserved(slot)&&!response&&!sharedLine&&!finished&&state!=='waiting'&&state!=='error'?slot.moment:null;
   const egg=living.line(slot);
   if(!(extra||egg||response||state==='waiting'||state==='error'||finished||sharedLine||moment))return;
@@ -527,7 +527,10 @@ function paintRoomLayers(plate,motionStates,seconds,dt,now){
   if(legacyQuad) STATIONS.forEach(([,y],i)=>{
     layers.push([y+42,()=>drawOccluder(g,room,i+1)]);
   });
-  if(now!=null)deskContext.layers(layers,now);
+  if(now!=null){
+    deskContext.layers(layers,now);
+    lifeKeepsakes.layers(layers);
+  }
   slots.forEach((slot,i)=>{
     if(slot.id) layers.push([sofaContactDepth(slot.position)??slot.position.y,()=>living.actor(slot,()=>paintRoomActor(slot,i,motionStates[i]==='rest'?'idle':motionStates[i],seconds,dt))]);
   });
@@ -635,7 +638,7 @@ function renderAt(now) {
     slots.forEach((slot,i)=>{
       if(slot.id) {
         const greeting=states[i]==='idle'&&canGreet(slot)&&responseFor(slot,'idle',now);
-        if(slot.directive?.mode!=='pick'&&!living.paused(slot)&&!livingPlus.still(slot))updatePosition(slot,i,motionStates[i],slots,activityClock,(greeting&&!slot.directive)?0:dt);
+        if(slot.directive?.mode!=='pick'&&!living.paused(slot)&&!livingPlus.still(slot)&&!lifePhoto.posing(slot,states[i]))updatePosition(slot,i,motionStates[i],slots,activityClock,(greeting&&!slot.directive)?0:dt);
       }
     });
     const shared=currentSharedLayout();
@@ -677,6 +680,9 @@ function renderAt(now) {
   }
   stepMoments(now,states);
   living.cues();
+  residentLife.frame(now);
+  lifeKeepsakes.paint(now,occupied);
+  lifeCollection.frame(states);
   const cueOrder=badges.slice().sort((a,b)=>Number(['waiting','error'].includes(b.state))-Number(['waiting','error'].includes(a.state)));
   for(const {slot,state} of cueOrder)paintResidentCue(slot,state,seconds,now,occupied);
   if(now-(renderAt.presenceAt||0)>350){

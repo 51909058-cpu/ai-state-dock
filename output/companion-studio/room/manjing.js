@@ -28,6 +28,7 @@ const svgs={
  expand:'<path d="M3 9V4h6m6 0h6v5M3 15v5h6m6 0h6v-5"/>',
  sun:'<circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6m12.8 12.8L20 20M4 20l1.6-1.6M18.4 5.6 20 4"/>',
  moon:'<path d="M20.5 14.2A9 9 0 0 1 9.8 3.5 9 9 0 1 0 20.5 14.2Z"/><path d="m17 2 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="currentColor"/>',
+ cloud:'<path d="M6 18a4 4 0 1 1 0-8 6 6 0 0 1 11.8 1A3.5 3.5 0 1 1 18 18Z"/>',
  rain:'<path d="M6 15a4 4 0 1 1 .5-8 6 6 0 0 1 11.5 1 3.5 3.5 0 0 1 0 7H6Zm2 3-1 2m6-2-1 3m5-3-1 2"/>',
  sunset:'<path d="M2 17h20M6 21h12M5 14a7 7 0 0 1 14 0M12 2v2M3 6l2 2m16-2-2 2"/>',
  gear:'<path d="M9 3l1-1h4l1 3 2 1 3-.4 2 4-2 2v2l2 2-2 4-3-1-2 1-1 2h-4l-1-2-2-1-3 1-2-4 2-2v-2L2 10l2-4 3 .4L9 5Z"/><circle cx="12" cy="12" r="3.4"/>',
@@ -238,13 +239,15 @@ function toggleTest(){
 function buildPrefs(){
  prefs=document.createElement('dialog');prefs.id='work-config';
  prefs.setAttribute('aria-label','工作室设置');
- const groups=[['staff','住客与工位','duo'],['appearance','外观与窗景','palette'],['arrival','声音','sound'],['routine','陪伴动作','cup'],['voices','互动台词','praise'],['language','语言 / Language','cube'],['debug','调试与测试','code'],['license','素材与许可','cube']];
+ const groups=[['staff','住客与工位','duo'],['appearance','外观与窗景','palette'],['arrival','声音','sound'],
+   ...(residentLife.enabled?[['together','相处偏好','journal']]:[]),['routine','陪伴动作','cup'],['voices','互动台词','praise'],['language','语言 / Language','cube'],['debug','调试与测试','code'],['license','素材与许可','cube']];
  prefs.innerHTML='<div class="configTop"><h2>'+icon('gear',19)+' 工作室设置</h2>'+tool('close','close','关闭设置')+'</div>'+
   '<div class="configGrid"><nav>'+groups.map(([k,v,i])=>btn(k,icon(i,17)+v,v)).join('')+'</nav>'+
   '<div class="configBody"><section data-group="staff"><h3>房间与住客</h3><div id="peopleHost"><div id="deskPeople"></div></div><h3>状态来源</h3><div class="bindHost"></div></section>'+
   '<section data-group="appearance"><h3>外观与窗景</h3><div class="appHost"></div><label class="toggle"><input type="checkbox" id="useRim">住客专属画框</label><label class="toggle"><input type="checkbox" id="useDrift">外景动效</label><h3>电视</h3><div class="movieHost"></div></section>'+
   '<section data-group="routine"><h3>陪伴动作</h3><div class="routineHost"></div></section>'+
   '<section data-group="arrival" hidden></section>'+
+  '<section data-group="together" hidden></section>'+
   '<section data-group="language"><h3>语言 / Language</h3><p>界面文字切换后立即生效；剧情台词与角色语音保持原文。</p><div class="langChoices"><button type="button" data-do="lang-zh" aria-pressed="'+(I18n.lang!=='en')+'">中文</button><button type="button" data-do="lang-en" aria-pressed="'+(I18n.lang==='en')+'">English</button></div></section>'+
   '<section data-group="debug"><h3>调试与测试</h3><div class="debugHost"></div><p>测试时显示动作面板，退出后自动收起。</p><button id="toggleTest" type="button" data-do="test">进入测试</button></section>'+
   '<section data-group="license"><h3>素材与许可</h3><div class="legalHost"></div></section></div></div>';
@@ -285,7 +288,9 @@ function buildPrefs(){
  prefs.onclose=()=>syncRail();
 }
 function configure(key){
+ arrivalVoice.stopClip();
  if(key==='arrival')arrivalVoice.focus(selection());
+ if(key==='together')lifeBook.preferences();
  for(const pane of prefs.querySelectorAll('[data-group]'))pane.hidden=pane.dataset.group!==key;
  for(const b of prefs.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.dataset.do===key));
  if(!prefs.open)prefs.showModal();
@@ -302,7 +307,7 @@ function brief(s,state){
  if(localClients.only(s))return [localClients.label(s),'已检测到应用，收到真实任务状态后会自动跟随。'];
  if(serious(s,state))return [modes[state][0],residentLine(s,state)];
  const cue=livingPlus.current;
- const text=responseFor(s,state)?.message||(cue?.s===s&&cue.text);
+ const text=responseFor(s,state)?.message||(cue?.s===s&&cue.text)||residentLife.line(s);
  if(picking===s)return ['等你安排',text||'点家具指派，点空地继续原活动。'];
  if(freeToDirect(s,state)){
    const work=cue?.s===s&&affection.is(cue)?({pat:'被摸头',praise:'被夸夸',rps:'猜拳中'})[cue.kind]:null;
@@ -421,6 +426,10 @@ async function mount(){
  ambientAudio.mount(soundPanel,tideAudioState,tideNote);
  arrivalVoice.mount(soundPanel,qs('.tAux'),
    ()=>page==='room'&&!root.hidden,rosterAll);
+ residentLife.mount({selection,pic,icon,notice:tideNote,host:qs('.tLine'),
+   visible:()=>page==='room'&&!root.hidden&&!hide,
+   config:prefs.querySelector('[data-group=together]'),settings:()=>configure('together')});
+ if(residentLife.enabled)lifeClips.mount(soundPanel);
  active=true;document.body.classList.add('manjing');refresh(performance.now(),true);
 }
 // __TIDE_SHELL__

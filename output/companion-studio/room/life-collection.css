@@ -1,0 +1,129 @@
+/* Private shelves. The dialog owns scrolling and its surrounding navigation. */
+.lc{
+  --lc-ink:#294b4b;--lc-teal:#197771;--lc-paper:#fffdf6;--lc-edge:#dfd6c0;
+  color:var(--lc-ink);font:14px/1.45 "Microsoft YaHei UI",sans-serif;
+  min-width:0;container-type:inline-size;letter-spacing:0
+}
+.lc *,.lc-search *{box-sizing:border-box}
+.lc .lc-tabs,.lc .lc-row{display:flex;align-items:center;justify-content:center;gap:8px}
+.lc .lc-tabs{border-radius:13px;gap:3px;background:#edead9;padding:4px;margin:6px 0 10px}
+:is(#life-book,body) .lc button{
+  min-height:36px;min-width:0;display:inline-flex;justify-content:center;align-items:center;gap:4px;
+  padding:6px 12px;margin:0;color:var(--lc-ink);
+  font-family:inherit;font-weight:600;font-size:13px;line-height:1.35;
+  background:var(--lc-paper);border:1px solid var(--lc-edge);border-radius:10px;
+  box-shadow:0 2px 0 #d6c7a638;cursor:pointer;transition:background .14s,box-shadow .14s;
+  letter-spacing:0;white-space:normal;aspect-ratio:auto
+}
+:is(#life-book,body) .lc button:focus-visible,#demoUI .lc-search button:focus-visible{
+  outline:3px solid #e5a23f;outline-offset:2px
+}
+:is(#life-book,body) .lc button:hover:not(:disabled){border-color:#6ca8a0;box-shadow:0 2px 5px #31574a21}
+:is(#life-book,body) .lc button:disabled{opacity:.46;cursor:default}
+:is(#life-book,body) .lc .lc-tabs button{
+  flex:1;padding:5px 2px;border:0;box-shadow:none;color:#5d6455;background:transparent;min-height:34px
+}
+:is(#life-book,body) .lc .lc-tabs button[aria-pressed=true],
+:is(#life-book,body) .lc button.lc-solid{
+  color:#fffdf7;background:#197771;border-color:#106562;box-shadow:0 2px 3px #15393124
+}
+:is(#life-book,body) .lc button[aria-pressed=true]{background:#e0f2ea;border-color:#579a8b;color:#1b625b}
+.lc .lc-stage{
+  padding:13px 16px;border:1px solid var(--lc-edge);border-radius:17px;
+  background:linear-gradient(175deg,#fffef9ad,#fffdf6ed),radial-gradient(#e3d8bf 1px,transparent 1px) 0 0/9px 9px
+}
+.lc .lc-row{margin:10px 0;flex-wrap:wrap}
+.lc .lc-row:last-child{margin-bottom:0}
+.lc .lc-top{margin:0 0 13px;justify-content:flex-start;flex-wrap:nowrap;gap:12px}
+.lc-art{display:inline-block;flex:none;line-height:0}
+.lc-art svg{display:block;width:100%;height:100%}
+.lc .lc-top>.lc-art,.lc .lc-fold>.lc-art{
+  padding:3px;background:#f7edd4;width:60px;height:60px;border-radius:50%;transform:rotate(-6deg)
+}
+.lc .lc-top b,.lc .lc-top div>span{display:block}
+.lc .lc-top b{font-weight:700;font-size:18px;line-height:1.35;color:#275956}
+.lc .lc-top div>span{font-size:12px;color:#826049;margin-top:4px;font-variant-numeric:tabular-nums}
+.lc .lc-fold>.lc-art{width:80px;height:80px;background:transparent;transform:none}
+.lc .lc-fold{gap:18px}
+:is(#life-book,body) .lc .lc-hint{font:inherit;line-height:1.65;text-align:center;color:#49594f;margin:10px 0}
+.lc .lc-notice{min-height:24px;padding-top:5px;color:#26665d;text-align:center;font-size:13px}
+.lc .lc-row.lc-rack,.lc .lc-cards,.lc .lc-sky{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.lc .lc-row.lc-rack{padding-top:12px;border-top:1px dashed #d8c8ad;gap:6px;margin-top:15px}
+:is(#life-book,body) .lc .lc-rack button{
+  font-weight:500;font-size:12px;flex-direction:column;padding:4px 2px 6px;
+  align-self:stretch;border:1px dashed #d5c8ad;background:#f9f7ee;color:#726650
+}
+:is(#life-book,body) .lc .lc-rack button.lc-kept{border-style:solid;background:#fff6dd;color:#614e38}
+:is(#life-book,body) .lc .lc-rack button[aria-pressed=true]{border:1px solid #549788;background:#e7f4ee;color:#1b6458;font-weight:700}
+.lc .lc-rack button{overflow-wrap:anywhere}
+.lc .lc-rack .lc-art,.lc .lc-rack i{height:29px;width:29px}
+.lc .lc-rack i::before{content:'✧';font:22px/29px serif;color:#a49168}
+:is(#life-book,body) .lc button.lc-pastry{flex:1;flex-direction:column;padding:5px;gap:2px}
+.lc .lc-pastry .lc-art{width:43px;height:43px;transform-origin:center bottom;transform:scaleY(var(--squish,1))}
+.lc .lc-lights,.lc .lc-sky{border-radius:14px;padding:9px;background:#224550}
+.lc .lc-lights{--lc-led:#a9f3cb}
+.lc .lc-lights[data-mood=sunny]{--lc-led:#ffd46b}
+.lc .lc-lights[data-mood=rainy]{--lc-led:#9edaf6}
+.lc .lc-lights[data-mood=sleepy]{--lc-led:#dcb0fc}
+.lc .lc-lights[data-mood=hopeful]{--lc-led:#ffbc91}
+:is(#life-book,body) .lc .lc-lights button{background:#315660;border-color:#71959e;color:#e3ede4;flex:1;padding:6px 1px}
+.lc .lc-lights button::before{content:'';width:9px;height:9px;border-radius:50%;background:#183846}
+.lc .lc-lights button[aria-pressed=true]::before{background:var(--lc-led);box-shadow:0 0 7px var(--lc-led)}
+:is(#life-book,body) .lc .lc-sky button{padding:1px;color:#d3edea;background:#325665;border-color:#588089;font:23px/1 serif}
+:is(#life-book,body) .lc .lc-sky button.lc-light{background:#fff2c5;color:#a35919;box-shadow:0 0 9px #edaa5077}
+.lc .lc-sky .lc-art{width:30px;height:30px}
+.lc .lc-score span,:is(#life-book,body) .lc button.lc-note{font:24px/1.2 "Segoe UI Symbol",sans-serif;width:52px}
+.lc .lc-score span{background:#ebe7d6;border-radius:50%;width:36px;line-height:36px;text-align:center}
+.lc .lc-score .lc-placed{color:white;background:#197771}
+.lc .lc-fire i{display:block;border-radius:80% 3px 55% 55%;background:#e5dec9;transform:rotate(-35deg);width:14px;height:21px}
+.lc .lc-fire i.lc-lit{background:#ec9451;box-shadow:inset 2px -5px #f5b954}
+:is(#life-book,body) .lc .lc-cards button{aspect-ratio:1.18/1;padding:5px;max-height:84px}
+:is(#life-book,body) .lc .lc-cards button.lc-back{
+  background:repeating-linear-gradient(45deg,#347c79 0 3px,#337775 3px 6px);border:1px solid #186363;
+  color:#ffe7a3;font:28px/1 serif;box-shadow:inset 0 0 0 3px #fef3d3
+}
+.lc .lc-cards .lc-art{width:80%;max-width:58px}
+:is(#life-book,body) .lc .lc-cards button.lc-face{background:#fff0c2;border-color:#d6aa52}
+:is(#life-book,body) .lc .lc-cards button.lc-pair{opacity:1;background:#ecf7ec;border-color:#91c0a2}
+.lc .lc-record div{border-radius:14px;padding:12px;background:#edf4e8;flex:1;display:grid;text-align:center;gap:3px}
+.lc .lc-record div+div{background:#f9efdb}
+.lc .lc-record small{color:#5a6358;font-size:12px}
+@container (max-width:345px){
+  .lc .lc-stage{padding:10px}
+  .lc .lc-row,.lc .lc-row.lc-rack{gap:5px}
+  :is(#life-book,body) .lc button{padding:5px 7px;font-size:12px}
+  .lc .lc-score span{font-size:20px}
+  .lc .lc-top>.lc-art{width:48px;height:48px}
+  .lc .lc-fold>.lc-art{width:62px;height:62px}
+}
+#demoUI .screen .lc-search{position:absolute;inset:0;pointer-events:none;color:#234541;z-index:3}
+#demoUI .screen .lc-clue{
+  position:absolute;display:flex;align-items:center;gap:7px;top:4%;left:50%;transform:translateX(-50%);
+  padding:5px 10px;background:#fffae9f7;border:1px solid #f1dca8;border-radius:15px;box-shadow:0 2px 9px #42261154;
+  width:max-content;max-width:94%;font:600 clamp(11px,1.45cqw,14px)/1.45 "Microsoft YaHei UI",sans-serif
+}
+#demoUI .lc-search .lc-art{width:26px;height:26px}
+#demoUI .lc-search button{
+  pointer-events:auto;background:#197771;color:white;flex:none;border-radius:14px;
+  font-size:inherit;font-weight:600;min-height:28px;padding:4px 9px
+}
+#demoUI .lc-search button.lc-spot{
+  position:absolute;translate:-50% -50%;padding:0;width:clamp(26px,4cqw,39px);aspect-ratio:1;
+  border:2px solid #fff0b8;border-radius:50%;font:700 18px/1 Georgia,serif;
+  box-shadow:0 3px 6px #1821195e,0 0 0 3px #ffd59666
+}
+@container (max-width:345px){
+  html[lang=en] #life-book .lc .lc-rack button{font-size:11px;letter-spacing:-.2px}
+}
+@container (max-width:294px){
+  html[lang=en] #life-book .lc .lc-rack{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[lang=en] #life-book .lc .lc-rack button{flex-direction:row;align-items:center}
+}
+@media (prefers-reduced-motion:no-preference){
+  .lc .lc-finished>.lc-art{animation:lc-stamp .32s ease-out}
+  .lc .lc-turn .lc-art{animation:lc-turn .22s ease-out}
+  .lc .lc-sky .lc-art{animation:lc-cat .22s ease-out}
+}
+@keyframes lc-stamp{from{transform:scale(1.25) rotate(12deg)}to{transform:rotate(-6deg)}}
+@keyframes lc-turn{from{transform:rotateY(75deg)}to{transform:rotateY(0)}}
+@keyframes lc-cat{from{transform:translateY(-5px)}to{transform:translateY(0)}}

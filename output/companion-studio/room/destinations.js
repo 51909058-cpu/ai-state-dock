@@ -99,6 +99,8 @@ function directTap(x,y,areas,localTap=null){
       return;
     }
   }
+  if(localTap&&!s&&!key&&lifeCollection.tap(x,y))return;
+  if(localTap&&!s&&!key&&lifeKeepsakes.touch(x,y))return;
   if(!key&&!picking&&living.touch(x,y))return;
   if(localTap&&!key&&!s&&roomSoundAt(x,y)&&ambientAudio.shortcut(localTap))return;
   chooseResident(key,true);

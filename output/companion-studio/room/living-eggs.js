@@ -49,7 +49,9 @@ const living=(()=>{
      if(st==='error'&&prev!=='error')s.errorAt=t;
      if(t-s.errorAt>events.errorToDoneWindowSec*1000)s.errorAt=undefined;
      if(s.after&&(s.after.state!==st||t>=s.after.end))s.after=null;
+     if(['expired','unknown'].includes(st))s.errorAt=undefined;
      if(st==='done'&&prev!=='done'&&s.errorAt!=null){
+       residentLife.recovered(s);
        if(!edited(s,'done'))bubble(s,'fixed',events.errorToDone[title(s)],DONE_DISPLAY_MS);
        s.errorAt=undefined;
      }
@@ -90,12 +92,15 @@ const living=(()=>{
    return member(s)&&idle(mode(s))&&!s.directive&&!s.position.social&&!s.position.quota&&!busy(s);
  }
  function pair(){
+   if(duet&&now>=duet.end&&eligible(duet.a)&&eligible(duet.b))
+     residentLife.together([duet.a,duet.b],'duet');
    if(duet&&(now>=duet.end||!eligible(duet.a)||!eligible(duet.b)))duet=null;
    if(duet||people.length<2||now<nextPair||previewTrial)return;
    const options=[];
-   for(const script of duets.scripts){
+   for(const script of [...residentLife.sequels(people),...duets.scripts]){
      // Duet roles belong to residents. Costumes only change the solo voice.
-     const a=people.find(s=>s.id===script.a),b=people.find(s=>s.id===script.b);
+     const a=script.one||people.find(s=>s.id===script.a),b=script.two||people.find(s=>s.id===script.b);
+     if(a===b)continue;
      const key=[script.a,script.b].sort().join('/');
      if(a&&b&&eligible(a)&&eligible(b)&&!(now<cool.get(key)))options.push({script,a,b,key});
    }
@@ -112,7 +117,7 @@ const living=(()=>{
    }
    // An explicit prop click can still play. Discard idle lines instead of
    // queuing the whole room's chatter for the end of a session.
-   if(focusMode.quiet){
+   if(focusMode.quiet||residentLife.quiet()){
      duet=null;nextPair=now+10000;
      for(const s of people){s.after=null;s.swap=false;s.angryAt=null}
      return;
@@ -134,6 +139,7 @@ const living=(()=>{
    }
    if(people.some(s=>s.after||mode(s)==='done'&&now-s.visualSince<DONE_DISPLAY_MS)){duet=prop=null;return}
    if(livingPlus.speaking()){duet=null;return}
+   if(residentLife.speaking)return;
    pair();
    if(duet||prop)return;
    for(const s of people){
@@ -176,6 +182,7 @@ const living=(()=>{
        const key=item.prop+cx;
        if(t<cool.get(key)||busy(s)||s.after)return true;
        prop={s,item,x:cx,y:cy,at:t,state:tapState(s),text:choose(key,item.lines)};
+       residentLife.signal(title(s),'prop');
        cool.set(key,t+item.cooldownSec*1000);return true;
      }
    }

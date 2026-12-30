@@ -1,0 +1,47 @@
+/* Signed prints use the same paper, ink and camera controls as the Tide album. */
+#demoUI.tide .photoUI [data-photo-book],#demoUI.tide #photo-book :is(button,a){
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:22px;
+ background:#e4eee2;color:#205d57;font:650 14px/1.45 var(--sans);padding:8px 15px;
+ white-space:nowrap;text-decoration:none;cursor:pointer
+}
+#demoUI.tide .photoUI [data-photo-book]{margin-left:auto}
+#demoUI.tide .photoUI [data-photo-book]+.tk{margin-left:0}
+#demoUI.tide .photoUI [data-photo-save]{background:#f4e0bc;color:#794418}
+#demoUI.tide .photoUI [data-photo-save]:disabled{background:#e8ecdf;color:#35635b;opacity:1}
+#demoUI.tide .photoUI [data-photo-png]{background:#d9eee7;color:#225c57}
+#demoUI.tide .photoUI [data-photo-note]:not(:empty){color:#785026;margin-top:10px}
+#demoUI.tide .photoOriginal{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px dashed #d4d7bf;padding-top:8px;margin-top:12px}
+#demoUI.tide .photoOriginal small{margin:0;text-align:left}
+#demoUI.tide .photoOriginal a{display:inline-flex;align-items:center;font:13px/1.45 var(--sans);gap:5px;color:#645540;white-space:nowrap;text-underline-offset:3px}
+#demoUI.tide .photoUI:has([data-photo-book]){width:min(94vw,106svh,928px);max-height:96svh}
+#demoUI.tide .photoUI:has([data-photo-book]) .albumPic{margin:12px 0}
+#demoUI.tide .photoUI:has([data-photo-book]) img,#demoUI.tide #photo-book img{display:block;width:100%;border-radius:12px;box-shadow:0 1px 4px #84633c44}
+#demoUI.tide #photo-book{
+ position:fixed;inset:0;margin:auto;width:min(93vw,106svh,928px);max-width:none;max-height:95svh;overflow:auto;
+ border:0;border-radius:22px;padding:20px 24px 24px;background:#fffcf1;color:#234343;box-shadow:0 22px 66px #13392e7a
+}
+#demoUI.tide #photo-book [hidden]{display:none!important}
+#demoUI.tide #photo-book :is([data-book=close],[data-book=next],[data-book=back]){padding:9px}
+#demoUI.tide #photo-book [data-book=close]{margin-left:auto}
+#demoUI.tide #photo-book :is(small,p){font:14px/1.55 var(--sans);color:#4c6f66}
+#demoUI.tide #photo-book p{margin:4px 0 14px}
+#demoUI.tide #photo-book footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0;border:0;margin:14px 0 0}
+#demoUI.tide #photo-book a{margin-left:auto;background:#147877;color:white}
+#demoUI.tide #photo-book [data-book=remove]{color:#983e29;background:#fbe7d8}
+#demoUI.tide #photo-book button:disabled{opacity:.5;cursor:default}
+#demoUI.tide :is(#photo-book,.photoUI) :is(a,button):focus-visible{outline:3px solid #e48a37;outline-offset:3px}
+@media(max-width:600px),(max-height:600px){
+ #demoUI.tide .photoUI:has([data-photo-book]),#demoUI.tide #photo-book{padding:12px}
+ #demoUI.tide .photoUI:has([data-photo-book]) .photoHead,#demoUI.tide #photo-book .photoHead{gap:8px}
+ #demoUI.tide .photoUI [data-photo-book],#demoUI.tide #photo-book :is(button,a){padding:7px 10px;font-size:13px}
+ #demoUI.tide .photoUI:has([data-photo-book]) footer .photoInfo{flex-basis:100%;display:flex;align-items:center;gap:6px;justify-content:space-between}
+ #demoUI.tide .photoUI:has([data-photo-book]) footer small{margin:0}
+ #demoUI.tide .photoOriginal a,#demoUI.tide .photoOriginal small{font-size:12px;white-space:normal}
+ #demoUI.tide .photoOriginal a{flex-shrink:0;max-width:42%}
+ #demoUI.tide #photo-book footer{gap:5px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #demoUI.tide .photoUI:has([data-photo-book]),#demoUI.tide #photo-book{width:min(94vw,105svh)}
+ #demoUI.tide .photoUI:has([data-photo-book]) .albumPic img,#demoUI.tide #photo-book img{max-height:53svh;object-fit:contain;box-shadow:none}
+ #demoUI.tide .photoOriginal{padding-top:5px;margin-top:6px}
+}

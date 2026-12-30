@@ -113,6 +113,7 @@ const rps=(()=>{
    q.phase='result';q.result=result;
    // outcome() is from the resident's perspective. The journal is yours.
    dailyJournal.record(result==='输'?'win':result==='赢'?'loss':'draw');
+   residentLife.signal(deskPersona(c.s),result==='赢'?'rpsWin':result==='输'?'rpsLose':'draw');
    const repeat=result===h.result,count=(h.count||0)+1;
    history.set(q.key,{npc,player,result,count,samePlayer:player===h.player?h.samePlayer+1:1,
      sameNpc:npc===h.npc?h.sameNpc+1:1});

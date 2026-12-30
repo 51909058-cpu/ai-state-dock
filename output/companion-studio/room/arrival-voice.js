@@ -31,7 +31,7 @@ const arrivalVoice=(()=>{
   const flag=id=>key+'.custom.'+id;
   const overrides=new Set(), trialClips=new Map();
   function store(id,value){
-    if(temporaryClips){
+    if(id.includes('/')?residentLife.transient:temporaryClips){
       if(value===null)trialClips.delete(id);
       else if(value!==undefined)trialClips.set(id,value);
       return Promise.resolve(trialClips.get(id));
@@ -81,6 +81,7 @@ const arrivalVoice=(()=>{
     }
     if(old.url)URL.revokeObjectURL(old.url);
     if(old.preview)describe();
+    old.complete?.();
   }
   function reset(){
     clearTimeout(timer);timer=0;
@@ -101,6 +102,7 @@ const arrivalVoice=(()=>{
   }
   const here=id=>members().some(s=>deskPersona(s)===id&&available(s));
   function valid(job){
+    if(job.clip)return ambientAudio.voiceAllowed()&&residentLife.permitted();
     return allowed()&&recorded(job.id)&&(job.preview||visible()&&here(job.id));
   }
   function next(){
@@ -116,6 +118,10 @@ const arrivalVoice=(()=>{
     function finish(error){
       if(active!==job)return;
       release();
+      if(job.clip){
+        if(error)job.error();
+        schedule(200);return;
+      }
       if(error?.name==='NotAllowedError'&&valid(job)){
         // Keep the request until the first gesture. No timer polling, no silent autoplay trick.
         pending.unshift({id,preview:job.preview,manual:job.manual});blocked=true;paint();
@@ -127,7 +133,8 @@ const arrivalVoice=(()=>{
     }
     try{
       let src=pack[id]?.src;
-      if(overrides.has(id)){
+      if(job.clip)src=job.url=URL.createObjectURL(job.clip);
+      else if(overrides.has(id)){
         const blob=await store(id);
         if(active!==job)return;
         if(!(blob instanceof Blob)){
@@ -145,7 +152,7 @@ const arrivalVoice=(()=>{
         if(active!==job)return;
         if(!valid(job)){finish();return}
         job.started=true;
-        if(!job.preview)seen.add(id);
+        if(!job.preview&&!job.clip)seen.add(id);
         clearTimeout(job.watchdog);
         job.watchdog=setTimeout(()=>finish(),12000);
       };
@@ -166,6 +173,10 @@ const arrivalVoice=(()=>{
     if(allowed()&&note.textContent===I18n.t('请先解除静音'))message('');
   }
   function sync(){
+    if(active?.clip){
+      if(valid(active))return;
+      release();
+    }
     if(!allowed()){
       if(active||pending.length)suspend();
       return;
@@ -335,5 +346,12 @@ const arrivalVoice=(()=>{
     document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else sync()});
     window.addEventListener('pagehide',suspend);
   }
-  return {mount,focus,sync,syncAudio,greet};
+  // All locally chosen event clips share this one player. They can only be
+  // requested by an explicit play button and never enter the arrival queue.
+  function listen(id,clip,complete,error){
+    if(!ambientAudio.voiceAllowed()||!residentLife.permitted())return false;
+    reset();play({id,clip,complete,error,manual:true});return true;
+  }
+  function stopClip(){if(active?.clip)release()}
+  return {mount,focus,sync,syncAudio,greet,store,listen,stopClip};
 })();
