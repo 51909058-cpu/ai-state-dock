@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; img-src data: blob:; media-src data: blob:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>ai-state-dock/ai桌宠2.5D v0.9</title>
+<title>ai-state-dock/ai桌宠2.5D v0.9 · AI 陪伴工作室</title>
 <style>
   :root{
     --font-sans:"Microsoft YaHei UI","PingFang SC","Noto Sans SC",system-ui,sans-serif;
@@ -908,8 +908,8 @@ body.manjing:not(.cinema){background:#61bcdc;color-scheme:light;}
 #demoUI.tide .top .tBrand{color:#146c73;align-items:center;gap:.78cqw;justify-self:start;display:flex;padding:0;text-shadow:0 1px 0 #fff}
 #demoUI.tide .tBrand svg{width:4.55cqw;height:4.2cqw;transform:rotate(-6deg);filter:drop-shadow(0 1px #fff)}
 #demoUI.tide .tBrand span{display:grid;gap:.3cqw;text-align:left}
-#demoUI.tide .tBrand b{font:900 1.68cqw/1.1 var(--sans);letter-spacing:.025cqw;white-space:nowrap}
-#demoUI.tide .tBrand small{font:700 .72cqw/1 Arial,sans-serif;letter-spacing:.035cqw;white-space:nowrap}
+#demoUI.tide .tBrand b{font:950 2.03cqw/1 var(--sans);letter-spacing:.22cqw}
+#demoUI.tide .tBrand small{font:800 .64cqw/1 'Arial',sans-serif;letter-spacing:.16cqw}
 #demoUI.tide:not(.pure) .top .roomtab,#demoUI.tide .tRooms{box-sizing:border-box;grid-column:2;grid-row:1;width:auto;height:4.03cqw;display:flex;align-items:stretch;gap:.19cqw;padding:.31cqw;border:0;border-radius:6cqw;background:linear-gradient(180deg,#d7d0b9,#efe8d3);box-shadow:inset 0 2px 3px #886e424f,inset 0 -1px 0 #f8f4e4,0 2px 0 #fffcf0;justify-self:center}
 #demoUI.tide:not(.pure) .top .roomtab button,#demoUI.tide .tRooms button{padding:0 1.7cqw;min-width:9.1cqw;height:100%;display:flex;align-items:center;justify-content:center;gap:.61cqw;font-weight:700;font-size:1.27cqw;border-radius:8cqw;color:#596356;background:transparent;letter-spacing:0;text-shadow:0 1px #fff7e9;white-space:nowrap}
 #demoUI.tide .top .roomtab button svg,#demoUI.tide .tRooms button svg{width:1.62cqw;height:1.62cqw;stroke-width:2}
@@ -1858,7 +1858,7 @@ html[data-theme=dark] #focus-dialog{--teal:#8de1d0;--tint:#1d3832}
 <body><section id="arriving" role="status"><b>ai-state-dock/ai桌宠2.5D v0.9</b><span>正在布置房间，首次载入约 51 MB。</span><small>本地模拟 · 无需登录 / Simulated · No login</small><noscript>请使用开启了 JavaScript 的浏览器。</noscript></section>
 <main>
   <header>
-    <div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19 20 4l17 15M7 16v17q0 3 3 3h20q3 0 3-3V16M14 27c0-5 3-10 6-10s6 5 6 10v9H14z"/><path fill="currentColor" stroke="none" d="m32 1 1.6 5L39 8l-5.4 1.7L32 15l-1.7-5.3L25 8l5.3-2z"/></svg><div><h1>ai桌宠2.5D</h1><small>ai-state-dock · v0.9</small></div></div>
+    <div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19 20 4l17 15M7 16v17q0 3 3 3h20q3 0 3-3V16M14 27c0-5 3-10 6-10s6 5 6 10v9H14z"/><path fill="currentColor" stroke="none" d="m32 1 1.6 5L39 8l-5.4 1.7L32 15l-1.7-5.3L25 8l5.3-2z"/></svg><div><h1>栖光工作室</h1><small>AI STATE DOCK</small></div></div>
     <div class="nav"><span id="life-mode">正在入住</span><button type="button" id="dialogue-open" aria-haspopup="dialog">互动台词</button><button type="button" id="cinema" aria-pressed="false">纯画面</button><a class="back" id="feed-link" hidden></a>
       <a id="back" class="back" href="/" hidden>返回状态台</a></div>
   </header>
@@ -2764,6 +2764,8 @@ const LIFE_DATA = {"goals":{"gpt":[{"id":"gpt_crane","title":"折只翘尾巴的
     '未入住': 'Vacant',
     '仅查看': 'View only',
     '如何投屏': 'Casting help',
+    '栖 光 工 作 室': 'QIGUANG STUDIO',
+    '栖光工作室': 'Qiguang Studio',
     '工作室设置': 'Studio settings',
     '关闭设置': 'Close settings',
     '正在入住': 'Checking in',
@@ -15135,7 +15137,7 @@ const instantCard=(()=>{
    ctx.fill(new Path2D('M3 38Q3 19 23 20C37 21 45 35 53 23C48 19 48 13 52 10Q58 12 60 17L65 13Q67 20 61 23C48 47 15 54 3 38M2 48Q30 57 52 38Q33 63 2 48'));
    disc(ctx,16,32,2.7,paper);
    ctx.restore();
-   letter(ctx,'ai桌宠2.5D',163,1042,33,ink,'left',226);
+   letter(ctx,I18n.t('栖光工作室'),163,1042,33,ink,'left',226);
  }
  function summary(ctx,counts){
    const n=k=>Number.isSafeInteger(counts?.[k])&&counts[k]>0?counts[k]:0;
@@ -17048,7 +17050,7 @@ const lifePhoto=(()=>{
    d.drawImage(card.image,0,0,800,480);
    d.fillStyle='#e5d5b9';d.fillRect(0,480,800,1);
    d.textBaseline='middle';d.fillStyle='#316965';d.font='600 16px "Segoe UI","Microsoft YaHei",sans-serif';
-   d.fillText('ai桌宠2.5D',22,511);
+   d.fillText(I18n.t('栖光工作室'),22,511);
    if(id){
      mark(d,id,193,510,1.1);
      d.fillStyle='#725a49';d.fillText(id==='dsh'?'DSH':CAST[id][0],214,511);
@@ -17123,7 +17125,7 @@ const lifePhoto=(()=>{
      save.disabled=false;save.textContent=I18n.t('收藏合照');note.textContent='';
    },print.temporary);
    panel.querySelector('[data-photo-png]').onclick=()=>{
-     const a=document.createElement('a');a.download='ai-state-dock-'+print.stamp+'.png';a.href=print.url;a.click();
+     const a=document.createElement('a');a.download='Qiguang-'+print.stamp+'.png';a.href=print.url;a.click();
    };
    save.onclick=async()=>{
      save.disabled=true;
@@ -17175,7 +17177,7 @@ const lifePhoto=(()=>{
        release();src=URL.createObjectURL(photo);
        find('small').textContent=(index+1)+' / '+keys.length;
        find('img').src=src;
-       find('a').href=src;find('a').download='ai-state-dock-'+key+'.png';
+       find('a').href=src;find('a').download='Qiguang-'+key+'.png';
        button('remove').disabled=false;view.hidden=false;
      }catch{error()}
    }
@@ -17694,7 +17696,7 @@ function run(cmd){
  refresh(performance.now(),true);
 }
 async function mount(){
- if(displayWorker||baySeatMode||document.querySelector('#lab,#p4,#care-lab,#care'))return;
+ if(displayWorker||baySeatMode||document.querySelector('#lab,#p4,#care-lab')||!document.title.includes('AI 陪伴工作室'))return;
  try{
    const prefs=JSON.parse(localStorage.getItem('qiguang.public.manjing.v1'));
    if(typeof prefs?.bordered==='boolean')bordered=prefs.bordered;
@@ -17803,7 +17805,7 @@ function tideInstant(card){
   </div>`;
  root.append(panel);
  const download=qs('#instant-download');
- download.download='ai-state-dock-'+card.date+'.png';
+ download.download='Qiguang-'+card.date+'.png';
  function update(){
    const preview=instantCard.render(card,{summary:qs('#instant-summary').checked,line:qs('#instant-line').checked});
    preview.id='instant-preview';preview.setAttribute('aria-label',I18n.t('卡片预览'));
@@ -17823,7 +17825,7 @@ function tideSnap(){
  const card=dailyJournal.photo(captureJournalScene(),now,visibleSky());
  card.faces=roster().map(s=>portraitMaster(s).art);
  const signed=residentLife.enabled?lifePhoto.print(card,selection()&&deskPersona(selection()),now.getTime()):null;
- tideShots.push({url,card,print:signed,title:signed?locationTitle():[locationTitle(),...roster().map(nameOf)].join(' · '),when:date+'   '+tm,file:'ai-state-dock-'+now.getTime()+'.png'});
+ tideShots.push({url,card,print:signed,title:signed?locationTitle():[locationTitle(),...roster().map(nameOf)].join(' · '),when:date+'   '+tm,file:'栖光-'+now.getTime()+'.png'});
  if(tideShots.length>12)tideShots.shift();
  const print=qs('.tPrint');
  print.querySelector('img').src=signed?.url||url;print.querySelector('span').textContent=locationTitle()+'  ·  '+tm;
@@ -17856,7 +17858,7 @@ function tideUpdate(s,status,message,round,force){
  if(tideLast!==stamp){
  const old=tideLast;tideLast=stamp;
  const portrait=qs('.tPortrait');portrait.innerHTML=s?pic(s):tideLogo;
- txt(qs('.tName'),s?nameOf(s):'ai桌宠2.5D');
+ txt(qs('.tName'),s?nameOf(s):'栖光');
  txt(qs('.tTitle'),locationTitle());
  const unit=n===1?Object.keys(CAST):roster().map(rosterKey);
  const idx=unit.indexOf(n===1?s?.id:s&&rosterKey(s));
@@ -17903,7 +17905,7 @@ function installTide(){
  root.insertAdjacentHTML('afterbegin','<div aria-hidden="true" class="tBreeze">'+glints+seeds+'</div>');
  const fin='<i></i>'.repeat(8);
  const top=qs('.top'),pane=qs('.roomPane'),glass=qs('.glass'),wrap=qs('.wrap');
- top.insertAdjacentHTML('afterbegin','<button class="tBrand" data-do="guests" aria-label="选择房间与住客">'+tideLogo+'<span><b>ai桌宠2.5D</b><small>ai-state-dock · v0.9</small></span></button>');
+ top.insertAdjacentHTML('afterbegin','<button class="tBrand" data-do="guests" aria-label="选择房间与住客">'+tideLogo+'<span><b>栖光</b><small>QIGUANG</small></span></button>');
  const frame=qs('.frame'),box=document.createElement('div');box.className='tDisplay';pane.prepend(box);box.append(frame);
  box.insertAdjacentHTML('beforeend','<div class="tFoot"><button class="tWhere" data-do="guests">'+icon('pin',19)+'<b class="tTitle"></b>'+icon('down',15)+'</button><div class="tRooms">'+['单人','双人','四人'].map((name,i)=>btn('room'+i,icon(['solo','duo','quad'][i],17)+'<span>'+name+'</span>',name+'间','modeKey')).join('')+'</div><div class="tAudio">'+fin+'</div><div class="tAux">'+tideKey('sound','sound','全部静音')+'</div></div>');
  const tick=Array.from({length:61},(_,i)=>'<i class="'+(i%5===0?'lg':'')+'" style="--deg:'+(-120+i*4)+'deg"></i>').join('');
