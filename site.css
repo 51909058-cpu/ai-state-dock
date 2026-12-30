@@ -14,7 +14,7 @@ header{padding:23px 0 20px;border-bottom:1px solid var(--edge)}
 nav{gap:24px;font-size:14px;color:#deebe6}
 .brand{gap:12px;line-height:1.1}
 .brand svg{width:42px;height:42px;color:var(--warm)}
-.brand b{display:block;letter-spacing:3px;font-size:19px}
+.brand b{display:block;letter-spacing:.1px;font-size:19px;line-height:1.2;white-space:nowrap}
 .brand small{display:block;color:#ccded6;letter-spacing:2.25px;font:11px/1.3 Georgia,serif;margin-top:6px}
 .star{border:1px solid #d4ad75a3;background:#ffcc7710;border-radius:8px;gap:8px;color:var(--warm);padding:8px 15px;font-weight:600;line-height:1.6}
 .star:hover{background:#f5c78425;color:#ffe5b9}
@@ -102,7 +102,7 @@ html[lang=en] h1{font-family:Georgia,serif;font-size:clamp(33px,3.4vw,54px);line
   footer,.install{padding:20px 0 24px;flex-direction:column;align-items:start;gap:14px}.windows{display:none}
 }
 @media(max-width:550px){
-  .hero{gap:14px}.brand small{letter-spacing:1px}.brand b{letter-spacing:2px}nav{gap:12px;font-size:13px}
+  .hero{gap:14px}.brand small{letter-spacing:1px}.brand b{letter-spacing:0}.brand b span{display:block}.brand small{margin-top:2px}.star span span{display:none}nav{gap:12px;font-size:13px}
   .primary{gap:10px;padding:11px 16px}#watch{font-size:14px}.reel{font-size:12px;padding:7px 0 0}
   .number{font-size:12px}.caption{gap:6px}.filelinks{gap:14px}.frame{padding:4px;border-radius:14px}
   h1 br{display:inline}h1 em{display:inline-block}h1{font-size:clamp(27px,7.8vw,34px)}
@@ -112,7 +112,7 @@ html[lang=en] h1{font-family:Georgia,serif;font-size:clamp(33px,3.4vw,54px);line
   #copy{gap:4px}#copy svg{width:14px}.labelText{font-size:13px}
 }
 @media(max-width:380px){
-  .brand svg{width:24px;height:24px}.brand small,.number{display:none}.brand b{letter-spacing:0}
+  .brand svg{width:24px;height:24px}.number{display:none}.brand b{font-size:14px}.brand small{margin-top:3px}
   .primary{padding:10px 12px}#watch{font-size:13px}.star{padding:6px;font-size:12px}
   .switch button{font-size:12px;padding:8px 7px}#film{font-size:12px}
   nav{gap:9px}.labelText{font-size:12px}.scenes{gap:12px}.filelinks a{font-size:13px}

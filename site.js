@@ -122,7 +122,7 @@ function render() {
   el('daily').setAttribute('aria-pressed', String(!solo));
   const [title,room,first,last,description] = scene[en?'en':'cn'];
   document.documentElement.lang = en?'en':'zh-CN';
-  document.title = (solo?first+last:title) + tr(' · 栖光工作室',' · Qiguang Studio') + ' | AI State Dock';
+  document.title = (solo?first+last:title) + ' · ai-state-dock/ai桌宠2.5D v0.9';
   showNextStep(false);
   if (el('firstSignal').open) el('firstSignal').close();
   el('signalDismiss').setAttribute('aria-label',tr('关闭接入步骤','Close setup steps'));
@@ -145,12 +145,16 @@ function render() {
     play:hardware ? tr('播放 10 秒实拍','Play 10s clip') : tr('进房间试玩','Try this scene'),
     watchText:solo ? tr('下一间','Next room') : hardware ? tr('硬件说明','Hardware guide') : tr('看 15 秒演示','Watch 15s'),
     hint:hardware ? tr('早期原型 · 静音实拍 · 非当前版本实测','Silent footage of an early prototype, not a current build test.')
-      : tr('完整房间约 47 MB · 模拟状态 · 无需账号或 API Key','~47 MB room · Simulated · No account or API key'),
+      : tr('完整房间约 51 MB · 模拟状态 · 无需账号或 API Key','~51 MB room · Simulated · No account or API key'),
     copyText:copyLabel(),pick:tr('今天去谁家？','Pick a scene'),
     daily:tr('日常与实拍','Scenes'),solo:tr('10 间单人间','10 rooms'),
     film:tr('10 秒实拍 ↗','10s clip ↗'),
+    together:tr('今天，送住客一杯热茶','Bring a resident a cup of tea'),
+    togetherBody:tr('打开「相处」，看看今天的小事、住客的心情和私藏。手账、收藏的合照和自选录音只留在当前浏览器。试玩版不附带角色录音。','Open Together to see how a resident feels, explore their keepsakes and lend a hand with their plans. The journal, saved photos and imported recordings stay in this browser. No voice clips are bundled.'),
+    tryTogether:tr('打开相处手账 →','Open resident journal →'),
+    files:tr('文件说明 ↗','File guide (中文) ↗'),
     connect:tr('让自己的 AI 入住','Connect your own tools'),
-    connectBody:tr('Windows 版支持最多四位住客。下载便携包，完整解压后运行「启动状态台.cmd」，再按接入说明配置工具。支持通过 Wi-Fi 连接 ESP32-P4 单片机，把画面投到外接屏。','On Windows, extract the portable ZIP and run 启动状态台.cmd. Follow the adapter guide to connect up to four residents. Cast the room over Wi-Fi to an ESP32-P4 touchscreen.'),
+    connectBody:tr('Windows 版提供安装包和便携 ZIP，最多可同时入住四位。便携版完整解压后打开「栖光实时陪伴.exe」。要接收真实任务，请运行「启动状态台.cmd」并按指南接入工具。','Choose the Windows installer or portable ZIP. For the portable edition, extract everything and open 栖光实时陪伴.exe. Run 启动状态台.cmd and follow the adapter guide to show live tasks for up to four residents.'),
     release:tr('下载 Windows 版 ↗','Get Windows app ↗'),adapters:tr('接入指南 ↗','Adapter guide ↗'),
     source:tr('GitHub 源码','Source on GitHub'),save:tr('离线保存房间','Save room offline'),who:tr('住客图鉴','Cast guide (中文)'),
     credit:tr('非官方同人项目。形象与动作改编自 CrossPet、上善无形、ZipZipPipe 及社区创作。相关角色与衍生画面适用','Unofficial fan project. Character designs and poses adapted from CrossPet, 上善无形, ZipZipPipe and community artists. Related artwork is licensed under'),
@@ -161,6 +165,7 @@ function render() {
   el('star').setAttribute('aria-label',tr('在 GitHub 查看项目并点 Star','View and star the project on GitHub'));
   el('url').setAttribute('aria-label',tr('场景链接','Scene link'));
   movie.setAttribute('aria-label',hardware ? tr('早期原型触屏实拍','Touchscreen early prototype') : tr('工作室模拟演示','Simulated room tour'));
+  el('tryTogether').href = 'studio.html?lang=' + (en?'en':'zh') + '#together';
   el('play').href = hardware ? 'media/prototype.mp4' : 'studio.html?lang=' + (en?'en':'zh') + '#' + scene.id;
   el('manual').hidden = true;
   el('watch').classList.toggle('hardware',hardware);
