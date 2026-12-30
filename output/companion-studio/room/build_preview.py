@@ -64,21 +64,17 @@ for actor, scenes in bank.items():
 sources.append("const ROOM_VOICES = " + json.dumps(bank, ensure_ascii=False) + ";")
 # The default page can be shared or served on the LAN. Keep local clips
 # out of it even on machines with a private pack installed.
-profiles = json.loads((ROOT / "voice_profiles.json").read_text(encoding="utf-8"))["profiles"]
-if set(profiles) != set(bank):
-    raise ValueError("Each voice persona needs one greeting")
-
-def greeting_audio(folder, entries, verify=False):
-    if not isinstance(entries, dict) or set(entries) != set(profiles):
+def greeting_audio(folder, entries):
+    if not isinstance(entries, dict) or set(entries) != set(bank):
         raise ValueError("incomplete set of residents")
     clips = {}
-    for key in profiles:
+    for key in bank:
         entry = entries[key]
         path = folder / (key + ".mp3")
         if not 512 < path.stat().st_size < 160000:
             raise ValueError("Invalid greeting size: " + key)
         data = path.read_bytes()
-        if verify and hashlib.sha256(data).hexdigest() != entry["sha256"]:
+        if hashlib.sha256(data).hexdigest() != entry["sha256"]:
             raise ValueError("Invalid greeting checksum: " + key)
         line = entry["hello"]
         if not isinstance(line, str) or not 0 < len(line) < 32 or "<" in line:
@@ -86,7 +82,9 @@ def greeting_audio(folder, entries, verify=False):
         clips[key] = {"caption": line, "src": "data:audio/mpeg;base64," + base64.b64encode(data).decode("ascii")}
     return json.dumps(clips, ensure_ascii=False).replace("<", r"\u003c")
 
-sources.append("const STUDIO_ORIGINAL = " + greeting_audio(ASSETS / "hello", profiles) + ";")
+# Public pages carry no audio or voice profiles. Keep the empty fallback
+# for the test and portable builders that strip the optional private bank.
+sources.append("const STUDIO_ORIGINAL = {};")
 private = ROOT.parents[1] / "voice-packs" / "breeze"
 release_dir = Path(sys.argv[sys.argv.index("--release-dir") + 1]) if "--release-dir" in sys.argv else None
 selected = "STUDIO_ORIGINAL"
@@ -97,7 +95,7 @@ if "--local-voices" in sys.argv:
     output = private.parent / "栖光工作室-本机音色.html"
     try:
         manifest = json.loads((private / "pack.json").read_text(encoding="utf-8"))
-        selected = greeting_audio(private, manifest["profiles"], verify=True)
+        selected = greeting_audio(private, manifest["profiles"])
     except (OSError, ValueError, TypeError, KeyError) as error:
         raise SystemExit("Local greeting pack unavailable or invalid.") from error
 sources.append("const STUDIO_GREETINGS = " + selected + ";")

@@ -35,7 +35,7 @@ Choose up to four residents in **Status** and press **Enter**. Scroll or swipe t
 - **Local-first and private by design.** Works offline for the room and demo; the local status service keeps state and usage data on your own PC. No model hidden reasoning is read or displayed.
 - **Physical screen casting.** The repository includes ESP-IDF 5.5.3 firmware for ESP32-P4 + Waveshare DSI touchscreens, a non-personal USB-mode prebuilt image, wiring/safety notes, and a Wi-Fi display key pairing flow.
 - **Windows downloads.** Windows portable runtime with a one-click local status service, optional Inno Setup installer, SHA-256 checksums, GitHub Actions CI, and a no-account offline demo.
-- **English UI + Chinese docs.** Interface controls and status labels switch between English and Chinese; story lines and character voices remain in their original language.
+- **English UI + Chinese docs.** Interface controls and status labels switch between English and Chinese. Story lines remain in Chinese. No voice clips are bundled. Import your own greetings under **Settings → Sound**.
 
 <details>
 <summary>Watch the simulated desktop demo and see the touchscreen prototype</summary>

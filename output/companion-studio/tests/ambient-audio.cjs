@@ -100,6 +100,18 @@ async function run(browser){
   await p.evaluate(()=>mock.idle());
   await p.selectOption('#greeting-persona','gpt');
   await p.click('#greeting-say');
+  assert.equal(await p.evaluate(()=>mock.plays),0,'No player without a recording');
+  assert.equal(await p.isDisabled('#greeting-listen'),true);
+  // Use a short silent, in-memory PCM sample, never a packaged recording.
+  const wav=Buffer.alloc(44+1600);
+  wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);
+  wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);
+  wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);
+  wav.write('data',36);wav.writeUInt32LE(wav.length-44,40);
+  await p.setInputFiles('#greeting-file',{name:'test.wav',mimeType:'audio/wav',buffer:wav});
+  await p.waitForFunction(()=>!document.querySelector('#greeting-listen').disabled,null,{polling:50});
+  await p.click('#greeting-say');
+  await p.waitForFunction(()=>mock.plays===1,null,{polling:50});
   const voice=await p.evaluate(()=>mock.player.volume);
   assert.ok(voice>0&&voice<=.7);
   await p.click('#sound-muted');
@@ -178,7 +190,7 @@ async function run(browser){
   });
   assert.deepEqual(data.slice(0,2),[true,true]);
   assert.deepEqual(data[2],{ambient:true,ambientLevel:23,effectLevel:61,effects:true,muted:false,scene:'waves',quiet:false,start:11,end:11});
-  assert.ok(data[3].every(([k])=>['qiguang.sound.v1','qiguang.hello.v1'].includes(k)));
+  assert.ok(data[3].every(([k])=>['qiguang.sound.v1','qiguang.hello.v1','qiguang.hello.v1.custom.gpt'].includes(k)));
   await p.evaluate(async()=>{
     await mock.contexts[0].suspend();mock.before=mock.resume;
     ambientAudio.sync();ambientAudio.effect('knock');

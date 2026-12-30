@@ -24,7 +24,17 @@ studio-preview.json
 *.log
 *.bak
 *.tmp
+# Voice samples, recordings and local synthesis profiles
 *.wav
+*.mp3
+*.m4a
+*.flac
+*.aac
+*.ogg
+*.opus
+*.webm
+/output/companion-studio/room/assets/hello/
+/output/companion-studio/room/voice_profiles.json
 *.har
 *.jsonl
 *.zip

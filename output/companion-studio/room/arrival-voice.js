@@ -3,17 +3,20 @@
 const arrivalVoice=(()=>{
   const key='qiguang.hello.v1', bankKey='qiguang.local-greeting.bank.13';
   const hasBreeze=STUDIO_GREETINGS!==STUDIO_ORIGINAL;
-  let pack=STUDIO_GREETINGS, bankNote;
+  let pack=STUDIO_GREETINGS, bankNote, temporaryClips=true;
   const seen=new Set(), unresolved=new Set(), pending=[];
   let mode='off', lastMode='once', memoryOnly=true, visible, toggle, quick, chooser, say, preview, restore, note, caption;
   let volume=.7, active=null, blocked=false, timer=0, lastRoom='', lastMembers='';
   const allowed=()=>mode!=='off'&&ambientAudio.voiceAllowed();
-  const members=()=>slots.filter(s=>s.id&&Object.hasOwn(pack,deskPersona(s)));
+  const recorded=id=>overrides.has(id)||!!pack[id]?.src;
+  const members=()=>slots.filter(s=>s.id&&recorded(deskPersona(s)));
   const available=s=>!s.position.quota&&!['waiting','error','expired'].includes(tapState(s))&&
     (tapState(s)!=='unknown'||localClients.only(s));
-  const get=k=>{if(!memoryOnly)try{return localStorage.getItem(k)}catch{}};
+  // Standalone HTML keeps imported clips but starts with sound off on each visit.
+  const temporary=k=>k.startsWith(key+'.custom.')?temporaryClips:memoryOnly;
+  const get=k=>{if(!temporary(k))try{return localStorage.getItem(k)}catch{}};
   function save(k,v){
-    if(!memoryOnly)try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch{}
+    if(!temporary(k))try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch{}
   }
   function read(){
     try{
@@ -23,12 +26,12 @@ const arrivalVoice=(()=>{
   }
   function message(text){note.textContent=I18n.t(text)}
   // Only a local, explicitly chosen finished recording may override an event.
-  // Do not open a database on startup for the default built-in pack.
+  // Only open the clip database on import, playback or removal.
   let db;
   const flag=id=>key+'.custom.'+id;
   const overrides=new Set(), trialClips=new Map();
   function store(id,value){
-    if(memoryOnly){
+    if(temporaryClips){
       if(value===null)trialClips.delete(id);
       else if(value!==undefined)trialClips.set(id,value);
       return Promise.resolve(trialClips.get(id));
@@ -49,12 +52,12 @@ const arrivalVoice=(()=>{
   }
   function describe(){
     const id=chooser.value,local=overrides.has(id);
-    caption.textContent=local?I18n.t('使用本机录音'):pack[id].caption;
-    const bankLabel=local?'使用本机录音':pack===STUDIO_ORIGINAL?'原创 AI 合成语音 · 电脑播放 · 录音仅保存在本机':
+    caption.textContent=local?I18n.t('使用本机录音'):pack[id]?.caption||I18n.t('请先为这位住客导入录音');
+    const bankLabel=local||pack===STUDIO_ORIGINAL?'仅保存在本机 · 最长 10 秒，最大 2 MB':
       id==='dsh'?'Breeze · DeepSeek 预设 · 仅限非商用':id==='doubao'?'Breeze · Seed 预设 · 仅限非商用':'AI 酱预设 · Breeze 合成 · 仅限非商用';
     bankNote.textContent=I18n.t(bankLabel);
     restore.disabled=!local;
-    preview.disabled=mode==='off';
+    preview.disabled=mode==='off'||!recorded(id);
     preview.textContent=I18n.t(active?.preview?'停止试听':'试听');
   }
   function paint(){
@@ -98,7 +101,7 @@ const arrivalVoice=(()=>{
   }
   const here=id=>members().some(s=>deskPersona(s)===id&&available(s));
   function valid(job){
-    return allowed()&&(job.preview||visible()&&here(job.id));
+    return allowed()&&recorded(job.id)&&(job.preview||visible()&&here(job.id));
   }
   function next(){
     if(!allowed()||active||blocked||timer)return;
@@ -123,13 +126,17 @@ const arrivalVoice=(()=>{
       schedule(200);
     }
     try{
-      let src=pack[id].src;
+      let src=pack[id]?.src;
       if(overrides.has(id)){
-        const blob=await store(id).catch(()=>null);
+        const blob=await store(id);
         if(active!==job)return;
-        if(blob instanceof Blob)src=job.url=URL.createObjectURL(blob);
+        if(!(blob instanceof Blob)){
+          overrides.delete(id);save(flag(id),null);describe();
+          message('请先为这位住客导入录音');finish();return;
+        }
+        src=job.url=URL.createObjectURL(blob);
       }
-      if(!valid(job)){finish();return}
+      if(!src||!valid(job)){finish();return}
       const a=job.audio=new Audio();
       a.volume=volume*ambientAudio.voiceGain();
       a.onended=()=>finish();
@@ -215,7 +222,7 @@ const arrivalVoice=(()=>{
   }
   function focus(s){
     if(!chooser)return;
-    if(s?.id&&Object.hasOwn(pack,deskPersona(s)))chooser.value=deskPersona(s);
+    if(s?.id&&Object.hasOwn(ROOM_VOICES,deskPersona(s)))chooser.value=deskPersona(s);
     describe();
   }
   async function importClip(file,id){
@@ -235,12 +242,14 @@ const arrivalVoice=(()=>{
       if(!(duration>0&&duration<=10)){message(fail);return}
       await store(id,blob);save(flag(id),'1');overrides.add(id);
       if(active?.id===id)reset();
-      describe();message(memoryOnly?'录音仅在本页可用':'已保存到本机');
+      describe();message(temporaryClips?'录音仅在本页可用':'已保存到本机');
     }catch{message('浏览器未能保存这段录音')}
     finally{test.removeAttribute('src');test.load();URL.revokeObjectURL(url)}
   }
   function mount(panel,bar,visibleRoom,names){
-    visible=visibleRoom;memoryOnly=previewOnly;
+    visible=visibleRoom;memoryOnly=previewOnly||rehearsalShell;
+    temporaryClips=rehearsalShell||location.pathname==='/studio/preview'||displayWorker;
+    try{if(!localStorage)temporaryClips=true}catch{temporaryClips=true}
     quick=document.createElement('button');
     quick.className='tk arrivalToggle';quick.type='button';
     quick.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4v-4H5"/><path d="M6.5 10v2M10 8v6M14 7v8M17.5 10v2"/><path class="arrivalSlash" d="m3 2 18 19"/></svg>';
@@ -251,10 +260,10 @@ const arrivalVoice=(()=>{
         <select id="greeting-mode"><option value="off">关闭</option><option value="click">仅点击打招呼</option><option value="once">首次入住各说一次</option></select>
         <button type="button" id="greeting-say" hidden>打招呼</button></div>
       <label class="arrivalVolume">问候音量<input type="range" id="greeting-level" min="1" max="100"><output></output></label>
-      ${hasBreeze?'<label class="arrivalBank"><span>音色包</span><select id="greeting-bank"><option value="breeze">AI 酱 · Breeze</option><option value="original">栖光 · 原创</option></select></label>':''}
+      ${hasBreeze?'<label class="arrivalBank"><span>音色包</span><select id="greeting-bank"><option value="breeze">AI 酱 · Breeze</option><option value="original">仅自选录音</option></select></label>':''}
       <div class="arrivalClip"><div><select id="greeting-persona" aria-label="选择声音"></select><button type="button" id="greeting-listen"></button></div>
-      <blockquote></blockquote><div><button type="button" id="greeting-import">换成本地录音</button>
-      <button type="button" id="greeting-reset">恢复内置</button></div>
+      <blockquote></blockquote><div><button type="button" id="greeting-import">导入问候录音</button>
+      <button type="button" id="greeting-reset">删除问候录音</button></div>
       <input id="greeting-file" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/webm" hidden>
       <small id="bank-note"></small></div>
       <p role="status"></p>`;
@@ -274,7 +283,7 @@ const arrivalVoice=(()=>{
     toggle=find('#greeting-mode');say=find('#greeting-say');
     chooser=find('#greeting-persona');preview=find('#greeting-listen');
     restore=find('#greeting-reset');caption=find('blockquote');note=find('[role=status]');
-    for(const id of Object.keys(pack)){
+    for(const id of Object.keys(ROOM_VOICES)){
       chooser.add(new Option(id==='dsh'?'DSH':names[id]||id,id));
       if(get(flag(id))==='1')overrides.add(id);
     }
@@ -291,6 +300,7 @@ const arrivalVoice=(()=>{
     toggle.onchange=()=>set(toggle.value,true);
     say.onclick=()=>{
       if(!allowed()){message('请先解除静音');return}
+      if(!recorded(chooser.value)){message('请先为这位住客导入录音');return}
       if(!greet(members().find(s=>deskPersona(s)===chooser.value)))message('这位住客暂时无法问好');
     };
     chooser.onchange=()=>{if(active?.preview)reset();describe();message('')};
@@ -307,10 +317,19 @@ const arrivalVoice=(()=>{
       try{
         await store(id,null);save(flag(id),null);overrides.delete(id);
         if(active?.id===id)reset();
-        describe();message('已恢复内置问候');
+        describe();message('已删除问候录音');
       }catch{message('浏览器未能保存这段录音')}
     };
-    if(!memoryOnly)window.addEventListener('storage',e=>{if(e.key===key&&mode!==read())set(read(),false)});
+    if(!temporaryClips)window.addEventListener('storage',e=>{
+      if(!memoryOnly&&e.key===key&&mode!==read())set(read(),false);
+      for(const id of Object.keys(ROOM_VOICES)){
+        if(e.key!==flag(id)&&e.key!==null)continue;
+        if(get(flag(id))==='1')overrides.add(id);
+        else overrides.delete(id);
+        if(active?.id===id)reset();
+      }
+      describe();
+    });
     window.addEventListener('click',resume);
     window.addEventListener('keydown',resume);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else sync()});
