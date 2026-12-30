@@ -536,6 +536,8 @@
     '未入住': 'Vacant',
     '仅查看': 'View only',
     '如何投屏': 'Casting help',
+    '栖 光 工 作 室': 'QIGUANG STUDIO',
+    '栖光工作室': 'Qiguang Studio',
     '工作室设置': 'Studio settings',
     '关闭设置': 'Close settings',
     '正在入住': 'Checking in',

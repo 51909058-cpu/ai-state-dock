@@ -1,4 +1,4 @@
-#define MyAppName "ai-state-dock/ai桌宠2.5D"
+#define MyAppName "栖光工作室 · AI State Dock"
 #ifndef MyAppVersion
   #error Use desktop/build_installer.ps1 to supply the packaged EXE version.
 #endif
@@ -18,7 +18,7 @@ VersionInfoVersion={#MyAppVersion}
 VersionInfoProductVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 DefaultDirName={localappdata}\Programs\AI State Dock
-DefaultGroupName=ai桌宠2.5D
+DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -46,12 +46,12 @@ Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: 
 Source: "..\output\installer\app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\ai桌宠2.5D"; Filename: "{app}\{#MyAppExeName}"
+Name: "{autoprograms}\栖光工作室"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autoprograms}\启动状态台（浏览器投送）"; Filename: "{app}\启动状态台.cmd"
-Name: "{autodesktop}\ai桌宠2.5D"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{autodesktop}\栖光工作室"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "启动ai桌宠2.5D"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "启动栖光工作室"; Flags: nowait postinstall skipifsilent
 Filename: "{app}\启动状态台.cmd"; Description: "启动本机状态台（浏览器投送）"; Flags: nowait postinstall skipifsilent unchecked
 
 [UninstallDelete]

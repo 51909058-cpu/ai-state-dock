@@ -84,7 +84,7 @@ def fail(message: str) -> None:
     if os.name == "nt":
         try:
             import ctypes
-            ctypes.windll.user32.MessageBoxW(None, message, "ai-state-dock/ai桌宠2.5D", 0x10)
+            ctypes.windll.user32.MessageBoxW(None, message, "栖光工作室", 0x10)
             return
         except Exception:
             pass

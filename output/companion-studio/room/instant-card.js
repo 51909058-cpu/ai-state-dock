@@ -35,7 +35,7 @@ const instantCard=(()=>{
    ctx.fill(new Path2D('M3 38Q3 19 23 20C37 21 45 35 53 23C48 19 48 13 52 10Q58 12 60 17L65 13Q67 20 61 23C48 47 15 54 3 38M2 48Q30 57 52 38Q33 63 2 48'));
    disc(ctx,16,32,2.7,paper);
    ctx.restore();
-   letter(ctx,'ai桌宠2.5D',163,1042,33,ink,'left',226);
+   letter(ctx,I18n.t('栖光工作室'),163,1042,33,ink,'left',226);
  }
  function summary(ctx,counts){
    const n=k=>Number.isSafeInteger(counts?.[k])&&counts[k]>0?counts[k]:0;

@@ -109,7 +109,7 @@ async function verify(browser,file){
      return {url:img.src,separate:img.src!==link.href,...report};
    });
    assert.ok(print.clean&&print.separate);
-   assert.match(print.labels.join(''),/ai桌宠2\.5D/);
+   assert.match(print.labels.join(''),/栖光工作室/);
    assert.match(print.labels.join(''),/\d{4}\.\d{2}\.\d{2}/);
    assert.doesNotMatch(print.labels.join(''),/DeskAlias-196|TestPrivate-971|private-dir|849163/);
    const download=page.waitForEvent('download');

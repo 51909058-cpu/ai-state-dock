@@ -1,4 +1,4 @@
-# ai-state-dock/ai桌宠2.5D v0.9
+# Qiguang Studio · AI State Dock
 
 [![License: code MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)](README.md)

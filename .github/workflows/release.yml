@@ -101,7 +101,7 @@ jobs:
             "output/$name.sha256"
           }
           $notes = @"
-          ## ai-state-dock/ai桌宠2.5D · Windows x64
+          ## 栖光工作室 · Windows x64
 
           [下载安装器]($baseUrl/Qiguang-Setup-x64.exe) · [下载便携版]($baseUrl/Qiguang-Windows-x64.zip)
 

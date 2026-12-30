@@ -81,6 +81,7 @@ const directFeed=!publicStudio&&location.protocol==='file:'&&new URLSearchParams
     css.write_text(css.read_text(encoding='utf-8') + '\n' + style, encoding='utf-8', newline='\n')
     patch('studio.html',
           ('<html lang="zh-CN"', '<html lang="zh-CN" data-public'),
+          ('<title>栖光 · AI 陪伴工作室</title>', '<title>ai-state-dock/ai桌宠2.5D v0.9 · AI 陪伴工作室</title>'),
           ('<body>', '<body><section id="arriving" role="status"><b>ai-state-dock/ai桌宠2.5D v0.9</b><span>正在布置房间，首次载入约 51 MB。</span><small>本地模拟 · 无需登录 / Simulated · No login</small><noscript>请使用开启了 JavaScript 的浏览器。</noscript></section>'),
           ('<meta charset="utf-8">', '''<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; img-src data: blob:; media-src data: blob:">'''),
           ('形象和性格参考 ZipZipPipe、CrossPet 与社区设定。',

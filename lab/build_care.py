@@ -14,7 +14,7 @@ def inject(key, replacement):
 def read(name):
     return (lab/name).read_text(encoding='utf-8-sig')
 
-inject('<title>ai-state-dock/ai桌宠2.5D v0.9</title>',"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>ai桌宠2.5D · 互动小剧场</title>""")
+inject('<title>栖光 · AI 陪伴工作室</title>',"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>栖光 · 互动小剧场</title>""")
 inject('<body>','<body>'+read('care.html'))
 inject('<script>\nconst ROOM_ANCHORS','<script>\n'+read('sandbox.js').split('let labOffset')[0]+'\nconst ROOM_ANCHORS')
 inject("const offlineStudio=location.protocol==='file:'&&!directFeed;",'const offlineStudio=true;')

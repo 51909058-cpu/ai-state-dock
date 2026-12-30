@@ -13,7 +13,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("AI 状态台")]
-[assembly: AssemblyProduct("ai-state-dock/ai桌宠2.5D")]
+[assembly: AssemblyProduct("AI 状态台")]
 [assembly: AssemblyDescription("AI 状态台 Windows 客户端")]
 [assembly: AssemblyVersion("0.9.0.0")]
 [assembly: AssemblyFileVersion("0.9.0.0")]
@@ -56,7 +56,7 @@ internal sealed class StatusDockWindow : Form
 
     public StatusDockWindow()
     {
-        Text = "ai-state-dock/ai桌宠2.5D v0.9 · AI 状态台";
+        Text = "AI 状态台";
         Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Font = new Font("Microsoft YaHei UI", 10F);
         AutoScaleMode = AutoScaleMode.Dpi;

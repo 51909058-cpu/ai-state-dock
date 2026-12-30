@@ -1,4 +1,4 @@
-ai-state-dock/ai桌宠2.5D
+栖光工作室 · AI State Dock
 许可提醒
 
 本项目原创代码采用 MIT License（完整条款见安装目录中的 LICENSE）。

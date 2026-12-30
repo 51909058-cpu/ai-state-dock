@@ -23,8 +23,8 @@ for name in libs + ['WebView2Loader.dll', 'WebView2-LICENSE.txt']:
 with TemporaryDirectory(dir=root) as temp:
     metadata = Path(temp) / 'AssemblyInfo.cs'
     metadata.write_text(f'''using System.Reflection;
-[assembly: AssemblyTitle("ai-state-dock/ai桌宠2.5D")]
-[assembly: AssemblyProduct("ai-state-dock/ai桌宠2.5D")]
+[assembly: AssemblyTitle("栖光实时陪伴")]
+[assembly: AssemblyProduct("栖光工作室 · AI State Dock")]
 [assembly: AssemblyVersion("{version}")]
 [assembly: AssemblyFileVersion("{version}")]
 [assembly: AssemblyInformationalVersion("{version}")]

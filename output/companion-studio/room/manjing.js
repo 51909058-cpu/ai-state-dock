@@ -394,7 +394,7 @@ function run(cmd){
  refresh(performance.now(),true);
 }
 async function mount(){
- if(displayWorker||baySeatMode||document.querySelector('#lab,#p4,#care-lab,#care'))return;
+ if(displayWorker||baySeatMode||document.querySelector('#lab,#p4,#care-lab')||!document.title.includes('AI 陪伴工作室'))return;
  try{
    const prefs=JSON.parse(localStorage.getItem('qiguang.manjing.v1'));
    if(typeof prefs?.bordered==='boolean')bordered=prefs.bordered;

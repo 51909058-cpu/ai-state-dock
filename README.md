@@ -1,4 +1,4 @@
-# ai-state-dock/ai桌宠2.5D v0.9
+# 栖光工作室 · AI State Dock
 
 ![License: code MIT](https://img.shields.io/badge/code-MIT-blue.svg)
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)
@@ -8,7 +8,7 @@
 
 **三个 AI 在写代码，一个在等你确认。你能一眼找到它吗？**
 
-这款桌宠把 Codex、Claude Code、Gemini CLI 等工具的本机状态放进同一间 2.5D 小屋。最多四位住客一起工作，等你回复时会亮起气泡，空闲时也会倒茶、吃饭或打牌。支持通过 Wi-Fi 连接 ESP32-P4 单片机，把画面投到外接屏，触摸操作传回电脑。
+栖光把 Codex、Claude Code、Gemini CLI 等工具的本机状态放进同一间 2.5D 小屋。最多四位住客一起工作，等你回复时会亮起气泡，空闲时也会倒茶、吃饭或打牌。支持通过 Wi-Fi 连接 ESP32-P4 单片机，把画面投到外接屏，触摸操作传回电脑。
 
 **[在线试玩](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#waiting)** · [10 秒触屏实拍](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#hardware) · [逛十间单人间](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#home-kimi) · **[Windows 安装版](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Setup-x64.exe)** · [便携 ZIP](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Windows-x64.zip) · [校验文件](https://github.com/51909058-cpu/ai-state-dock/releases/latest)
 

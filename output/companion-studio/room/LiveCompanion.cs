@@ -34,7 +34,7 @@ sealed class LiveCompanion : Form
         if (!File.Exists(file)) file = Path.Combine(Root, "room", "AI-2.5D-工作间.html");
         if (!File.Exists(file)) throw new FileNotFoundException("请把工作间 HTML 和程序放在同一目录，或完整解压便携版。");
         page = new Uri(file);
-        Text = "ai-state-dock/ai桌宠2.5D v0.9";
+        Text = "栖光工作室  ·  AI State Dock";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(390, 460);
@@ -147,7 +147,7 @@ sealed class LiveCompanion : Form
         string script = Path.Combine(Root, "start_service.py");
         if (!File.Exists(python) || !File.Exists(script)) {
             MessageBox.Show("当前目录没有内置状态服务。请使用包含 python 文件夹的便携版，或先运行源码目录的「启动状态台.cmd」。",
-                "ai-state-dock/ai桌宠2.5D");
+                "栖光工作室");
             return;
         }
         try {
@@ -160,7 +160,7 @@ sealed class LiveCompanion : Form
             };
             Process.Start(start);
         } catch (Exception e) {
-            MessageBox.Show("无法启动本机状态服务：" + e.Message, "ai-state-dock/ai桌宠2.5D");
+            MessageBox.Show("无法启动本机状态服务：" + e.Message, "栖光工作室");
         }
     }
     async Task<bool> WaitFor(string condition, int attempts)
@@ -292,7 +292,7 @@ sealed class LiveCompanion : Form
     {
         if (check) { WriteCheck(new { failed = stage, reason = e.GetType().Name }, false); return; }
         MessageBox.Show(stage + "失败。请确认已完整解压，并安装 Microsoft Edge WebView2 运行时。\n" +
-            "也可用浏览器打开 AI-2.5D-工作间.html。\n" + e.Message, "ai-state-dock/ai桌宠2.5D");
+            "也可用浏览器打开 AI-2.5D-工作间.html。\n" + e.Message, "栖光工作室");
         Close();
     }
     [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -309,7 +309,7 @@ sealed class LiveCompanion : Form
             using (var app = new LiveCompanion(check, discovery)) Application.Run(app);
         } catch (Exception ex) {
             Environment.ExitCode = 1;
-            if (!check) MessageBox.Show(ex.Message, "ai-state-dock/ai桌宠2.5D");
+            if (!check) MessageBox.Show(ex.Message, "栖光工作室");
         }
     }
 }
