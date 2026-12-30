@@ -31,8 +31,8 @@ body.manjing:not(.cinema){background:#61bcdc;color-scheme:light;}
 #demoUI.tide .top .tBrand{color:#146c73;align-items:center;gap:.78cqw;justify-self:start;display:flex;padding:0;text-shadow:0 1px 0 #fff}
 #demoUI.tide .tBrand svg{width:4.55cqw;height:4.2cqw;transform:rotate(-6deg);filter:drop-shadow(0 1px #fff)}
 #demoUI.tide .tBrand span{display:grid;gap:.3cqw;text-align:left}
-#demoUI.tide .tBrand b{font:950 2.03cqw/1 var(--sans);letter-spacing:.22cqw}
-#demoUI.tide .tBrand small{font:800 .64cqw/1 'Arial',sans-serif;letter-spacing:.16cqw}
+#demoUI.tide .tBrand b{font:900 1.68cqw/1.1 var(--sans);letter-spacing:.025cqw;white-space:nowrap}
+#demoUI.tide .tBrand small{font:700 .72cqw/1 Arial,sans-serif;letter-spacing:.035cqw;white-space:nowrap}
 #demoUI.tide:not(.pure) .top .roomtab,#demoUI.tide .tRooms{box-sizing:border-box;grid-column:2;grid-row:1;width:auto;height:4.03cqw;display:flex;align-items:stretch;gap:.19cqw;padding:.31cqw;border:0;border-radius:6cqw;background:linear-gradient(180deg,#d7d0b9,#efe8d3);box-shadow:inset 0 2px 3px #886e424f,inset 0 -1px 0 #f8f4e4,0 2px 0 #fffcf0;justify-self:center}
 #demoUI.tide:not(.pure) .top .roomtab button,#demoUI.tide .tRooms button{padding:0 1.7cqw;min-width:9.1cqw;height:100%;display:flex;align-items:center;justify-content:center;gap:.61cqw;font-weight:700;font-size:1.27cqw;border-radius:8cqw;color:#596356;background:transparent;letter-spacing:0;text-shadow:0 1px #fff7e9;white-space:nowrap}
 #demoUI.tide .top .roomtab button svg,#demoUI.tide .tRooms button svg{width:1.62cqw;height:1.62cqw;stroke-width:2}

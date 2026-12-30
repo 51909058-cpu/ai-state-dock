@@ -30,10 +30,12 @@ jobs:
         run: |
           if ($env:GITHUB_REF_NAME -match '^v[0-9]+-([0-9]{4})([0-9]{2})([0-9]{2})(?:[.]([0-9]+))?$') {
             $version = '{0}.{1}.{2}.{3}' -f [int]$Matches[1], [int]$Matches[2], [int]$Matches[3], [int]$Matches[4]
+          } elseif ($env:GITHUB_REF_NAME -match '^v([0-9]+[.][0-9]+)$') {
+            $version = $Matches[1] + '.0.0'
           } elseif ($env:GITHUB_REF_NAME -match '^v([0-9]+[.][0-9]+[.][0-9]+)$') {
             $version = $Matches[1] + '.0'
           } else {
-            throw 'Use a version tag like v3-20261228.1 or v1.2.3.'
+            throw 'Use a version tag like v0.9, v1.2.3 or v3-20261228.1.'
           }
           Add-Content -LiteralPath $env:GITHUB_ENV -Value "QIGUANG_VERSION=$version"
 
@@ -75,6 +77,15 @@ jobs:
       - name: Validate package contents, checksums and filenames
         run: python -B desktop/verify_distribution.py
 
+      - name: Test install on the disposable runner and compare with the portable ZIP
+        shell: pwsh
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP 'qiguang-test-install'
+          $options = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/NOICONS', ('/DIR="{0}"' -f $dest))
+          $setup = Start-Process -FilePath (Resolve-Path 'output/Qiguang-Setup-x64.exe').Path -ArgumentList $options -Wait -PassThru -WindowStyle Hidden
+          if ($setup.ExitCode -ne 0) { throw "Test installation failed ($($setup.ExitCode))" }
+          python -B desktop/verify_distribution.py --installed "$dest"
+
       - name: Publish all four files together
         shell: pwsh
         env:
@@ -82,15 +93,23 @@ jobs:
         run: |
           $tag = $env:GITHUB_REF_NAME
           $baseUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/download/$tag"
+          $changes = Join-Path 'docs/releases' "$tag.md"
+          $highlights = if (Test-Path -LiteralPath $changes) { Get-Content -LiteralPath $changes -Raw -Encoding utf8 }
           $files = @('Qiguang-Setup-x64.exe', 'Qiguang-Windows-x64.zip')
           $assets = foreach ($name in $files) {
             "output/$name"
             "output/$name.sha256"
           }
           $notes = @"
-          ## 栖光工作室 · Windows x64
+          ## ai-state-dock/ai桌宠2.5D · Windows x64
 
           [下载安装器]($baseUrl/Qiguang-Setup-x64.exe) · [下载便携版]($baseUrl/Qiguang-Windows-x64.zip)
+
+          [在线试玩](https://51909058-cpu.github.io/ai-state-dock/?lang=zh#waiting) · [详细文件说明]($env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/blob/$tag/docs/文件说明.md) · [使用说明]($env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/blob/$tag/使用说明.md)
+
+          $highlights
+
+          ### 安装与升级
 
           便携版完整解压后打开「栖光实时陪伴.exe」。使用真实状态时请先退出旧版状态服务，再运行「启动状态台.cmd」。Wi-Fi 投屏需要在可信局域网显式启用，详见[接线和投屏说明]($env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/blob/$tag/firmware/hwayeh-p4-smoke/WIRING-AND-CAUTIONS.md)。
 
@@ -98,7 +117,7 @@ jobs:
           "@
           $notesPath = Join-Path $env:RUNNER_TEMP 'release.md'
           Set-Content -LiteralPath $notesPath -Value $notes -Encoding utf8NoBOM
-          gh release create $tag @assets --verify-tag --title "栖光工作室 $tag" --notes-file $notesPath
+          gh release create $tag @assets --verify-tag --latest --title "ai-state-dock/ai桌宠2.5D $tag" --notes-file $notesPath
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $testDir = Join-Path $env:RUNNER_TEMP 'published'
           gh release download $tag --dir $testDir

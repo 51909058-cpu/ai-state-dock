@@ -116,7 +116,8 @@ def main():
         add(root / name)
     for name in ("studio.jpg", "residents.jpg"):
         add(root / "docs" / name, f"docs/{name}")
-    add(root / "docs" / "adapters.md", "docs/adapters.md")
+    for name in ("adapters.md", "文件说明.md"):
+        add(root / "docs" / name, f"docs/{name}")
     tree(root / "mascots", "mascots", (".webp", ".md"))
     tree(root / "state_sources", "state_sources", (".py",))
     tree(root / "integrations", "integrations", (".mjs", ".ps1", ".py"))

@@ -143,6 +143,32 @@ async function test(browser,lang) {
   assert((await p.locator('#play').getAttribute('href')).endsWith('#waiting'));
   await p.goto(base+'?lang='+lang+'#hardware');
   assert((await p.locator('#play').getAttribute('href')).endsWith('prototype.mp4'));
+  assert.equal(await p.locator('#tryTogether').getAttribute('href'),'studio.html?lang='+lang+'#together');
+  assert.match(decodeURI(await p.locator('#files').getAttribute('href')),/\/docs\/文件说明\.md$/);
+  // A public page on the same origin must never reuse a formal studio profile.
+  await p.evaluate(()=>{
+    localStorage.setItem('qiguang.life.v1','formal');
+    localStorage.setItem('qiguang.hello.v1.custom.deepseek','1');
+  });
+  await p.locator('#tryTogether').tap({timeout:45000});
+  await p.waitForSelector('#life-book[open]',{timeout:30000});
+  assert.equal(await p.locator('#greeting-persona option').count(),11);
+  assert.deepEqual(await p.evaluate(()=>Object.keys(STUDIO_GREETINGS)),[]);
+  await p.locator('[data-gift=tea]').tap();
+  await p.locator('[data-life-tab=memories]').tap();
+  assert.ok((await p.locator('.lbHistory').innerText()).includes(lang==='zh'?'热茶':'Tea'));
+  await p.locator('[data-life-tab=play]').tap();
+  assert.deepEqual(await p.evaluate(()=>[
+    localStorage.getItem('qiguang.life.v1'),
+    localStorage.getItem('qiguang.public.life.v1')?.includes('tea')
+  ]),['formal',true]);
+  await snap('together');
+  await p.keyboard.press('Escape');
+  await p.locator('[data-do=settings]').tap();
+  await p.locator('[data-do=arrival]').tap();
+  await p.selectOption('#greeting-persona','deepseek');
+  assert.ok(await p.isDisabled('#greeting-reset'));
+  assert.ok(await p.isDisabled('#greeting-listen'));
   await p.goto(base+'studio.html?lang='+lang+'#waiting',{timeout:45000});
   await p.waitForFunction(()=>document.querySelector('#stage')?.dataset.ready==='true',{},{timeout:30000});
   await p.waitForFunction(()=>slots[2]?.state==='waiting');

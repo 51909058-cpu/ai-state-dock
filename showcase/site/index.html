@@ -6,29 +6,29 @@
 <meta name="theme-color" content="#102728">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>栖光工作室 · AI State Dock | 看看哪个 AI 在等你</title>
+<title>ai-state-dock/ai桌宠2.5D v0.9 | 看看哪个 AI 在等你</title>
 <meta name="description" content="看看 Codex、Claude Code 和 Gemini CLI 谁在等你确认。逛十间桌宠小屋，试五幕互动，再看 ESP32-P4 触屏实拍。无需安装、登录或 API Key。">
-<meta property="og:title" content="栖光工作室 · AI State Dock">
+<meta property="og:title" content="ai-state-dock/ai桌宠2.5D v0.9">
 <meta property="og:description" content="三个在写代码，一个在等你。打开这间 2.5D 小屋，看看谁需要你回到终端。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://raw.githubusercontent.com/{{repo}}/main/showcase/media/waiting.jpg">
 <meta property="og:image:alt" content="Claude 等待输入，三位室友还在写代码。模拟画面。">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css?v=20261229">
-<script src="site.js?v=20261229" defer></script>
+<link rel="stylesheet" href="site.css?v=0.9">
+<script src="site.js?v=0.9" defer></script>
 </head>
 <body>
 <div class="wrap">
 <header>
   <div class="brand">
     <svg viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="23" cy="23" r="17"/><path d="M23 1l4 18 18 4-18 4-4 18-4-18-18-4 18-4z" fill="#173537"/><path d="M7 7l10 9m12 14 10 9M7 39l10-9m12-14L39 7"/><circle cx="23" cy="23" r="3" fill="currentColor"/></svg>
-    <div><b>栖光工作室</b><small>QIGUANG STUDIO</small></div>
+    <div><b>ai-state-dock/<span>ai桌宠2.5D</span></b><small>v0.9</small></div>
   </div>
   <nav>
     <a class="windows" href="https://github.com/{{repo}}/releases/latest" id="windows">Windows 下载 ↗</a>
     <button type="button" id="lang" lang="en">English</button>
-    <a class="star" href="https://github.com/{{repo}}" aria-label="在 GitHub 查看项目并点 Star" id="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1Z"/></svg>Star on GitHub</a>
+    <a class="star" href="https://github.com/{{repo}}" aria-label="在 GitHub 查看项目并点 Star" id="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1Z"/></svg><span>Star<span> on GitHub</span></span></a>
   </nav>
 </header>
 <main>
@@ -46,7 +46,7 @@
           <a class="primary" id="play" href="studio.html#waiting">进房间试玩</a>
           <button type="button" id="watch"><span id="watchText">看 15 秒实录</span></button>
         </div>
-        <p id="hint">完整房间约 47 MB · 模拟状态 · 无需账号或 API Key</p>
+        <p id="hint">完整房间约 51 MB · 模拟状态 · 无需账号或 API Key</p>
       </div>
     </div>
     <figure>
@@ -55,7 +55,7 @@
           <img id="photo" width="800" height="480" fetchpriority="high" src="media/waiting.jpg" alt="四位 AI 住客中有一位正等你确认">
           <div id="targets" hidden></div>
         </div>
-        <video id="movie" width="800" height="480" hidden controls muted playsinline preload="none" aria-label="栖光工作室，15 秒模拟演示"></video>
+        <video id="movie" width="800" height="480" hidden controls muted playsinline preload="none" aria-label="ai-state-dock/ai桌宠2.5D，15 秒模拟演示"></video>
       </div>
       <figcaption class="reel">
         <span class="caption"><span class="number" id="order">01 / 05</span><span id="home" aria-live="polite">云港飞艇公会</span></span>
@@ -77,13 +77,22 @@
     <div class="scenes" id="homes" hidden></div>
     <noscript>请开启 JavaScript 体验互动。<a href="https://github.com/{{repo}}">在 GitHub 查看源码与演示</a></noscript>
   </section>
+  <section class="install" aria-labelledby="together">
+    <div><h2 id="together">今天，送住客一杯热茶</h2>
+      <p id="togetherBody">打开「相处」，看看今天的小事、住客的心情和私藏。手账、收藏的合照和自选录音只留在当前浏览器。试玩版不附带角色录音。</p>
+    </div>
+    <div class="filelinks">
+      <a href="studio.html#together" id="tryTogether">打开相处手账 →</a>
+    </div>
+  </section>
   <section class="install" aria-labelledby="connect">
     <div><h2 id="connect">让自己的 AI 入住</h2>
-      <p id="connectBody">Windows 版支持最多四位住客。下载便携包，完整解压后运行「启动状态台.cmd」，再按接入说明配置工具。支持通过 Wi-Fi 连接 ESP32-P4 单片机，把画面投到外接屏。</p>
+      <p id="connectBody">Windows 版提供安装包和便携 ZIP，最多可同时入住四位。便携版完整解压后打开「栖光实时陪伴.exe」。要接收真实任务，请运行「启动状态台.cmd」并按指南接入工具。</p>
     </div>
     <div class="filelinks">
       <a href="https://github.com/{{repo}}/releases/latest" id="release">下载 Windows 版 ↗</a>
       <a href="https://github.com/{{repo}}/blob/main/docs/adapters.md" id="adapters">接入指南 ↗</a>
+      <a href="https://github.com/{{repo}}/blob/main/docs/文件说明.md" id="files">文件说明 ↗</a>
     </div>
   </section>
 </main>

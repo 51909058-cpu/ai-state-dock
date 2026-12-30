@@ -1,4 +1,4 @@
-栖光工作室  /  Qiguang Studio
+ai-state-dock/ai桌宠2.5D v0.9
 非官方同人作品，与所涉品牌及公司无隶属、合作或背书关系。品牌名称仅用来说明角色的创作灵感，商标归相应权利人。
 
 本项目基于 CrossPet（lokicorvus 及贡献者）与社区人设，重新绘制或编排了动作、造型、房间互动及场景。DeepSeek 的溟月原型来自上善无形。深蓝女仆鲸鱼娘、GPT、GLM、千问、Kimi、豆包、MiniMax、Grok 等人设参考 ZipZipPipe。Claude、Gemini 参考社区二创。角色设定完整清单及上游条款见下方固定版本链接。
@@ -8,7 +8,7 @@ https://github.com/lokicorvus/crosspet/blob/2b390b0eafc29553b075cba66bf3b3646f91
 https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans
 https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
 
-窗外天空的四种配色参考 ZysinESP Studio v2（7b0ae14），栖光项目重制了分层与动态绘制。Apache License 2.0 全文可在工作室「偏好设置 → 素材与许可」和图鉴末尾查阅。
+窗外天空的四种配色参考 ZysinESP Studio v2（7b0ae14），本项目重制了分层与动态绘制。Apache License 2.0 全文可在工作室「偏好设置 → 素材与许可」和图鉴末尾查阅。
 https://www.apache.org/licenses/LICENSE-2.0
 
 部分房间与姿态使用图像生成工具辅助创作。气泡来自本地剧本或使用者在本机编写的句子，演示不会调用模型。与 AI State Dock 共用的代码中，原已按 MIT 授权的部分保留其版权与许可文本，见 AI-State-Dock-MIT.txt 和两个 HTML 的源码末尾。本文不改变已有授权，也不对其他内容另授许可。

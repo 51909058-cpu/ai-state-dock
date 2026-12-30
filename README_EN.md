@@ -1,4 +1,4 @@
-# Qiguang Studio · AI State Dock
+# ai-state-dock/ai桌宠2.5D v0.9
 
 [![License: code MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)](README.md)
@@ -10,11 +10,11 @@
 
 AI State Dock brings Codex, Claude Code, Gemini CLI and other local tools into a shared 2.5D room on Windows. Up to four residents work at their desks, signal when they need a reply and take breaks together. Cast the room to an ESP32-P4 touchscreen over Wi-Fi and send touch input back to your PC.
 
-**[Try the browser demo](https://51909058-cpu.github.io/ai-state-dock/?lang=en#waiting)** · [10s touchscreen clip](https://51909058-cpu.github.io/ai-state-dock/?lang=en#hardware) · [Windows installer](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Setup-x64.exe) · [Portable ZIP](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Windows-x64.zip) · [Checksums](https://github.com/51909058-cpu/ai-state-dock/releases/latest) · [中文](README.md)
+**[Try the browser demo](https://51909058-cpu.github.io/ai-state-dock/?lang=en#waiting)** · [10s touchscreen clip](https://51909058-cpu.github.io/ai-state-dock/?lang=en#hardware) · [Windows installer](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Setup-x64.exe) · [Portable ZIP](https://github.com/51909058-cpu/ai-state-dock/releases/latest/download/Qiguang-Windows-x64.zip) · [Checksums](https://github.com/51909058-cpu/ai-state-dock/releases/latest) · [File guide (中文)](docs/文件说明.md) · [中文](README.md)
 
 [![Four simulated residents in the airship room. Click to find the one waiting for input.](showcase/media/waiting.jpg)](https://51909058-cpu.github.io/ai-state-dock/?lang=en#waiting)
 
-Tap the resident waiting for a reply, visit [Kimi’s observatory](https://51909058-cpu.github.io/ai-state-dock/?lang=en#home-kimi) or step into [Claude’s bookbindery](https://51909058-cpu.github.io/ai-state-dock/?lang=en#home-claude). Five scenes and ten private rooms use simulated events. No login, hardware or API key is required. The full room (~47 MB) loads only when you choose **Try this scene**.
+Tap the resident waiting for a reply, visit [Kimi’s observatory](https://51909058-cpu.github.io/ai-state-dock/?lang=en#home-kimi) or step into [Claude’s bookbindery](https://51909058-cpu.github.io/ai-state-dock/?lang=en#home-claude). Five scenes and ten private rooms use simulated events. No login, hardware or API key is required. The full room (~51 MB) loads when you choose **Try this scene** or [open Together](https://51909058-cpu.github.io/ai-state-dock/studio.html?lang=en#together).
 
 In the [early prototype clip](https://51909058-cpu.github.io/ai-state-dock/media/prototype.mp4), watch the top-left label switch from GPT to DeepSeek when the screen is tapped.
 
@@ -26,7 +26,7 @@ If this helps you keep track of your agents, **star the repository** to save it.
 
 ![The Tide handheld with DeepSeek at home](docs/studio.jpg)
 
-Choose up to four residents in **Status** and press **Enter**. Scroll or swipe the portrait dial to change rooms in solo mode or select a companion in shared rooms. Press **P** to photograph the room. The album keeps the last 12 shots in memory until the page reloads. Save a PNG to keep it.
+Choose up to four residents in **Status** and press **Enter**. Scroll or swipe the portrait dial to change rooms in solo mode or select a companion in shared rooms. Press **P** to photograph the room. The album keeps the last 12 shots in memory until the page reloads. Save a PNG or add up to 30 clean photos to your local collection. Choose **Together** for daily activities, the shared journal and games.
 
 ## Why this project?
 

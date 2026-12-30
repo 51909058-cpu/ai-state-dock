@@ -35,13 +35,17 @@ def stage(directory: Path, slug: str = ''):
     (website / 'media').mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix='qiguang-build-') as tmp:
         source = Path(tmp) / 'room'
-        shutil.copytree(ROOM, source, ignore=shutil.ignore_patterns(PAGE, '__pycache__', '*.build'))
+        shutil.copytree(ROOM, source, ignore=shutil.ignore_patterns(PAGE, '__pycache__', '*.build', 'hello', 'voice_profiles.json'))
         prepare(source)
         subprocess.run([sys.executable, '-B', str(source / 'build_preview.py'), '--no-local-voices'], check=True, stdout=subprocess.DEVNULL)
         app = (source / PAGE).read_bytes()
         guide = (source.parent / GUIDE).read_bytes()
     if not (b'data-public' in app[:250] and b"connect-src 'none'" in app[:600]):
         raise ValueError('Expected a standalone public build')
+    if (b'data:audio/' in app or b'data:audio/' in guide or
+            b'const STUDIO_ORIGINAL = {};' not in app or
+            b'const STUDIO_GREETINGS = STUDIO_ORIGINAL;' not in app):
+        raise ValueError('The public demo must not bundle recordings')
     # Preserve the existing copyright notice even in the standalone download.
     mit = (REPO / 'LICENSE').read_text(encoding='utf-8').encode('utf-8')
     if b'-->' in mit or b'MIT License' not in mit:

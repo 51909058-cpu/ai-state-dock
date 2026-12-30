@@ -69,7 +69,7 @@ function tideInstant(card){
   </div>`;
  root.append(panel);
  const download=qs('#instant-download');
- download.download='Qiguang-'+card.date+'.png';
+ download.download='ai-state-dock-'+card.date+'.png';
  function update(){
    const preview=instantCard.render(card,{summary:qs('#instant-summary').checked,line:qs('#instant-line').checked});
    preview.id='instant-preview';preview.setAttribute('aria-label',I18n.t('卡片预览'));
@@ -89,7 +89,7 @@ function tideSnap(){
  const card=dailyJournal.photo(captureJournalScene(),now,visibleSky());
  card.faces=roster().map(s=>portraitMaster(s).art);
  const signed=residentLife.enabled?lifePhoto.print(card,selection()&&deskPersona(selection()),now.getTime()):null;
- tideShots.push({url,card,print:signed,title:signed?locationTitle():[locationTitle(),...roster().map(nameOf)].join(' · '),when:date+'   '+tm,file:'栖光-'+now.getTime()+'.png'});
+ tideShots.push({url,card,print:signed,title:signed?locationTitle():[locationTitle(),...roster().map(nameOf)].join(' · '),when:date+'   '+tm,file:'ai-state-dock-'+now.getTime()+'.png'});
  if(tideShots.length>12)tideShots.shift();
  const print=qs('.tPrint');
  print.querySelector('img').src=signed?.url||url;print.querySelector('span').textContent=locationTitle()+'  ·  '+tm;
@@ -122,7 +122,7 @@ function tideUpdate(s,status,message,round,force){
  if(tideLast!==stamp){
  const old=tideLast;tideLast=stamp;
  const portrait=qs('.tPortrait');portrait.innerHTML=s?pic(s):tideLogo;
- txt(qs('.tName'),s?nameOf(s):'栖光');
+ txt(qs('.tName'),s?nameOf(s):'ai桌宠2.5D');
  txt(qs('.tTitle'),locationTitle());
  const unit=n===1?Object.keys(CAST):roster().map(rosterKey);
  const idx=unit.indexOf(n===1?s?.id:s&&rosterKey(s));
@@ -169,7 +169,7 @@ function installTide(){
  root.insertAdjacentHTML('afterbegin','<div aria-hidden="true" class="tBreeze">'+glints+seeds+'</div>');
  const fin='<i></i>'.repeat(8);
  const top=qs('.top'),pane=qs('.roomPane'),glass=qs('.glass'),wrap=qs('.wrap');
- top.insertAdjacentHTML('afterbegin','<button class="tBrand" data-do="guests" aria-label="选择房间与住客">'+tideLogo+'<span><b>栖光</b><small>QIGUANG</small></span></button>');
+ top.insertAdjacentHTML('afterbegin','<button class="tBrand" data-do="guests" aria-label="选择房间与住客">'+tideLogo+'<span><b>ai桌宠2.5D</b><small>ai-state-dock · v0.9</small></span></button>');
  const frame=qs('.frame'),box=document.createElement('div');box.className='tDisplay';pane.prepend(box);box.append(frame);
  box.insertAdjacentHTML('beforeend','<div class="tFoot"><button class="tWhere" data-do="guests">'+icon('pin',19)+'<b class="tTitle"></b>'+icon('down',15)+'</button><div class="tRooms">'+['单人','双人','四人'].map((name,i)=>btn('room'+i,icon(['solo','duo','quad'][i],17)+'<span>'+name+'</span>',name+'间','modeKey')).join('')+'</div><div class="tAudio">'+fin+'</div><div class="tAux">'+tideKey('sound','sound','全部静音')+'</div></div>');
  const tick=Array.from({length:61},(_,i)=>'<i class="'+(i%5===0?'lg':'')+'" style="--deg:'+(-120+i*4)+'deg"></i>').join('');

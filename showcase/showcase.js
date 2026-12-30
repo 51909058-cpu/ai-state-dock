@@ -117,7 +117,15 @@ function mountShowcase(){
   });
   const go=()=>{
     const scene=location.hash.slice(1);
-    if(Object.hasOwn(scenes,scene)||Object.hasOwn(homes,scene))play(scene);
+    if(scene==='together'){
+      finish();
+      if(paceControl.value==='test'){paceControl.value='medium';paceControl.dispatchEvent(new Event('change'))}
+      ui.querySelector('[data-do="tab-room"]').click();
+      if(!slots.some(s=>s.id))applyRoster(['deepseek'],true);
+      for(const s of slots)if(s.id)setResidentState(s,'idle');
+      manJing.refresh(performance.now(),true);
+      document.getElementById('life-open')?.click();
+    }else if(Object.hasOwn(scenes,scene)||Object.hasOwn(homes,scene))play(scene);
   };
   go();window.addEventListener('hashchange',go);
   document.getElementById('arriving')?.remove();

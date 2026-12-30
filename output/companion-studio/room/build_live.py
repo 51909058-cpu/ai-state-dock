@@ -7,10 +7,10 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-version = os.getenv('QIGUANG_VERSION') or '2026.12.29.1'
+version = os.getenv('QIGUANG_VERSION') or '0.9.0.0'
 if (not re.fullmatch(r'(?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){3}', version)
         or any(int(n) > 65534 for n in version.split('.'))):
-    raise SystemExit('QIGUANG_VERSION must be four numeric parts, e.g. 2026.12.28.1.')
+    raise SystemExit('QIGUANG_VERSION must be four numeric parts, e.g. 0.9.0.0.')
 room = Path(__file__).resolve().parent
 root = room.parent
 desktop = room.parents[2] / 'desktop'
@@ -23,8 +23,8 @@ for name in libs + ['WebView2Loader.dll', 'WebView2-LICENSE.txt']:
 with TemporaryDirectory(dir=root) as temp:
     metadata = Path(temp) / 'AssemblyInfo.cs'
     metadata.write_text(f'''using System.Reflection;
-[assembly: AssemblyTitle("栖光实时陪伴")]
-[assembly: AssemblyProduct("栖光工作室 · AI State Dock")]
+[assembly: AssemblyTitle("ai-state-dock/ai桌宠2.5D")]
+[assembly: AssemblyProduct("ai-state-dock/ai桌宠2.5D")]
 [assembly: AssemblyVersion("{version}")]
 [assembly: AssemblyFileVersion("{version}")]
 [assembly: AssemblyInformationalVersion("{version}")]

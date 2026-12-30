@@ -78,7 +78,7 @@ const lifePhoto=(()=>{
    d.drawImage(card.image,0,0,800,480);
    d.fillStyle='#e5d5b9';d.fillRect(0,480,800,1);
    d.textBaseline='middle';d.fillStyle='#316965';d.font='600 16px "Segoe UI","Microsoft YaHei",sans-serif';
-   d.fillText(I18n.t('栖光工作室'),22,511);
+   d.fillText('ai桌宠2.5D',22,511);
    if(id){
      mark(d,id,193,510,1.1);
      d.fillStyle='#725a49';d.fillText(id==='dsh'?'DSH':CAST[id][0],214,511);
@@ -153,7 +153,7 @@ const lifePhoto=(()=>{
      save.disabled=false;save.textContent=I18n.t('收藏合照');note.textContent='';
    },print.temporary);
    panel.querySelector('[data-photo-png]').onclick=()=>{
-     const a=document.createElement('a');a.download='Qiguang-'+print.stamp+'.png';a.href=print.url;a.click();
+     const a=document.createElement('a');a.download='ai-state-dock-'+print.stamp+'.png';a.href=print.url;a.click();
    };
    save.onclick=async()=>{
      save.disabled=true;
@@ -205,7 +205,7 @@ const lifePhoto=(()=>{
        release();src=URL.createObjectURL(photo);
        find('small').textContent=(index+1)+' / '+keys.length;
        find('img').src=src;
-       find('a').href=src;find('a').download='Qiguang-'+key+'.png';
+       find('a').href=src;find('a').download='ai-state-dock-'+key+'.png';
        button('remove').disabled=false;view.hidden=false;
      }catch{error()}
    }

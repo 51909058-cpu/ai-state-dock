@@ -61,12 +61,27 @@ const directFeed=!publicStudio&&location.protocol==='file:'&&new URLSearchParams
           (" set('life-mode',realtimeTrial?", " set('life-mode',publicStudio?'模拟状态 · 未连接账号':realtimeTrial?"))
     patch('apartments.js', ('const prefKey=location.protocol',
                             "const prefKey=document.documentElement.hasAttribute('data-public')?'qiguang.public.v1':location.protocol"))
+    # Even if the demo and the real studio are served on the same origin,
+    # they must never share memories, photo/clip databases or preferences.
+    for filename, keys in {
+        'life-ledger.js': ['qiguang.life.v1'],
+        'resident-life.js': ['qiguang.life.v1'],
+        'life-photo.js': ['qiguang.photo-book'],
+        'arrival-voice.js': ['qiguang.arrival-clips', 'qiguang.hello.v1'],
+        'studio.js': ['qiguang-theme', 'studio.furnitureGlow.v1'],
+        'i18n.js': ['qiguang-lang'],
+        'dialogue.js': ['companion-studio.dialogue.v1'],
+        'living-plus.js': ['studio.cranes.v1'],
+    }.items():
+        patch(filename, *((f"'{k}'", f"'qiguang.public.{k.removeprefix('qiguang.')}'") for k in keys))
+    patch('manjing.js', *((f"{op}('qiguang.manjing.v1'", f"{op}('qiguang.public.manjing.v1'")
+                          for op in ('getItem', 'setItem')))
     style = (HERE / 'showcase.css').read_text(encoding='utf-8')
     css = room / 'manjing.css'
     css.write_text(css.read_text(encoding='utf-8') + '\n' + style, encoding='utf-8', newline='\n')
     patch('studio.html',
           ('<html lang="zh-CN"', '<html lang="zh-CN" data-public'),
-          ('<body>', '<body><section id="arriving" role="status"><b>栖光工作室</b><span>正在布置房间，首次载入约 47 MB。</span><small>本地模拟 · 无需登录 / Simulated · No login</small><noscript>请使用开启了 JavaScript 的浏览器。</noscript></section>'),
+          ('<body>', '<body><section id="arriving" role="status"><b>ai-state-dock/ai桌宠2.5D v0.9</b><span>正在布置房间，首次载入约 51 MB。</span><small>本地模拟 · 无需登录 / Simulated · No login</small><noscript>请使用开启了 JavaScript 的浏览器。</noscript></section>'),
           ('<meta charset="utf-8">', '''<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; img-src data: blob:; media-src data: blob:">'''),
           ('形象和性格参考 ZipZipPipe、CrossPet 与社区设定。',
            '形象和性格参考 ZipZipPipe、CrossPet 与社区设定。角色与衍生画面依 <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans">CC BY-NC-SA 4.0</a> 分享，限非商业使用，请保留原作者署名、说明改动并以相同许可分享改编。非官方同人作品。'),

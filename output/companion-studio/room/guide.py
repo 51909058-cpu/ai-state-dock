@@ -56,7 +56,7 @@ def make_guide(anchors, webp):
     page = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,">
-<title>栖光 · 十位住客的性格与房间</title><style>
+<title>ai-state-dock/ai桌宠2.5D v0.9 · 十位住客的性格与房间</title><style>
 *{{box-sizing:border-box}}body{{margin:0;background:#14201d;color-scheme:dark}}
 {css}</style></head><body>{table}<script>{js}</script></body></html>"""
     output = ROOT.parent / "住客性格与房间图鉴.html"

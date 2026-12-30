@@ -1,4 +1,4 @@
-栖光工作室  /  Qiguang Studio
+ai-state-dock/ai桌宠2.5D v0.9
 
 完整解压后，用新版 Edge 或 Chrome 打开 Qiguang.html。无需运行程序，不需要登录、API Key 或硬件。可切换中文或英文界面，台词保留原文。guide.html 是住客图鉴。
 
@@ -10,9 +10,11 @@
   等你确认  ·  在状态栏里找到等你的住客，点「结束模拟」继续自由活动。
   逛逛十间单人间  ·  展开住客名单，选一个名字，看看自己的房间和招牌动作。
 
+在住客空闲时点「相处」，可以递一杯茶、看看今天的小事，或试试「私藏与游戏」。录音由你在设置 → 声音里自行导入。工作室没有内置角色录音。相处手账、收藏的合照和自选录音只保存在当前浏览器。
+
 点左上角房间名换住客。单人间按左右方向键切换，合住时点头像换焦点。住客空闲时，可按 1 摸头、2 夸夸、3 猜拳。点右上角齿轮更改住客与工位、窗景或互动台词。
 所有工作、确认与额度都是本地模拟。编辑内容保存在当前浏览器，不会自动同步，移动文件、清理本地数据或换浏览器可能丢失设置。打开图鉴的外部出处会访问对应网站。
 
 非官方同人项目。角色与衍生画面依 CC BY-NC-SA 4.0 分享。原作者和许可见 credits.txt 和随附的许可文件。
 
-Extract the ZIP and open Qiguang.html in a recent Edge or Chrome. Switch to EN in the top bar, then select Scenes to choose a scene. Click Restore to end the quota scene. Dialogue remains in Chinese. All AI states are simulated locally. No login, API keys, devices or installers are required. See credits.txt for attribution.
+Extract the ZIP and open Qiguang.html in a recent Edge or Chrome. Switch to EN in the top bar, then select Scenes to choose a scene. Click Restore to end the quota scene. Select Together for gifts, memories and games. Import your own clips under Sound. No voice recordings are included. Dialogue remains in Chinese. All AI states are simulated locally. No login, API keys, devices or installers are required. See credits.txt for attribution.
